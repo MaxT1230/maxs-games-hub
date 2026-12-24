@@ -372,6 +372,50 @@ if(moreSection){moreSection.classList.toggle('hidden',!document.querySelector('#
 
 <script>
 (function(){
+var grid=document.getElementById('moreGrid');
+if(!grid||document.getElementById('skylineHeroNycCard'))return;
+var games=[
+{id:'skylineHeroNycCard',cat:'action',genre:'ACTION',emoji:'🦸',art:'SKYLINE HERO NYC',title:'Skyline Hero NYC',desc:'Fly over Manhattan, rescue people and stop Doctor Skyline',href:'skyline-hero-nyc/',c1:'#0b2a4a',c2:'#19b5fe'},
+{id:'empireBuilderNycCard',cat:'arcade',genre:'ARCADE',emoji:'🏙️',art:'EMPIRE BUILDER NYC',title:'Empire Builder NYC',desc:'Build your own Manhattan city, goal by goal',href:'empire-builder-nyc/',c1:'#102a43',c2:'#ffd23f'},
+{id:'detectiveMaxNycCard',cat:'arcade',genre:'ARCADE',emoji:'🕵️',art:'DETECTIVE MAX NYC',title:'Detective Max NYC',desc:'Solve 3 noir cases: clues, suspects and accusations',href:'detective-max-nyc/',c1:'#111827',c2:'#c9a227'},
+{id:'knockoutBoxing3dCard',cat:'sports',genre:'SPORTS',emoji:'🥊',art:'KNOCKOUT BOXING 3D',title:'Knockout Boxing 3D',desc:'Climb the 8-fighter ladder to the champion',href:'knockout-boxing-3d/',c1:'#3d0a0a',c2:'#e01e26'},
+{id:'dungeonDelveCard',cat:'action',genre:'ACTION',emoji:'⚔️',art:'DUNGEON DELVE',title:'Dungeon Delve',desc:'Torch-lit dungeon, loot, traps and the Skeleton King',href:'dungeon-delve/',c1:'#1a0533',c2:'#7b2ff7'},
+{id:'jetSkiRushCard',cat:'racing',genre:'RACING',emoji:'🌊',art:'JET SKI RUSH',title:'Jet Ski Rush',desc:'Race jet skis around NYC harbor and bridges',href:'jet-ski-rush/',c1:'#07331f',c2:'#19c2fe'},
+{id:'homeRunDerbyNycCard',cat:'sports',genre:'SPORTS',emoji:'⚾',art:'HOME RUN DERBY NYC',title:'Home Run Derby NYC',desc:'Crush home runs over the NYC skyline',href:'home-run-derby-nyc/',c1:'#14532d',c2:'#ffd23f'},
+{id:'maxPartyCard',cat:'arcade',genre:'ARCADE',emoji:'🎲',art:'MAX PARTY',title:'Max Party',desc:'Board game party with stars, coins and 6 mini-games',href:'max-party/',c1:'#33102e',c2:'#e01e8a'},
+{id:'rooftopRunnerNycCard',cat:'arcade',genre:'ARCADE',emoji:'🏃',art:'ROOFTOP RUNNER NYC',title:'Rooftop Runner NYC',desc:'Sprint NYC rooftops, wall-run and zipline',href:'rooftop-runner-nyc/',c1:'#0b2a4a',c2:'#ff8c1a'},
+{id:'coasterBuilder3dCard',cat:'arcade',genre:'ARCADE',emoji:'🎢',art:'COASTER BUILDER 3D',title:'Coaster Builder 3D',desc:'Build your coaster, then ride it front-seat',href:'coaster-builder-3d/',c1:'#2a1052',c2:'#e01e8a'},
+{id:'harborFishingCard',cat:'arcade',genre:'ARCADE',emoji:'🎣',art:'HARBOR FISHING',title:'Harbor Fishing',desc:'Catch 12 species up to the legendary Golden Koi',href:'harbor-fishing/',c1:'#07331f',c2:'#2ecc71'},
+{id:'fairwayNycCard',cat:'sports',genre:'SPORTS',emoji:'⛳',art:'FAIRWAY NYC',title:'Fairway NYC',desc:'3D golf in Central Park, Prospect and on rooftops',href:'fairway-nyc/',c1:'#14532d',c2:'#7ef0d8'},
+{id:'snowboardRushCard',cat:'sports',genre:'SPORTS',emoji:'🏂',art:'SNOWBOARD RUSH',title:'Snowboard Rush',desc:'Race, trick and outrun the avalanche',href:'snowboard-rush/',c1:'#102a43',c2:'#53b5f9'},
+{id:'treasureFleetCard',cat:'action',genre:'ACTION',emoji:'🏴‍☠️',art:'TREASURE FLEET',title:'Treasure Fleet',desc:'Sail, cannon-battle and dig up island treasure',href:'treasure-fleet/',c1:'#3a1c00',c2:'#ffd23f'},
+{id:'ninjaRooftopsCard',cat:'action',genre:'ACTION',emoji:'🥷',art:'NINJA ROOFTOPS',title:'Ninja Rooftops',desc:'Neon rooftop stealth, katana and scroll missions',href:'ninja-rooftops/',c1:'#170f26',c2:'#ff2e88'},
+{id:'restaurantRush3dCard',cat:'arcade',genre:'ARCADE',emoji:'🍔',art:'RESTAURANT RUSH 3D',title:'Restaurant Rush 3D',desc:'Cook, serve and upgrade your NYC restaurant',href:'restaurant-rush-3d/',c1:'#3d0a0a',c2:'#ff8c1a'}
+];
+var newCards=[];
+games.forEach(function(g){
+var card=document.createElement('a');
+card.id=g.id;card.className='card';card.setAttribute('data-cat',g.cat);
+card.href=g.href;card.target='_blank';card.rel='noopener';
+card.style.position='relative';
+card.innerHTML='<div class="art"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="grad-'+g.id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+g.c1+'"/><stop offset="1" stop-color="'+g.c2+'"/></linearGradient></defs><rect width="400" height="130" fill="url(#grad-'+g.id+')"/><text x="200" y="58" text-anchor="middle" font-size="40">'+g.emoji+'</text><text x="200" y="98" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="19" fill="#ffffff">'+g.art+'</text></svg></div><div class="body"><div class="genre">'+g.genre+'</div><h3>'+g.title+'</h3><p>'+g.desc+'</p><span class="play">▶ PLAY</span></div>';
+var hb=document.createElement('button');hb.type='button';hb.className='mghHeart';hb.setAttribute('data-title',g.title);hb.textContent='♡';
+hb.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();hb.textContent=hb.textContent==='♥'?'♡':'♥';});
+card.appendChild(hb);
+grid.appendChild(card);
+newCards.push(card);
+});
+document.querySelectorAll('.fbtn[data-filter]').forEach(function(b){b.addEventListener('click',function(){
+var f=b.getAttribute('data-filter');
+newCards.forEach(function(c){c.classList.toggle('hidden',f!=='all'&&c.getAttribute('data-cat')!==f)});
+var moreSection=document.getElementById('moreGames');
+if(moreSection){moreSection.classList.toggle('hidden',!document.querySelector('#moreGrid .card:not(.hidden)'));}
+});});
+})();
+</script>
+
+<script>
+(function(){
 if(document.getElementById('mghSearch'))return;
 var toolbar=document.querySelector('.toolbar');
 if(!toolbar)return;
