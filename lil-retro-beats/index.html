@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Lil Retro Beats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d0b14;
+    --bg2:#14101f;
+    --panel:#1a1628;
+    --panel2:#221c36;
+    --line:#322a52;
+    --ink:#f2eefc;
+    --muted:#a79fc4;
+    --cyan:#00e5cc;
+    --pink:#ff2e7e;
+    --yellow:#ffd319;
+    --orange:#ff8a3d;
+    --green:#3dff7a;
+    --red:#ff3b3b;
+    --lane0:#00e5cc;
+    --lane1:#ff2e7e;
+    --lane2:#ffd319;
+    --lane3:#7a5cff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Space Grotesk",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    min-height:100dvh;
+    background-image:
+      radial-gradient(900px 500px at 15% -10%, rgba(0,229,204,.10), transparent 60%),
+      radial-gradient(800px 500px at 90% 0%, rgba(255,46,126,.10), transparent 60%);
+  }
+  button{font-family:inherit;cursor:pointer;min-height:44px}
+  .wrap{max-width:560px;margin:0 auto;padding:16px 14px 36px}
+  .px{font-family:"Press Start 2P",monospace}
+
+  /* ---------- MENU ---------- */
+  .hero{padding:10px 2px 4px}
+  .hero h1{font-family:"Press Start 2P",monospace;font-size:clamp(22px,6vw,34px);line-height:1.25;margin:6px 0 10px;color:var(--ink)}
+  .hero h1 .c1{color:var(--cyan)} .hero h1 .c2{color:var(--pink)} .hero h1 .c3{color:var(--yellow)}
+  .hero p{color:var(--muted);font-size:16px;line-height:1.55;margin:0;max-width:46ch}
+  .hero p strong{color:var(--ink)}
+  .tagrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);padding:7px 10px;border-radius:999px;background:var(--panel)}
+  .tag b{color:var(--yellow);font-weight:700}
+
+  .sectionLabel{font-family:"Press Start 2P",monospace;font-size:11px;letter-spacing:.04em;color:var(--muted);margin:26px 0 12px;text-transform:uppercase}
+  .tracks{display:flex;flex-direction:column;gap:12px}
+  .track{
+    text-align:left;width:100%;border:2px solid var(--line);background:var(--panel);
+    border-radius:14px;padding:16px;color:var(--ink);display:block;position:relative;overflow:hidden;
+    transition:border-color .15s, transform .1s;
+  }
+  .track:active{transform:scale(.99)}
+  .track:hover{border-color:var(--tc,#555)}
+  .track::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--tc)}
+  .trackTop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .trackNum{font-family:"Press Start 2P",monospace;font-size:10px;color:var(--tc);letter-spacing:.05em}
+  .trackTitle{font-size:21px;font-weight:700;margin:5px 0 3px;line-height:1.15}
+  .trackDesc{color:var(--muted);font-size:14px;line-height:1.45;margin:0}
+  .playBadge{
+    flex:0 0 auto;background:var(--tc);color:#0d0b14;font-weight:800;font-size:13px;
+    padding:10px 14px;border-radius:10px;letter-spacing:.03em;display:flex;align-items:center;gap:6px;min-height:44px;
+  }
+  .trackMeta{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:13px;color:var(--muted)}
+  .trackMeta b{color:var(--ink)}
+  .stars{color:var(--yellow);letter-spacing:2px;font-size:13px}
+  .stars .off{color:#3a3358}
+  .bestLine{margin-top:8px;font-size:13px;color:var(--cyan);min-height:18px;font-weight:600}
+
+  .howto{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .howtoGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:460px){.howtoGrid{grid-template-columns:1fr}}
+  .howto h3{margin:0 0 6px;font-size:15px}
+  .howto p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+  .keys{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .key{
+    font-family:"Press Start 2P",monospace;font-size:11px;background:var(--panel2);border:1px solid var(--line);
+    border-bottom-width:3px;border-radius:8px;padding:9px 10px;min-width:42px;text-align:center;color:var(--ink)
+  }
+  .judgeRow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .judgeChip{font-size:12px;font-weight:700;padding:6px 9px;border-radius:999px;border:1px solid var(--line)}
+  .jPerfect{color:var(--cyan)} .jGreat{color:var(--green)} .jGood{color:var(--yellow)} .jMiss{color:var(--red)}
+
+  .settings{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;flex-wrap:wrap}
+  .settings label{font-size:14px;font-weight:600}
+  .settings small{display:block;color:var(--muted);font-weight:400;margin-top:2px}
+  .seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{background:transparent;border:0;color:var(--muted);padding:10px 14px;font-weight:700;font-size:14px;min-height:44px}
+  .seg button.on{background:var(--yellow);color:#14101f}
+
+  /* ---------- GAME ---------- */
+  #gameScreen{display:none}
+  .hud{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .hudLeft{min-width:0}
+  .nowPlaying{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .scoreVal{font-family:"Press Start 2P",monospace;font-size:clamp(18px,5vw,24px);margin-top:5px}
+  .hudRight{display:flex;gap:8px;flex:0 0 auto}
+  .iconBtn{
+    background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:10px;
+    padding:10px 12px;font-weight:700;font-size:14px;min-width:48px
+  }
+  .comboWrap{text-align:center;margin-top:2px;min-height:52px}
+  .comboNum{font-family:"Press Start 2P",monospace;font-size:26px;line-height:1;color:var(--ink)}
+  .comboNum.fever{color:var(--yellow);text-shadow:0 0 18px rgba(255,211,25,.55)}
+  .comboLabel{font-size:11px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-top:4px}
+  .feverBadge{display:none;font-size:11px;font-weight:800;letter-spacing:.12em;color:#14101f;background:var(--yellow);border-radius:999px;padding:4px 9px;margin-left:6px;vertical-align:2px}
+  .feverBadge.on{display:inline-block}
+
+  .progress{height:8px;background:var(--panel2);border-radius:999px;overflow:hidden;border:1px solid var(--line);margin:10px 0 8px}
+  .progressFill{height:100%;width:0%;background:var(--cyan);transition:width .1s linear}
+  .grooveRow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .grooveLabel{font-size:11px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;flex:0 0 auto}
+  .groove{flex:1;height:12px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .grooveFill{height:100%;width:50%;background:var(--green);transition:width .12s}
+  .grooveFill.low{background:var(--red)}
+  .grooveFill.mid{background:var(--yellow)}
+
+  .stage{
+    position:relative;border:2px solid var(--line);border-radius:16px;overflow:hidden;background:#0a0812;
+    box-shadow:0 18px 50px rgba(0,0,0,.45)
+  }
+  .stage::after{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;mix-blend-mode:overlay;
+    background:repeating-linear-gradient(to bottom, rgba(255,255,255,.25) 0 1px, transparent 1px 4px);
+  }
+  canvas{display:block;width:100%;height:auto}
+  .judgePop{
+    position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);pointer-events:none;
+    font-family:"Press Start 2P",monospace;font-size:clamp(18px,6vw,28px);opacity:0;text-align:center;width:100%;
+    text-shadow:0 4px 24px rgba(0,0,0,.7);z-index:3
+  }
+  .judgePop.show{animation:pop .45s ease-out}
+  @keyframes pop{0%{opacity:0;transform:translate(-50%,-42%) scale(.8)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
+  .countPop{
+    position:absolute;inset:0;display:none;place-items:center;pointer-events:none;z-index:4;
+    font-family:"Press Start 2P",monospace;font-size:64px;color:var(--yellow);text-shadow:0 6px 30px rgba(0,0,0,.8)
+  }
+  .pauseOverlay{
+    position:absolute;inset:0;background:rgba(10,8,18,.88);display:none;place-items:center;z-index:5;padding:20px
+  }
+  .pauseOverlay.on{display:grid}
+  .pauseCard{text-align:center;width:100%;max-width:300px}
+  .pauseCard h2{font-family:"Press Start 2P",monospace;font-size:20px;margin:0 0 18px}
+  .pauseCard button{width:100%;margin-top:10px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:700;font-size:16px;padding:13px}
+  .pauseCard button.primary{background:var(--cyan);color:#08251f;border-color:transparent}
+
+  .pads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  .pad{
+    border-radius:14px;border:2px solid var(--pc);background:color-mix(in srgb, var(--pc) 14%, var(--panel));
+    color:var(--ink);padding:12px 4px 10px;text-align:center;user-select:none;touch-action:manipulation;min-height:74px
+  }
+  .pad .padKey{font-family:"Press Start 2P",monospace;font-size:15px;display:block;color:var(--pc)}
+  .pad .padName{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;display:block;margin-top:6px}
+  .pad.hit{background:color-mix(in srgb, var(--pc) 42%, var(--panel))}
+  .underGame{display:flex;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .underGame p{margin:0;color:var(--muted);font-size:13px;line-height:1.5;flex:1;min-width:200px}
+  .quitBtn{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:10px 14px;font-weight:700}
+
+  /* ---------- RESULTS ---------- */
+  #resultScreen{display:none}
+  .resultCard{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:22px 18px;text-align:center;overflow:hidden;position:relative}
+  .grade{font-family:"Press Start 2P",monospace;font-size:74px;line-height:1;margin:8px 0 4px;color:var(--yellow);text-shadow:0 0 34px rgba(255,211,25,.35)}
+  .grade.s{color:var(--cyan);text-shadow:0 0 34px rgba(0,229,204,.4)}
+  .resultTitle{font-family:"Press Start 2P",monospace;font-size:14px;margin:0}
+  .resultSub{color:var(--muted);margin:8px 0 0;font-size:15px;line-height:1.5}
+  .fcBadge{display:none;margin:14px auto 0;background:var(--pink);color:white;font-weight:800;font-size:12px;letter-spacing:.1em;padding:7px 12px;border-radius:999px;width:fit-content}
+  .fcBadge.on{display:block}
+  .failBadge{display:none;margin:14px auto 0;background:var(--red);color:white;font-weight:800;font-size:12px;letter-spacing:.1em;padding:7px 12px;border-radius:999px;width:fit-content}
+  .failBadge.on{display:block}
+  .statGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:20px;text-align:left}
+  @media(min-width:480px){.statGrid{grid-template-columns:repeat(4,1fr)}}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .stat .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .stat .v{font-size:22px;font-weight:800;margin-top:4px}
+  .judgeBreak{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .resultBtns{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+  .resultBtns button{flex:1;min-width:140px;border-radius:12px;font-weight:800;font-size:16px;padding:14px;border:1px solid var(--line)}
+  .btnPrimary{background:var(--cyan);color:#08251f;border-color:transparent !important}
+  .btnGhost{background:var(--panel2);color:var(--ink)}
+  .newBest{display:none;color:var(--yellow);font-weight:800;margin-top:12px;font-size:14px;letter-spacing:.04em}
+  .newBest.on{display:block}
+  footer{margin-top:28px;color:#6f6791;font-size:13px;line-height:1.6;text-align:center}
+  @media (prefers-reduced-motion: reduce){
+    .judgePop.show{animation:none;opacity:1}
+    .track:active{transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ MENU ============ -->
+  <section id="menuScreen">
+    <div class="hero">
+      <h1>LIL <span class="c1">RETRO</span><br><span class="c2">BEATS</span> <span class="c3">♪</span></h1>
+      <p>Notes drop. You tap <strong>exactly on the beat</strong>. Chain combos, fill the groove meter, and don't drop the track. Three original Lil Retro productions — from a chill cruise to a full-speed boss beat.</p>
+      <div class="tagrow">
+        <span class="tag"><b>4</b>&nbsp; lanes</span>
+        <span class="tag"><b>3</b>&nbsp; tracks</span>
+        <span class="tag">Phone + keyboard</span>
+        <span class="tag">Synth audio — sound on 🔊</span>
+      </div>
+    </div>
+
+    <div class="sectionLabel">Select track</div>
+    <div class="tracks" id="trackList"></div>
+
+    <div class="sectionLabel">Note speed</div>
+    <div class="settings">
+      <label>Fall speed<small>Faster = less reaction time, same beat. Experts only past 1.5×.</small></label>
+      <div class="seg" id="speedSeg" role="group" aria-label="Note fall speed">
+        <button data-speed="1" class="on">1×</button>
+        <button data-speed="1.4">1.4×</button>
+        <button data-speed="1.8">1.8×</button>
+      </div>
+    </div>
+
+    <div class="sectionLabel">How to play</div>
+    <div class="howto">
+      <div class="howtoGrid">
+        <div>
+          <h3>Hit the line</h3>
+          <p>Tap a lane the instant its note crosses the glowing receptors at the bottom. Closer to the beat = better judgment.</p>
+          <div class="judgeRow">
+            <span class="judgeChip jPerfect">PERFECT ±50ms</span>
+            <span class="judgeChip jGreat">GREAT ±100ms</span>
+            <span class="judgeChip jGood">GOOD ±150ms</span>
+            <span class="judgeChip jMiss">MISS</span>
+          </div>
+        </div>
+        <div>
+          <h3>Controls</h3>
+          <p>On phone, smash the four pads under the stage. On desktop, use the keys — or click / tap the lanes directly.</p>
+          <div class="keys">
+            <span class="key">D</span><span class="key">F</span><span class="key">J</span><span class="key">K</span>
+            <span class="key">←</span><span class="key">↓</span><span class="key">↑</span><span class="key">→</span>
+          </div>
+        </div>
+        <div>
+          <h3>Groove meter</h3>
+          <p>Hits fill it, misses drain it. If it hits empty, the track dies. Gold notes are worth double — never skip one.</p>
+        </div>
+        <div>
+          <h3>FEVER mode</h3>
+          <p>Hold a 24-note combo and every hit scores <strong style="color:var(--yellow)">double</strong> until you miss. That's where the S-ranks live.</p>
+        </div>
+      </div>
+    </div>
+
+    <footer>An original rhythm game starring Lil Retro — Max's producer alter ego.<br>All music is synthesized live in your browser. No samples, no downloads.</footer>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="gameScreen" aria-label="Game">
+    <div class="hud">
+      <div class="hudLeft">
+        <div class="nowPlaying" id="nowPlaying">TRACK</div>
+        <div class="scoreVal" id="scoreVal">0</div>
+      </div>
+      <div class="hudRight">
+        <button class="iconBtn" id="muteBtn" aria-label="Mute or unmute music">🔊</button>
+        <button class="iconBtn" id="pauseBtn" aria-label="Pause game">❚❚</button>
+      </div>
+    </div>
+
+    <div class="comboWrap">
+      <div><span class="comboNum" id="comboNum">0</span><span class="feverBadge" id="feverBadge">FEVER ×2</span></div>
+      <div class="comboLabel">Combo</div>
+    </div>
+
+    <div class="progress"><div class="progressFill" id="progressFill"></div></div>
+    <div class="grooveRow">
+      <span class="grooveLabel">Groove</span>
+      <div class="groove"><div class="grooveFill" id="grooveFill"></div></div>
+      <span class="grooveLabel" id="accLabel">100%</span>
+    </div>
+
+    <div class="stage" id="stage">
+      <canvas id="gameCanvas" width="440" height="600"></canvas>
+      <div class="judgePop" id="judgePop">PERFECT</div>
+      <div class="countPop" id="countPop">3</div>
+      <div class="pauseOverlay" id="pauseOverlay">
+        <div class="pauseCard">
+          <h2>PAUSED</h2>
+          <button class="primary" id="resumeBtn">▶ Resume</button>
+          <button id="restartBtn">↻ Restart track</button>
+          <button id="quitBtn2">✕ Quit to tracks</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pads" id="pads">
+      <button class="pad" data-lane="0" style="--pc:var(--lane0)"><span class="padKey">D</span><span class="padName">Kick</span></button>
+      <button class="pad" data-lane="1" style="--pc:var(--lane1)"><span class="padKey">F</span><span class="padName">Snare</span></button>
+      <button class="pad" data-lane="2" style="--pc:var(--lane2)"><span class="padKey">J</span><span class="padName">Synth</span></button>
+      <button class="pad" data-lane="3" style="--pc:var(--lane3)"><span class="padKey">K</span><span class="padName">Lead</span></button>
+    </div>
+
+    <div class="underGame">
+      <p>Tip: gold notes = double points. Keep the groove meter alive — an empty meter ends the track early.</p>
+      <button class="quitBtn" id="quitBtn">Quit track</button>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="resultScreen">
+    <div class="resultCard">
+      <p class="resultTitle" id="resultTitle">TRACK CLEAR</p>
+      <div class="grade" id="gradeEl">S</div>
+      <p class="resultSub" id="resultSub"></p>
+      <div class="fcBadge" id="fcBadge">★ FULL COMBO ★</div>
+      <div class="failBadge" id="failBadge">GROOVE LOST — TRACK FAILED</div>
+      <div class="newBest" id="newBest">▲ NEW PERSONAL BEST</div>
+      <div class="statGrid">
+        <div class="stat"><div class="k">Score</div><div class="v" id="rScore">0</div></div>
+        <div class="stat"><div class="k">Max combo</div><div class="v" id="rCombo">0</div></div>
+        <div class="stat"><div class="k">Accuracy</div><div class="v" id="rAcc">0%</div></div>
+        <div class="stat"><div class="k">Notes hit</div><div class="v" id="rHit">0/0</div></div>
+      </div>
+      <div class="judgeBreak" id="judgeBreak"></div>
+      <div class="resultBtns">
+        <button class="btnPrimary" id="retryBtn">↻ Play again</button>
+        <button class="btnGhost" id="nextBtn">Next track →</button>
+        <button class="btnGhost" id="menuBtn">All tracks</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ================= TRACK DATA =================
+   Music is a 16-step-per-bar sequencer. Patterns are MIDI notes.
+   0 = rest. Bass plays 8ths, lead plays the notated steps. */
+function mtof(m){ return 440 * Math.pow(2,(m-69)/12); }
+
+var TRACKS = [
+  {
+    title:"Neon Drive",
+    desc:"A smooth midnight cruise. Wide windows, gentle patterns — learn the lanes here.",
+    bpm:118, bars:16, difficulty:1, diffLabel:"CHILL",
+    color:"#00e5cc", density:0.42, chords:false,
+    root:45, // A
+    bass:[45,0,45,0, 43,0,43,0, 41,0,41,0, 43,0,47,0],
+    lead:[69,0,72,0, 76,0,72,0, 74,0,72,0, 69,0,0,0,
+          69,0,72,0, 76,0,79,0, 76,0,74,0, 72,0,0,0],
+    kick:[1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+    snare:[0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+    hatEvery:2
+  },
+  {
+    title:"Pixel Rush",
+    desc:"Faster hats, busier bass, tighter windows. The arcade floor starts moving.",
+    bpm:138, bars:18, difficulty:2, diffLabel:"ARCADE",
+    color:"#ff2e7e", density:0.58, chords:false,
+    root:43, // G
+    bass:[43,0,43,43, 0,43,0,43, 38,0,38,38, 0,40,0,41],
+    lead:[67,0,71,74, 0,71,0,67, 66,0,67,0, 71,0,74,0,
+          79,0,74,71, 0,74,71,0, 67,0,71,0, 74,0,0,0],
+    kick:[1,0,0,0, 1,0,0,1, 1,0,0,0, 1,0,0,0],
+    snare:[0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
+    hatEvery:1
+  },
+  {
+    title:"Final Boss Beat",
+    desc:"160 BPM. Dense runs, off-beat traps, and nowhere to hide. Beat the boss, earn the crown.",
+    bpm:160, bars:20, difficulty:3, diffLabel:"BOSS",
+    color:"#ffd319", density:0.74, chords:true,
+    root:41, // F
+    bass:[41,41,0,41, 0,41,44,0, 39,39,0,39, 0,46,0,44],
+    lead:[65,0,69,72, 74,72,69,0, 65,0,69,72, 77,0,74,72,
+          69,72,74,0, 77,74,72,69, 65,0,69,0, 72,0,74,0],
+    kick:[1,0,0,1, 1,0,0,0, 1,0,1,0, 1,0,0,0],
+    snare:[0,0,0,0, 1,0,0,1, 0,0,0,0, 1,0,1,0],
+    hatEvery:1
+  }
+];
+
+var LANE_COLORS = ["#00e5cc","#ff2e7e","#ffd319","#7a5cff"];
+var LANE_NAMES  = ["KICK","SNARE","SYNTH","LEAD"];
+
+/* ================= STATE ================= */
+var bestScores = {}; // session-only personal bests
+var speedSetting = 1;
+var muted = false;
+
+var actx = null, masterGain = null, musicGain = null;
+var noiseBuffer = null;
+
+var game = null; // active run state
+var rafId = null;
+var schedulerId = null;
+
+/* ================= DOM ================= */
+function $(id){ return document.getElementById(id); }
+var menuScreen=$("menuScreen"), gameScreen=$("gameScreen"), resultScreen=$("resultScreen");
+var canvas=$("gameCanvas"), ctx2d=canvas.getContext("2d");
+var scoreVal=$("scoreVal"), comboNum=$("comboNum"), feverBadge=$("feverBadge"),
+    progressFill=$("progressFill"), grooveFill=$("grooveFill"), accLabel=$("accLabel"),
+    judgePop=$("judgePop"), countPop=$("countPop"), nowPlaying=$("nowPlaying"),
+    pauseOverlay=$("pauseOverlay");
+
+function show(screen){
+  menuScreen.style.display = screen==="menu" ? "block":"none";
+  gameScreen.style.display = screen==="game" ? "block":"none";
+  resultScreen.style.display = screen==="result" ? "block":"none";
+  window.scrollTo(0,0);
+}
+
+/* ================= MENU ================= */
+function fmt(n){ return n.toLocaleString("en-US"); }
+function trackDuration(t){ return Math.round(t.bars*4*60/t.bpm); }
+
+function renderMenu(){
+  var list=$("trackList"); list.innerHTML="";
+  TRACKS.forEach(function(t,i){
+    var btn=document.createElement("button");
+    btn.className="track"; btn.style.setProperty("--tc", t.color);
+    var stars=""; for(var s=0;s<3;s++) stars += s<t.difficulty ? "★" : '<span class="off">★</span>';
+    var best = bestScores[i];
+    btn.innerHTML =
+      '<div class="trackTop"><div>'+
+        '<div class="trackNum">TRACK 0'+(i+1)+' — '+t.diffLabel+'</div>'+
+        '<div class="trackTitle">'+t.title+'</div>'+
+        '<p class="trackDesc">'+t.desc+'</p>'+
+      '</div><div class="playBadge">▶ PLAY</div></div>'+
+      '<div class="trackMeta">'+
+        '<span>BPM <b>'+t.bpm+'</b></span>'+
+        '<span>Length <b>~'+trackDuration(t)+'s</b></span>'+
+        '<span>Difficulty <span class="stars">'+stars+'</span></span>'+
+      '</div>'+
+      '<div class="bestLine">'+(best ? "Best: "+fmt(best.score)+" · Grade "+best.grade+" · "+best.acc+"% acc" : "Not cleared yet — set the first score.")+'</div>';
+    btn.addEventListener("click", function(){ startTrack(i); });
+    list.appendChild(btn);
+  });
+}
+
+$("speedSeg").addEventListener("click", function(e){
+  var b=e.target.closest("button"); if(!b) return;
+  speedSetting=parseFloat(b.getAttribute("data-speed"));
+  var btns=$("speedSeg").querySelectorAll("button");
+  for(var i=0;i<btns.length;i++) btns[i].classList.toggle("on", btns[i]===b);
+});
+
+/* ================= AUDIO ================= */
+function ensureAudio(){
+  if(actx) { if(actx.state==="suspended" && game && !game.paused) actx.resume(); return; }
+  var AC = window.AudioContext || window.webkitAudioContext;
+  actx = new AC();
+  masterGain = actx.createGain(); masterGain.gain.value = muted?0:0.9; masterGain.connect(actx.destination);
+  musicGain = actx.createGain(); musicGain.gain.value=0.8; musicGain.connect(masterGain);
+  // shared noise buffer for drums
+  var len = actx.sampleRate * 0.5;
+  noiseBuffer = actx.createBuffer(1, len, actx.sampleRate);
+  var d = noiseBuffer.getChannelData(0);
+  for(var i=0;i<len;i++) d[i]=Math.random()*2-1;
+}
+function noiseSrc(){ var s=actx.createBufferSource(); s.buffer=noiseBuffer; return s; }
+
+function playKick(t){
+  var o=actx.createOscillator(), g=actx.createGain();
+  o.type="sine"; o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(42,t+0.11);
+  g.gain.setValueAtTime(0.9,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.24);
+  o.connect(g); g.connect(musicGain); o.start(t); o.stop(t+0.26);
+}
+function playSnare(t){
+  var n=noiseSrc(), f=actx.createBiquadFilter(), g=actx.createGain();
+  f.type="highpass"; f.frequency.value=1400;
+  g.gain.setValueAtTime(0.5,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.16);
+  n.connect(f); f.connect(g); g.connect(musicGain); n.start(t); n.stop(t+0.18);
+  var o=actx.createOscillator(), g2=actx.createGain();
+  o.type="triangle"; o.frequency.value=190;
+  g2.gain.setValueAtTime(0.3,t); g2.gain.exponentialRampToValueAtTime(0.001,t+0.09);
+  o.connect(g2); g2.connect(musicGain); o.start(t); o.stop(t+0.1);
+}
+function playHat(t, open){
+  var n=noiseSrc(), f=actx.createBiquadFilter(), g=actx.createGain();
+  f.type="highpass"; f.frequency.value=7500;
+  var dur=open?0.22:0.05;
+  g.gain.setValueAtTime(open?0.22:0.16,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  n.connect(f); f.connect(g); g.connect(musicGain); n.start(t); n.stop(t+dur+0.02);
+}
+function playTone(t, midi, type, dur, vol, dest){
+  var o=actx.createOscillator(), g=actx.createGain();
+  o.type=type; o.frequency.value=mtof(midi);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g); g.connect(dest||musicGain); o.start(t); o.stop(t+dur+0.05);
+}
+function playBass(t, midi){
+  playTone(t, midi, "square", 0.22, 0.20);
+  playTone(t, midi-12, "sine", 0.22, 0.22);
+}
+function playLead(t, midi){
+  playTone(t, midi, "square", 0.19, 0.13);
+  playTone(t, midi, "triangle", 0.19, 0.10);
+}
+function playHitSound(judge){
+  if(!actx || muted) return;
+  var t=actx.currentTime;
+  if(judge==="PERFECT") playTone(t, 96, "sine", 0.12, 0.20, masterGain);
+  else if(judge==="GREAT") playTone(t, 91, "sine", 0.1, 0.16, masterGain);
+  else if(judge==="GOOD") playTone(t, 86, "sine", 0.09, 0.12, masterGain);
+}
+function playMissSound(){
+  if(!actx || muted) return;
+  var t=actx.currentTime;
+  var o=actx.createOscillator(), g=actx.createGain();
+  o.type="sawtooth"; o.frequency.setValueAtTime(160,t); o.frequency.exponentialRampToValueAtTime(70,t+0.16);
+  g.gain.setValueAtTime(0.14,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.18);
+  o.connect(g); g.connect(masterGain); o.start(t); o.stop(t+0.2);
+}
+
+/* Music scheduler: schedules one 16th-note step at a time, ahead of the clock. */
+function scheduleStep(step, t){
+  var tr=game.track;
+  var barLen=16, s16=step%barLen;
+  var bar=Math.floor(step/barLen);
+  // vary bass/lead by bar so it doesn't loop flat: transpose lead +0/+0/+3/+5 pattern on later bars
+  var lift = (bar%4===3) ? 2 : 0;
+  if(tr.kick[s16]) playKick(t);
+  if(tr.snare[s16]) playSnare(t);
+  if(s16 % tr.hatEvery===0) playHat(t, s16===14);
+  var b=tr.bass[s16]; if(b) playBass(t,b);
+  var l=tr.lead[step % tr.lead.length]; if(l) playLead(t, l+lift);
+  // extra sparkle arp on boss track, second half
+  if(tr.difficulty===3 && bar>=10 && s16%4===2) playTone(t, tr.root+36+((bar%3)*2), "square", 0.1, 0.05);
+}
+function schedulerTick(){
+  if(!game || game.paused || game.over) return;
+  var spb=60/game.track.bpm, stepDur=spb/4;
+  while(game.nextStepTime < actx.currentTime + 0.14){
+    if(game.nextStep < game.totalSteps) scheduleStep(game.nextStep, game.nextStepTime);
+    game.nextStep++; game.nextStepTime += stepDur;
+    if(game.nextStep > game.totalSteps+16) break;
+  }
+}
+
+/* ================= CHART GENERATION ================= */
+function seededRand(seed){
+  var s=seed>>>0;
+  return function(){ s=(s*1664525+1013904223)>>>0; return s/4294967296; };
+}
+function buildChart(track, trackIndex){
+  var rnd=seededRand(1234 + trackIndex*777 + track.bpm);
+  var spb=60/track.bpm;
+  var notes=[];
+  var totalBeats=track.bars*4;
+  var lastLane=-1, sameRun=0;
+  // start after a 4-beat lead-in
+  for(var beat=4; beat<totalBeats-2; beat++){
+    var intensity = 0.55 + 0.45*(beat/totalBeats); // builds toward the end
+    var density = track.density * intensity + 0.12;
+    // main note on the beat
+    if(rnd() < density+0.35){
+      var lane=pickLane(rnd,lastLane,sameRun);
+      sameRun = lane===lastLane ? sameRun+1 : 0; lastLane=lane;
+      notes.push(makeNote(beat*spb, lane, beat));
+      // occasional chord on hard
+      if(track.chords && rnd()<0.10){
+        var lane2=(lane+1+Math.floor(rnd()*3))%4;
+        notes.push(makeNote(beat*spb, lane2, beat));
+      }
+    }
+    // off-beat eighth
+    if(rnd() < density*0.85){
+      var laneB=pickLane(rnd,lastLane,sameRun);
+      sameRun = laneB===lastLane ? sameRun+1 : 0; lastLane=laneB;
+      notes.push(makeNote((beat+0.5)*spb, laneB, beat));
+    }
+    // sixteenth flourish on harder tracks near the end
+    if(track.difficulty>=2 && beat/totalBeats>0.55 && rnd()<density*0.4){
+      var laneC=pickLane(rnd,lastLane,sameRun);
+      sameRun = laneC===lastLane ? sameRun+1 : 0; lastLane=laneC;
+      notes.push(makeNote((beat+0.75)*spb, laneC, beat));
+    }
+    if(track.difficulty===3 && beat/totalBeats>0.7 && rnd()<0.22){
+      var laneD=pickLane(rnd,lastLane,sameRun);
+      sameRun = laneD===lastLane ? sameRun+1 : 0; lastLane=laneD;
+      notes.push(makeNote((beat+0.25)*spb, laneD, beat));
+    }
+  }
+  notes.sort(function(a,b){ return a.time-b.time; });
+  return notes;
+  function pickLane(r, last, run){
+    var lane=Math.floor(r()*4);
+    if(lane===last && run>=2) lane=(lane+1+Math.floor(r()*3))%4;
+    return lane;
+  }
+  function makeNote(time, lane, beat){
+    return { time:time, lane:lane, hit:false, missed:false, gold:(beat%16===8), judged:false };
+  }
+}
+
+/* ================= GAME FLOW ================= */
+function startTrack(index){
+  if(schedulerId){ clearInterval(schedulerId); schedulerId=null; }
+  ensureAudio();
+  if(actx.state==="suspended") actx.resume();
+  var track=TRACKS[index];
+  var spb=60/track.bpm;
+  var notes=buildChart(track, index);
+  var totalSteps=track.bars*16;
+  game={
+    index:index, track:track, notes:notes,
+    score:0, combo:0, maxCombo:0,
+    counts:{PERFECT:0,GREAT:0,GOOD:0,MISS:0},
+    judged:0, groove:55, over:false, failed:false, paused:false,
+    startTime: actx.currentTime + 1.0, // 1s of silence, then music; notes start at beat 4
+    nextStep:0, nextStepTime: actx.currentTime + 1.0,
+    totalSteps:totalSteps,
+    duration: track.bars*4*spb,
+    laneFlash:[0,0,0,0], laneHit:[0,0,0,0],
+    particles:[], lastCount:99, finished:false
+  };
+  nowPlaying.textContent = "TRACK 0"+(index+1)+" · "+track.title+" · "+track.bpm+" BPM";
+  updateHUD();
+  show("game");
+  pauseOverlay.classList.remove("on");
+  schedulerId=setInterval(schedulerTick, 27);
+  cancelAnimationFrame(rafId);
+  rafId=requestAnimationFrame(loop);
+}
+function songTime(){
+  if(!game) return 0;
+  return actx.currentTime - game.startTime;
+}
+function endTrack(failed){
+  if(!game || game.finished) return;
+  game.finished=true; game.over=true;
+  if(schedulerId){ clearInterval(schedulerId); schedulerId=null; }
+  cancelAnimationFrame(rafId);
+  var total=game.notes.length;
+  var hit=game.counts.PERFECT+game.counts.GREAT+game.counts.GOOD;
+  var acc = total? ((game.counts.PERFECT + game.counts.GREAT*0.7 + game.counts.GOOD*0.4)/total*100) : 0;
+  acc=Math.round(acc*10)/10;
+  var grade = failed ? "F" : (acc>=95?"S":acc>=90?"A":acc>=80?"B":acc>=70?"C":"D");
+  var isBest=false;
+  if(!failed){
+    var prev=bestScores[game.index];
+    if(!prev || game.score>prev.score){ bestScores[game.index]={score:game.score, grade:grade, acc:acc}; isBest=true; }
+  }
+  $("resultTitle").textContent = failed ? "TRACK FAILED" : (game.index===2 && grade!=="F" ? "BOSS BEATEN — TRACK CLEAR" : "TRACK CLEAR");
+  var gEl=$("gradeEl"); gEl.textContent=grade; gEl.className="grade"+(grade==="S"?" s":"");
+  $("resultSub").textContent = game.track.title+" · "+game.track.bpm+" BPM · "+game.track.diffLabel+
+    (failed ? " — the groove meter ran dry. Keep the streak alive to survive." : " — nice run, Lil Retro.");
+  $("fcBadge").classList.toggle("on", !failed && game.counts.MISS===0 && total>0);
+  $("failBadge").classList.toggle("on", !!failed);
+  $("newBest").classList.toggle("on", isBest);
+  $("rScore").textContent=fmt(game.score);
+  $("rCombo").textContent=game.maxCombo+"×";
+  $("rAcc").textContent=acc+"%";
+  $("rHit").textContent=hit+"/"+total;
+  $("judgeBreak").innerHTML =
+    '<span class="judgeChip jPerfect">PERFECT '+game.counts.PERFECT+'</span>'+
+    '<span class="judgeChip jGreat">GREAT '+game.counts.GREAT+'</span>'+
+    '<span class="judgeChip jGood">GOOD '+game.counts.GOOD+'</span>'+
+    '<span class="judgeChip jMiss">MISS '+game.counts.MISS+'</span>';
+  $("nextBtn").style.display = (!failed && game.index<TRACKS.length-1) ? "" : "none";
+  show("result");
+  renderMenu();
+}
+function quitToMenu(){
+  if(schedulerId){ clearInterval(schedulerId); schedulerId=null; }
+  if(game){ game.over=true; }
+  cancelAnimationFrame(rafId);
+  if(actx) actx.suspend();
+  game=null;
+  show("menu");
+  renderMenu();
+}
+
+/* ================= JUDGING / INPUT ================= */
+var WINDOWS={PERFECT:0.05, GREAT:0.10, GOOD:0.15};
+var POINTS={PERFECT:300, GREAT:200, GOOD:100};
+
+function showJudge(text, color){
+  judgePop.textContent=text;
+  judgePop.style.color=color;
+  judgePop.classList.remove("show");
+  void judgePop.offsetWidth;
+  judgePop.classList.add("show");
+}
+function hitLane(lane){
+  if(!game || game.paused || game.over) return;
+  var now=songTime();
+  game.laneFlash[lane]=performance.now();
+  // find closest unhit, unmissed note in this lane
+  var best=null, bestAbs=1e9;
+  for(var i=0;i<game.notes.length;i++){
+    var n=game.notes[i];
+    if(n.lane!==lane || n.hit || n.missed) continue;
+    var dt=now-n.time, adt=Math.abs(dt);
+    if(adt<bestAbs){ bestAbs=adt; best=n; }
+    if(n.time>now+0.2) break;
+  }
+  var pads=document.querySelectorAll(".pad");
+  if(pads[lane]){ pads[lane].classList.add("hit"); setTimeout((function(p){return function(){p.classList.remove("hit");};})(pads[lane]),110); }
+  if(!best || bestAbs>WINDOWS.GOOD) return; // empty tap: flash only, no penalty
+  var judge = bestAbs<=WINDOWS.PERFECT ? "PERFECT" : bestAbs<=WINDOWS.GREAT ? "GREAT" : "GOOD";
+  best.hit=true; best.judged=true;
+  game.judged++;
+  game.counts[judge]++;
+  game.combo++;
+  if(game.combo>game.maxCombo) game.maxCombo=game.combo;
+  var fever = game.combo>=24;
+  var pts = POINTS[judge] * (fever?2:1) * (best.gold?2:1);
+  game.score += pts;
+  game.groove = Math.min(100, game.groove + (judge==="PERFECT"?2.2:judge==="GREAT"?1.5:0.7));
+  game.laneHit[lane]=performance.now();
+  spawnParticles(lane, judge);
+  playHitSound(judge);
+  showJudge(best.gold && judge==="PERFECT" ? "GOLD PERFECT!" : judge,
+            judge==="PERFECT"?"#00e5cc":judge==="GREAT"?"#3dff7a":"#ffd319");
+  updateHUD();
+}
+function registerMiss(n){
+  n.missed=true; n.judged=true;
+  game.judged++;
+  game.counts.MISS++;
+  game.combo=0;
+  game.groove=Math.max(0, game.groove-6.5);
+  playMissSound();
+  showJudge("MISS","#ff3b3b");
+  updateHUD();
+  if(game.groove<=0) endTrack(true);
+}
+function spawnParticles(lane, judge){
+  var W=canvas.width, laneW=W/4, x=laneW*lane+laneW/2, y=canvas.height-86;
+  var col=LANE_COLORS[lane];
+  for(var i=0;i<(judge==="PERFECT"?12:7);i++){
+    game.particles.push({x:x,y:y,vx:(Math.random()-0.5)*3.4,vy:-Math.random()*3.6-1.2,life:1,col:col});
+  }
+}
+function updateHUD(){
+  if(!game) return;
+  scoreVal.textContent=fmt(game.score);
+  comboNum.textContent=game.combo;
+  var fever=game.combo>=24;
+  comboNum.classList.toggle("fever", fever);
+  feverBadge.classList.toggle("on", fever);
+  grooveFill.style.width=game.groove+"%";
+  grooveFill.className="grooveFill"+(game.groove<=25?" low":game.groove<=50?" mid":"");
+  var total=game.notes.length;
+  var acc = game.judged? ((game.counts.PERFECT + game.counts.GREAT*0.7 + game.counts.GOOD*0.4)/game.judged*100) : 100;
+  accLabel.textContent=(Math.round(acc*10)/10)+"%";
+}
+
+/* ================= RENDER LOOP ================= */
+function loop(){
+  if(!game || game.over) return;
+  rafId=requestAnimationFrame(loop);
+  if(game.paused) return;
+  var now=songTime();
+  var W=canvas.width, H=canvas.height, laneW=W/4, hitY=H-86;
+  var approach=1.55/speedSetting; // seconds a note is visible falling
+
+  // progress + end check
+  var p=Math.max(0, Math.min(1, now/game.duration));
+  progressFill.style.width=(p*100)+"%";
+  if(now > game.duration + 1.2){ endTrack(false); return; }
+
+  // misses
+  for(var i=0;i<game.notes.length;i++){
+    var n=game.notes[i];
+    if(!n.hit && !n.missed && now - n.time > WINDOWS.GOOD){ registerMiss(n); if(game.over) return; }
+    if(n.time > now + approach + 0.3 && i>0) { /* still ahead */ }
+  }
+
+  // countdown over the lead-in (music starts at t=0, first notes at beat 4)
+  var spb=60/game.track.bpm;
+  if(now < 0){
+    countPop.style.display="grid"; countPop.textContent="READY";
+  } else if(now < spb*4){
+    var beatsLeft=Math.ceil((spb*4-now)/spb);
+    countPop.style.display="grid";
+    countPop.textContent = beatsLeft>=2 ? String(beatsLeft-1) : "GO!";
+  } else countPop.style.display="none";
+
+  /* ---- draw ---- */
+  ctx2d.clearRect(0,0,W,H);
+  // background
+  var bg=ctx2d.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,"#100c1e"); bg.addColorStop(1,"#0a0812");
+  ctx2d.fillStyle=bg; ctx2d.fillRect(0,0,W,H);
+  // equalizer bars backdrop (subtle, reacts to step)
+  var stepFloat=Math.max(0, now/spb*4);
+  ctx2d.globalAlpha=0.10;
+  for(var b=0;b<16;b++){
+    var hgt=18+16*Math.abs(Math.sin(stepFloat*0.7+b*1.7));
+    ctx2d.fillStyle=LANE_COLORS[b%4];
+    ctx2d.fillRect(8+b*((W-16)/16), 26-hgt/2, (W-16)/16-5, hgt);
+  }
+  ctx2d.globalAlpha=1;
+  // lanes
+  for(var L=0;L<4;L++){
+    var flashAge=performance.now()-game.laneFlash[L];
+    if(flashAge<140){ ctx2d.fillStyle=hexA(LANE_COLORS[L], 0.20*(1-flashAge/140)); ctx2d.fillRect(L*laneW,0,laneW,H); }
+    else if(L%2===1){ ctx2d.fillStyle="rgba(255,255,255,0.025)"; ctx2d.fillRect(L*laneW,0,laneW,H); }
+    ctx2d.fillStyle="rgba(255,255,255,0.10)";
+    ctx2d.fillRect(L*laneW,0,1,H);
+  }
+  ctx2d.fillStyle="rgba(255,255,255,0.10)"; ctx2d.fillRect(W-1,0,1,H);
+  // fever tint
+  if(game.combo>=24){ ctx2d.fillStyle="rgba(255,211,25,0.045)"; ctx2d.fillRect(0,0,W,H); }
+
+  // notes
+  for(var j=0;j<game.notes.length;j++){
+    var note=game.notes[j];
+    if(note.hit || note.missed) continue;
+    var dt=note.time-now;
+    if(dt>approach) continue;
+    if(dt<-0.2) continue;
+    var y=hitY - (dt/approach)*hitY;
+    var x=note.lane*laneW;
+    var nw=laneW-16, nh=26, nx=x+8, ny=y-nh/2;
+    ctx2d.save();
+    if(note.gold){
+      ctx2d.shadowColor="#ffd319"; ctx2d.shadowBlur=16;
+      ctx2d.fillStyle="#ffd319";
+    } else {
+      ctx2d.shadowColor=LANE_COLORS[note.lane]; ctx2d.shadowBlur=8;
+      ctx2d.fillStyle=LANE_COLORS[note.lane];
+    }
+    roundRect(ctx2d,nx,ny,nw,nh,8); ctx2d.fill();
+    ctx2d.shadowBlur=0;
+    ctx2d.fillStyle="rgba(10,8,18,0.85)";
+    ctx2d.font="bold 13px 'Space Grotesk',sans-serif"; ctx2d.textAlign="center"; ctx2d.textBaseline="middle";
+    ctx2d.fillText(note.gold?"★":"♪", x+laneW/2, y+1);
+    ctx2d.restore();
+  }
+  // hit line + receptors
+  ctx2d.fillStyle="rgba(255,255,255,0.55)"; ctx2d.fillRect(0,hitY-1,W,2);
+  for(var r=0;r<4;r++){
+    var cx=r*laneW+laneW/2;
+    var hitAge=performance.now()-game.laneHit[r];
+    var rad=hitAge<160?30:26;
+    ctx2d.beginPath(); ctx2d.arc(cx,hitY,rad,0,Math.PI*2);
+    ctx2d.fillStyle=hexA(LANE_COLORS[r], hitAge<160?0.5:0.16); ctx2d.fill();
+    ctx2d.lineWidth=3; ctx2d.strokeStyle=LANE_COLORS[r]; ctx2d.stroke();
+    ctx2d.fillStyle="#f2eefc"; ctx2d.font="11px 'Press Start 2P',monospace"; ctx2d.textAlign="center"; ctx2d.textBaseline="middle";
+    ctx2d.fillText(["D","F","J","K"][r], cx, hitY+1);
+  }
+  // particles
+  for(var k=game.particles.length-1;k>=0;k--){
+    var pt=game.particles[k];
+    pt.x+=pt.vx; pt.y+=pt.vy; pt.vy+=0.14; pt.life-=0.03;
+    if(pt.life<=0){ game.particles.splice(k,1); continue; }
+    ctx2d.globalAlpha=Math.max(0,pt.life);
+    ctx2d.fillStyle=pt.col; ctx2d.fillRect(pt.x-3,pt.y-3,6,6);
+  }
+  ctx2d.globalAlpha=1;
+}
+function roundRect(c,x,y,w,h,r){
+  c.beginPath();
+  c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath();
+}
+function hexA(hex, a){
+  var r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+  return "rgba("+r+","+g+","+b+","+a+")";
+}
+
+/* ================= PAUSE ================= */
+function pauseGame(){
+  if(!game || game.over || game.paused) return;
+  game.paused=true;
+  pauseOverlay.classList.add("on");
+  if(actx) actx.suspend();
+}
+function resumeGame(){
+  if(!game) return;
+  game.paused=false;
+  pauseOverlay.classList.remove("on");
+  if(actx) actx.resume();
+}
+$("pauseBtn").addEventListener("click", pauseGame);
+$("resumeBtn").addEventListener("click", resumeGame);
+$("restartBtn").addEventListener("click", function(){ var i=game.index; pauseOverlay.classList.remove("on"); if(actx) actx.resume(); startTrack(i); });
+$("quitBtn").addEventListener("click", quitToMenu);
+$("quitBtn2").addEventListener("click", function(){ pauseOverlay.classList.remove("on"); quitToMenu(); });
+$("muteBtn").addEventListener("click", function(){
+  muted=!muted;
+  $("muteBtn").textContent = muted?"🔇":"🔊";
+  if(masterGain) masterGain.gain.value = muted?0:0.9;
+});
+
+/* ================= RESULT BUTTONS ================= */
+$("retryBtn").addEventListener("click", function(){ if(game) startTrack(game.index); });
+$("menuBtn").addEventListener("click", function(){ game=null; show("menu"); renderMenu(); });
+$("nextBtn").addEventListener("click", function(){ if(game && game.index<TRACKS.length-1) startTrack(game.index+1); });
+
+/* ================= INPUT: PADS / CANVAS / KEYS ================= */
+var pads=document.querySelectorAll(".pad");
+for(var pi=0; pi<pads.length; pi++){
+  (function(pad){
+    pad.addEventListener("pointerdown", function(e){ e.preventDefault(); hitLane(parseInt(pad.getAttribute("data-lane"),10)); });
+  })(pads[pi]);
+}
+// tap directly on a lane in the stage
+$("stage").addEventListener("pointerdown", function(e){
+  if(e.target.closest(".pauseOverlay") || e.target.closest("button")) return;
+  var rect=canvas.getBoundingClientRect();
+  var x=(e.clientX-rect.left)/rect.width;
+  var lane=Math.max(0, Math.min(3, Math.floor(x*4)));
+  hitLane(lane);
+});
+var KEYMAP={ "d":0,"f":1,"j":2,"k":3, "arrowleft":0,"arrowdown":1,"arrowup":2,"arrowright":3 };
+document.addEventListener("keydown", function(e){
+  if(e.repeat) return;
+  var key=e.key.toLowerCase();
+  if(key==="escape" || key==="p"){ if(game && !game.over){ game.paused?resumeGame():pauseGame(); } return; }
+  if(gameScreen.style.display==="block" && (key in KEYMAP)){
+    e.preventDefault();
+    hitLane(KEYMAP[key]);
+  }
+});
+// stop double-firing on touch scroll over pads
+document.addEventListener("touchmove", function(e){ if(gameScreen.style.display==="block") e.preventDefault(); }, {passive:false});
+
+/* ================= INIT ================= */
+renderMenu();
+show("menu");
+})();
+</script>
+</body>
+</html>
