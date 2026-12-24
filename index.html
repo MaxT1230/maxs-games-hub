@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Max's Games — Play All of Max Tempelman's Games</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;color:#f2f2f5;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;min-height:100vh;background:#07070c;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;background:radial-gradient(600px 400px at 15% 0%,rgba(83,181,249,.20),transparent 60%),radial-gradient(700px 500px at 85% 10%,rgba(224,30,38,.16),transparent 60%),radial-gradient(800px 600px at 50% 100%,rgba(255,196,0,.12),transparent 60%);pointer-events:none}
+  .wrap{max-width:1100px;margin:0 auto;padding:36px 18px 52px;position:relative}
+  header{text-align:center;margin-bottom:26px}
+  .badge{display:inline-block;background:#14141f;border:1px solid #3a3a55;color:#ffd23f;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;box-shadow:0 0 18px rgba(255,210,63,.25)}
+  h1{font-size:clamp(46px,9vw,80px);margin:14px 0 6px;line-height:.95;text-transform:uppercase;text-shadow:0 0 24px rgba(255,210,63,.35)}
+  h1 span{color:#ffd23f}
+  .sub{color:#bdbdce;font-size:17px;line-height:1.5;max-width:580px;margin:0 auto}
+  .featured{display:grid;grid-template-columns:1.2fr 1fr;gap:0;background:linear-gradient(120deg,#1a1a2b,#101018);border:1px solid #3d3d5c;border-radius:22px;overflow:hidden;margin:8px 0 22px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+  @media(max-width:720px){.featured{grid-template-columns:1fr}}
+  .featured .art{min-height:220px}
+  .more{margin-top:40px}
+  .more h2{font-size:clamp(28px,5vw,40px);margin:0 0 8px;text-align:center;text-transform:uppercase;text-shadow:0 0 24px rgba(255,210,63,.35)}
+  .more .more-sub{color:#bdbdce;font-size:17px;line-height:1.5;text-align:center;max-width:580px;margin:0 auto 22px}
+  .featured .art svg{width:100%;height:100%;display:block}
+  .featured .info{padding:24px}
+  .ftag{display:inline-block;background:#e01e26;color:#fff;font-weight:900;font-size:11px;letter-spacing:.14em;padding:5px 10px;border-radius:6px;text-transform:uppercase}
+  .featured h2{font-size:34px;margin:12px 0 8px}
+  .featured p{color:#b9b9c9;line-height:1.55;margin:0 0 18px}
+  .bigplay{display:inline-block;background:#ffd23f;color:#14100a;font-weight:900;font-size:18px;padding:14px 30px;border-radius:999px;text-decoration:none;box-shadow:0 0 24px rgba(255,210,63,.45)}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:20px 0 22px}
+  .fbtn{background:#15151f;border:1px solid #34344c;color:#e8e8f2;border-radius:999px;padding:10px 18px;font-weight:800;font-size:14px;cursor:pointer;min-height:44px}
+  .fbtn.active{background:#ffd23f;color:#14100a;border-color:#ffd23f}
+  .fbtn.random{background:#e01e26;border-color:#e01e26;color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  .card{display:block;text-decoration:none;color:inherit;background:linear-gradient(180deg,#191924,#111119);border:1px solid #2c2c3e;border-radius:18px;overflow:hidden;transition:transform .15s,border-color .15s,box-shadow .15s}
+  .card:hover{transform:translateY(-4px);border-color:#ffd23f;box-shadow:0 12px 34px rgba(0,0,0,.5)}
+  .card .art{height:130px}
+  .card .art svg{width:100%;height:100%;display:block}
+  .card .body{padding:16px 18px 18px}
+  .card h3{margin:0 0 4px;font-size:20px}
+  .genre{font-size:11px;font-weight:800;letter-spacing:.12em;color:#8fd0ff;text-transform:uppercase}
+  .card p{margin:8px 0 0;color:#a9a9ba;font-size:14px;line-height:1.5;min-height:42px}
+  .play{display:inline-block;margin-top:14px;background:#ffd23f;color:#14100a;font-weight:900;padding:10px 18px;border-radius:999px;font-size:14px}
+  .card.picked{outline:3px solid #e01e26;box-shadow:0 0 0 6px rgba(224,30,38,.3),0 0 34px rgba(224,30,38,.5)}
+  .hidden{display:none!important}
+  footer{text-align:center;color:#8a8a9c;font-size:13px;margin-top:38px;line-height:1.7}
+  footer a{color:#ffd23f;text-decoration:none;font-weight:700}
+</style>
+<meta name="theme-color" content="#07070c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Max's Games">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🕹️</text></svg>">
+<meta name="description" content="Every game by Max Tempelman in one place — play free in your browser, phone or computer.">
+<style>#mghDlg input{font-size:16px}body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}</style>
+</head>
+<body>
+<div style="max-width:420px;margin:0 auto 18px auto;padding:10px 8px 0 8px;">
+  <div style="position:relative;width:100%;padding-top:177.78%;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 8px 30px rgba(0,0,0,.45);">
+    <iframe src="https://drive.google.com/file/d/19Hvrh-UVUOJtW3ks2VJ8EeoAr32nfBc-/preview" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allow="autoplay; fullscreen" allowfullscreen></iframe>
+  </div>
+  <p style="text-align:center;color:#FFDD46;font-family:Arial,sans-serif;font-weight:bold;margin:10px 0 0 0;font-size:15px;">&#9654; ALL 12 GAMES - THE VIDEO</p>
+</div>
+<div class="wrap">
+  <header>
+    <div class="badge">🕹️ The Full Collection</div>
+    <h1>The Official <span>Games Hub</span></h1>
+    <p class="sub">Every game by Max Tempelman in one place. Tap a game, hit play — they all run right in your browser, phone or computer.</p>
+  </header>
+<a id="featuredCard" class="card featured" data-cat="racing" href="https://maxt1230.itch.io/scaled-america-road-trip" target="_blank" style="display:grid">
+<div class="art"><img src="https://qcqsbxqfpxciyxgjlxmj.supabase.co/storage/v1/object/public/games/scaled-america-icon.jpg" alt="Scaled America Road Trip" style="width:100%;height:100%;object-fit:cover;display:block"></div>
+<div class="info"><span class="ftag">⭐ FEATURED</span><h3 style="font-size:34px;margin:12px 0 8px">Scaled America Road Trip</h3>
+<p>Drive a NYC taxi across all of scaled America — 635 real places, fares, Canada &amp; Mexico, walk mode and more.</p>
+<span class="bigplay">▶ PLAY</span></div></a>
+  <div class="toolbar">
+    <button class="fbtn active" data-filter="all">All Games</button>
+    <button class="fbtn" data-filter="arcade">🕹️ Arcade</button>
+    <button class="fbtn" data-filter="racing">🏎️ Racing</button>
+    <button class="fbtn" data-filter="horror">🌙 Horror</button>
+    <button class="fbtn" data-filter="action">💥 Action</button>
+    <button class="fbtn" data-filter="sports">⚽ Sports</button>
+    <button class="fbtn random" id="randomBtn">🎲 Random Game</button>
+  </div>
+
+  <div class="grid" id="grid">
+    <a class="card" data-cat="arcade" href="max-break/" target="_blank" rel="noopener"><div class="art"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice"><rect width="400" height="130" fill="#241a4d"/><g><rect x="30" y="18" width="52" height="16" fill="#e93323"/><rect x="90" y="18" width="52" height="16" fill="#ffc400"/><rect x="150" y="18" width="52" height="16" fill="#53b5f9"/><rect x="210" y="18" width="52" height="16" fill="#75f94c"/><rect x="270" y="18" width="52" height="16" fill="#e93323"/><rect x="60" y="42" width="52" height="16" fill="#53b5f9"/><rect x="120" y="42" width="52" height="16" fill="#75f94c"/><rect x="180" y="42" width="52" height="16" fill="#ffc400"/><rect x="240" y="42" width="52" height="16" fill="#e93323"/></g><circle cx="200" cy="86" r="12" fill="#ffdd46"/><rect x="160" y="112" width="80" height="10" rx="5" fill="#f2f2f5"/></svg></div><div class="body"><span class="genre">Arcade</span><h3>MAX BREAK</h3><p>The original brick-breaker starring Max — power-ups, boss levels, 7 worlds and a level editor.</p><span class="play">▶ PLAY</span></div></a>
+    <a class="card" data-cat="arcade" href="flappy-max/" target="_blank" rel="noopener"><div class="art"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice"><rect width="400" height="130" fill="#7ec8f7"/><circle cx="60" cy="26" r="13" fill="#ffffff"/><circle cx="82" cy="22" r="9" fill="#ffffff"/><circle cx="150" cy="18" r="10" fill="#ffffff"/><circle cx="170" cy="24" r="7" fill="#ffffff"/><rect x="280" y="0" width="52" height="36" fill="#22c55e"/><rect x="272" y="36" width="68" height="12" fill="#16a34a"/><rect x="280" y="94" width="52" height="36" fill="#22c55e"/><rect x="272" y="82" width="68" height="12" fill="#16a34a"/><circle cx="306" cy="65" r="15" fill="#ffd23f"/><circle cx="311" cy="60" r="3.5" fill="#14100a"/></svg></div><div class="body"><span class="genre">Arcade &#8226; Reflex</span><h3>Flappy Max</h3><p>Flappy Bird, but the bird is Max's face. Tap to flap through the pipe gaps and chase a Diamond medal.</p><span class="play">&#9654; PLAY</span></div></a>
+
+    <a class="card" data-cat="action" href="city-rush-3d/" target="_blank" rel="noopener"><div class="art"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice"><rect width="400" height="130" fill="#1b2340"/><g fill="#2c3a66"><rect x="16" y="30" width="40" height="70"/><rect x="66" y="14" width="48" height="86"/><rect x="292" y="20" width="44" height="80"/><rect x="344" y="38" width="38" height="62"/></g><g fill="#ffd23f" opacity=".85"><rect x="76" y="28" width="7" height="7"/><rect x="302" y="34" width="7" height="7"/><rect x="24" y="44" width="7" height="7"/></g><rect y="100" width="400" height="30" fill="#0d0d14"/><rect y="112" width="400" height="4" fill="#ffd23f" opacity=".5"/><rect x="172" y="88" width="56" height="18" rx="7" fill="#e01e26"/><circle cx="184" cy="108" r="6" fill="#111"/><circle cx="216" cy="108" r="6" fill="#111"/></svg></div><div class="body"><span class="genre">Action • Open City</span><h3>City Rush 3D</h3><p>Open-city 3D driving: missions, police chases, shops, a story campaign and a beach district.</p><span class="play">▶ PLAY</span></div></a>
+
+    <a class="card" data-cat="action" href="super-max/" target="_blank" rel="noopener"><div class="art"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice"><rect width="400" height="130" fill="#3a2050"/><circle cx="330" cy="34" r="22" fill="#ff9d3c"/><rect y="96" width="150" height="34" fill="#151522"/><rect x="180" y="76" width="120" height="54" fill="#1d1d2e"/><rect x="330" y="92" width="70" height="38" fill="#151522"/><circle cx="90" cy="80" r="7" fill="#ffd23f"/><circle cx="120" cy="80" r="7" fill="#ffd23f"/><circle cx="235" cy="58" r="10" fill="#e01e26"/></svg></div><div class="body"><span class="genre">Action • Platformer</span><h3>Super Max</h3><p>2D platformer — run and jump from Jacksonville rooftops all the way to New York City.</p><span class="play">▶ PLAY</span></div></a>
+
+    <a class="card" data-cat="arcade" href="arcade-defense/" target="_blank" rel="noopener"><div class="art"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice"><rect width="400" height="130" fill="#101828"/><rect x="150" y="22" width="100" height="86" rx="10" fill="#23233a"/><rect x="166" y="36" width="68" height="42" fill="#53b5f9"/><circle cx="182" cy="92" r="7" fill="#e01e26"/><circle cx="218" cy="92" r="7" fill="#75f94c"/><path d="M20 110 Q120 60 180 92" stroke="#ffd23f" stroke-width="3" fill="none" stroke-dasharray="6 6"/><circle cx="34" cy="104" r="9" fill="#8a93a8"/><circle cx="66" cy="92" r="9" fill="#8a93a8"/></svg></div><div class="body"><span class="genre">Arcade • Tower Defense</span><h3>Arcade Defense</h3><p>Protect Max's Arcade &amp; Pizza through 15 waves of rogue animatronics.</p><span class="play">▶ PLAY</span></div></a>
+
+    <a class="card" data-cat="arcade" href="lil-retro-beats/" target="_blank" rel="noopener"><div class="art"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice"><rect width="400" height="130" fill="#170f26"/><g stroke="#3a2a5e" stroke-width="2"><line x1="140" y1="0" x2="140" y2="130"/><line x1="200" y1="0" x2="200" y2="130"/><line x1="260" y1="0" x2="260" y2="130"/></g><circle cx="140" cy="34" r="12" fill="#ff5a8a"/><circle cx="200" cy="66" r="12" fill="#53b5f9"/><circle cx="260" cy="26" r="12" fill="#ffd23f"/><circle cx="200" cy="112" r="14" fill="none" stroke="#f2f2f5" stroke-width="3"/><circle cx="140" cy="112" r="14" fill="none" stroke="#f2f2f5" stroke-width="3"/><circle cx="260" cy="112" r="14" fill="none" stroke="#f2f2f5" stroke-width="3"/><text x="322" y="66" font-size="34" fill="#ffd23f">♪</text></svg></div><div class="body"><span class="genre">Arcade • Rhythm</span><h3>Lil Retro Beats</h3><p>Tap the falling notes in time to three synthesized Lil RetroYT tracks.</p><span class="play">▶ PLAY</span></div></a>
+
+    <a class="card" data-cat="horror" href="five-nights-at-max-s/" target="_blank" rel="noopener"><div class="art"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice"><rect width="400" height="130" fill="#060607"/><rect x="150" y="10" width="100" height="120" fill="#101014"/><rect x="162" y="24" width="76" height="50" fill="#0a0f0d"/><g fill="#3ddc84"><circle cx="182" cy="49" r="4"/><circle cx="218" cy="49" r="4"/></g><rect x="150" y="10" width="100" height="8" fill="#23232c"/><g fill="#ffb703"><circle cx="52" cy="104" r="4"/><circle cx="348" cy="104" r="4"/></g><text x="200" y="112" font-size="12" fill="#9a9892" font-family="monospace" text-anchor="middle">12 AM — 6 AM</text></svg></div><div class="body"><span class="genre">Horror • Survival</span><h3>Five Nights at Max's</h3><p>The original: five nights as night guard at Max's Arcade &amp; Pizza — cameras, doors, lights, and a power budget that never lasts.</p><span class="play">▶ PLAY</span></div></a>
+
+    <a class="card" data-cat="horror" href="five-nights-at-max-s-2/" target="_blank" rel="noopener"><div class="art"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice"><rect width="400" height="130" fill="#050508"/><circle cx="60" cy="30" r="16" fill="#cfd6e4"/><circle cx="66" cy="27" r="14" fill="#050508"/><g fill="#ff2e35"><circle cx="168" cy="66" r="5"/><circle cx="196" cy="66" r="5"/><circle cx="252" cy="52" r="4"/><circle cx="276" cy="52" r="4"/></g><rect x="120" y="96" width="160" height="34" fill="#0d0d13"/><text x="330" y="112" font-size="13" fill="#7ef0d8" font-family="monospace">CAM 07</text></svg></div><div class="body"><span class="genre">Horror • Survival</span><h3>Five Nights at Max's 2</h3><p>Five nights, 8 cameras, and NOVA's music box. Headphones on. Jumpscares included.</p><span class="play">▶ PLAY</span></div></a>
+
+    <a class="card" data-cat="action" href="max-dash/" target="_blank" rel="noopener"><div class="art"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice"><rect width="400" height="130" fill="#0e1518"/><rect x="130" y="26" width="140" height="88" rx="12" fill="#c22424"/><rect x="130" y="26" width="140" height="26" rx="12" fill="#d7dbde"/><rect x="146" y="60" width="46" height="30" rx="4" fill="#101a22"/><rect x="208" y="60" width="46" height="30" rx="4" fill="#101a22"/><circle cx="200" cy="46" r="10" fill="#fff"/><text x="200" y="51" font-size="13" font-weight="900" fill="#c22424" text-anchor="middle">M</text><circle cx="152" cy="100" r="6" fill="#fff3a0"/><circle cx="248" cy="100" r="6" fill="#fff3a0"/></svg></div><div class="body"><span class="genre">Action • Runner</span><h3>Max Dash</h3><p>Endless runner through the NYC subway — dodge trains, hop turnstiles, stack coins.</p><span class="play">▶ PLAY</span></div></a>
+
+    <a class="card" data-cat="racing" href="max-kart/" target="_blank" rel="noopener"><div class="art"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice"><rect width="400" height="130" fill="#17351c"/><path d="M0 100 Q120 60 220 84 T400 66" stroke="#3f3f46" stroke-width="26" fill="none"/><path d="M0 100 Q120 60 220 84 T400 66" stroke="#ffd23f" stroke-width="3" fill="none" stroke-dasharray="10 10"/><g><rect x="168" y="62" width="52" height="20" rx="8" fill="#53b5f9"/><circle cx="180" cy="84" r="7" fill="#111"/><circle cx="208" cy="84" r="7" fill="#111"/></g><g fill="#f2f2f5"><rect x="330" y="16" width="10" height="10"/><rect x="350" y="16" width="10" height="10"/><rect x="340" y="26" width="10" height="10"/><rect x="330" y="36" width="10" height="10"/><rect x="350" y="36" width="10" height="10"/></g><rect x="338" y="14" width="3" height="46" fill="#999"/></svg></div><div class="body"><span class="genre">Racing</span><h3>Max Kart</h3><p>Kart racing with Max, Max Bot, Pixel, Rush and Shadow Max across 3 tracks.</p><span class="play">▶ PLAY</span></div></a>
+
+    <a class="card" data-cat="sports" href="penalty-kings/" target="_blank" rel="noopener"><div class="art"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice"><rect width="400" height="130" fill="#14532d"/><rect x="110" y="22" width="180" height="86" fill="none" stroke="#f2f2f5" stroke-width="5"/><path d="M110 66 H290" stroke="#f2f2f5" stroke-width="2" opacity=".5"/><circle cx="238" cy="86" r="13" fill="#fff"/><path d="M232 76 l6 6 M246 78 l-5 7 M234 94 l7-4" stroke="#111" stroke-width="2"/><circle cx="200" cy="40" r="9" fill="#ffd23f"/></svg></div><div class="body"><span class="genre">Sports • Soccer</span><h3>Penalty Kings</h3><p>Penalty shootout tournament at MetLife — shoot, then get in goal and make the save.</p><span class="play">▶ PLAY</span></div></a>
+
+    <a class="card" data-cat="racing" href="city-rush/" target="_blank" rel="noopener"><div class="art"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice"><rect width="400" height="130" fill="#3d4a38"/><rect x="0" y="52" width="400" height="30" fill="#2b2f36"/><rect x="0" y="65" width="400" height="3" fill="#ffd166" opacity=".8"/><rect x="52" y="10" width="60" height="34" fill="#7d6a58"/><rect x="280" y="88" width="66" height="36" fill="#5d6b7a"/><g><rect x="180" y="56" width="42" height="20" rx="5" fill="#ffb020"/><circle cx="188" cy="78" r="5" fill="#111"/><circle cx="214" cy="78" r="5" fill="#111"/></g></svg></div><div class="body"><span class="genre">Racing • Driving</span><h3>City Rush</h3><p>The original 2D city driver — deliveries, street races and a 5-star wanted system.</p><span class="play">▶ PLAY</span></div></a>
+  </div>
+
+  <section class="more" id="moreGames">
+    <h2>Even More Games :)</h2>
+    <p class="more-sub">Newly created games that weren't previewed in the trailer</p>
+    <div class="grid" id="moreGrid">
+      <a class="card" data-cat="simulation" href="flight-simulator/" target="_blank" rel="noopener"><div class="art"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice"><rect width="400" height="130" fill="#7ec8f7"/><circle cx="330" cy="28" r="16" fill="#ffd23f"/><circle cx="70" cy="30" r="12" fill="#ffffff"/><circle cx="92" cy="26" r="9" fill="#ffffff"/><circle cx="180" cy="20" r="10" fill="#ffffff"/><circle cx="200" cy="26" r="7" fill="#ffffff"/><rect y="96" width="400" height="34" fill="#3f3f46"/><rect y="96" width="400" height="4" fill="#ffd23f"/><rect x="40" y="112" width="40" height="4" fill="#f2f2f5"/><rect x="140" y="112" width="40" height="4" fill="#f2f2f5"/><rect x="240" y="112" width="40" height="4" fill="#f2f2f5"/><rect x="340" y="112" width="40" height="4" fill="#f2f2f5"/><g><rect x="140" y="58" width="120" height="18" rx="9" fill="#f2f2f5"/><rect x="190" y="40" width="26" height="24" rx="4" fill="#e01e26"/><rect x="132" y="44" width="10" height="28" rx="4" fill="#53b5f9"/><rect x="196" y="66" width="14" height="22" fill="#f2f2f5"/><circle cx="252" cy="67" r="4" fill="#14100a"/><circle cx="244" cy="67" r="3" fill="#53b5f9"/></g></svg></div><div class="body"><span class="genre">Simulation</span><h3>Flight Simulator</h3><p>Fly the whole world — 5 planes, 8 airports, easy controls.</p><span class="play">▶ PLAY</span></div></a>
+<a class="card" data-cat="sports" href="fifa-11v11/" target="_blank"><div class="art"><svg viewBox="0 0 260 130" preserveAspectRatio="xMidYMid slice"><rect width="260" height="130" fill="#2f9e4f"/><path d="M0 0h65v130H0zM130 0h65v130h-65z" fill="#2b9348"/><rect x="10" y="8" width="240" height="114" fill="none" stroke="#fff" stroke-width="3"/><path d="M130 8v114M10 38h34v54H10zM216 38h34v54h-34z" fill="none" stroke="#fff" stroke-width="3"/><circle cx="130" cy="65" r="18" fill="none" stroke="#fff" stroke-width="3"/><g><circle cx="205" cy="36" r="15" fill="#fff" stroke="#111" stroke-width="2"/><path d="M205 29l6 5-2 6h-8l-2-6z" fill="#111"/></g><text x="18" y="112" font-family="Arial" font-size="22" font-weight="900" fill="#fff" stroke="#14532d" stroke-width="1">FIFA 11v11</text></svg></div><div class="body"><span class="genre">Sports</span><h3>FIFA 11v11</h3><p>Full 3D 11v11 match &#8212; Real Madrid vs FC Barcelona, real squads, you call the shots.</p><span class="play">&#9654; PLAY</span></div></a>
+<a class="card" data-cat="simulation" href="subway-train-simulator/" target="_blank"><div class="art"><svg viewBox="0 0 260 130" preserveAspectRatio="xMidYMid slice"><rect width="260" height="130" fill="#0d1622"/><rect x="70" y="18" width="120" height="86" rx="14" fill="#c8d2dc"/><rect x="82" y="30" width="96" height="34" rx="6" fill="#16324a"/><circle cx="130" cy="82" r="13" fill="#0039a6"/><text x="130" y="88" font-size="15" font-weight="900" fill="#fff" text-anchor="middle" font-family="Arial">M</text><circle cx="92" cy="92" r="6" fill="#ffd23f"/><circle cx="168" cy="92" r="6" fill="#ffd23f"/><path d="M40 130L104 104M220 130L156 104" stroke="#8fa3b8" stroke-width="5"/></svg></div><div class="body"><div class="genre">Simulation</div><h3>Subway Train Simulator</h3><p>Drive NYC subway trains — work the stations and doors, handle dispatch events, and stay on schedule.</p><span class="play">▶ PLAY</span></div></a>
+    </div>
+  </section>
+
+  <footer>All games created by Max Tempelman • <a href="https://www.instagram.com/max_111403" target="_blank" rel="noopener">@max_111403</a> on Instagram<br>Ask <a href="ai-max/">AI Max</a> • More from Max: <a href="https://mt.maxtempelman.workers.dev" target="_blank" rel="noopener">maxtempelman.workers.dev</a></footer>
+</div>
+<script>
+  var btns=document.querySelectorAll('.fbtn[data-filter]');
+  var cards=document.querySelectorAll('#grid .card, #moreGrid .card, #featuredCard');
+  var moreSection=document.getElementById('moreGames');
+  btns.forEach(function(b){ b.addEventListener('click',function(){
+    btns.forEach(function(x){x.classList.remove('active')}); b.classList.add('active');
+var f=b.getAttribute('data-filter');
+    cards.forEach(function(c){ c.classList.toggle('hidden', f!=='all' && c.getAttribute('data-cat')!==f); });
+    if(moreSection){moreSection.classList.toggle('hidden',!document.querySelector('#moreGrid .card:not(.hidden)'));}
+  });});
+  document.getElementById('randomBtn').addEventListener('click',function(){
+    var vis=Array.prototype.filter.call(cards,function(c){return !c.classList.contains('hidden')});
+    cards.forEach(function(c){c.classList.remove('picked')});
+    var pick=vis[Math.floor(Math.random()*vis.length)];
+    pick.classList.add('picked'); pick.scrollIntoView({behavior:'smooth',block:'center'});
+  });
+</script>
+<!-- MGH ACCOUNTS v3 -->
+<style>
+#mghBar{position:fixed;top:10px;right:10px;z-index:9999;display:flex;gap:8px;align-items:center}
+#mghPts{background:#17122e;color:#ffd94d;border:1px solid #ffd94d;border-radius:999px;padding:7px 12px;font-weight:700;cursor:pointer;font-size:14px}
+#mghLoginBtn{background:#ffd94d;color:#17122e;border:none;border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer;font-size:14px}
+.mghHeart{position:absolute;top:8px;right:8px;z-index:60;background:rgba(10,8,24,.78);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;width:38px;height:38px;font-size:19px;cursor:pointer;line-height:1}
+#mghDlg{border:none;border-radius:16px;padding:22px;max-width:340px;width:92vw;background:#17122e;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+#mghDlg::backdrop{background:rgba(5,3,15,.6)}
+#mghDlg input{width:100%;box-sizing:border-box;margin:6px 0 12px;padding:10px;border-radius:10px;border:1px solid #444;background:#0f0c22;color:#fff}
+#mghDlg button{border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer;border:none}
+.mghGold{background:#ffd94d;color:#17122e}
+.mghGhost{background:transparent;color:#fff;border:1px solid #666}
+.mghTabs{display:flex;gap:8px;margin:10px 0}
+.mghSmall{font-size:12px;opacity:.8}
+#mghMsg{font-size:13px;min-height:18px;margin:8px 0;color:#ffd94d}
+#mghBoard{font-size:13px;margin-top:8px;line-height:1.5}
+</style>
+<dialog id="mghDlg">
+<h3 style="margin:0">Max's Game Hub Account</h3>
+<div class="mghSmall">Create a free account to favorite games and earn points. Your favorites and points are saved to your account and are there every time you log in. Use a password just for this hub — don't reuse an important one.</div>
+<div id="mghAuth">
+<div class="mghTabs"><button id="mghTabLogin" type="button" class="mghGold">Log in</button><button id="mghTabSignup" type="button" class="mghGhost">Create account</button></div>
+<label>Username<input id="mghName" type="text" autocomplete="username" placeholder="3-20 letters, numbers or _"></label>
+<label>Password<input id="mghPass" type="password" autocomplete="current-password"></label>
+<div id="mghMsg"></div>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button id="mghCancel" type="button" class="mghGhost">Cancel</button><button id="mghGo" type="button" class="mghGold">Log in</button></div>
+<div class="mghSmall" style="margin-top:12px">⭐ Earn: Create account +20 · Daily visit +5 · Favorite a game +10 · Play a game +5 · Random Game +5/day<br>Levels: 50 Bronze · 150 Silver · 300 Gold · 600 Diamond Fan</div>
+</div>
+<div id="mghProfile" style="display:none">
+<div id="mghMe" style="margin:10px 0"></div>
+<div id="mghBoard"><b>🏆 Top Players</b><div id="mghBoardList">Loading…</div></div>
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button id="mghClose2" type="button" class="mghGhost">Close</button><button id="mghLogout" type="button" class="mghGold">Log out</button></div>
+</div>
+</dialog>
+<script>
+(function(){
+var SB='https://qcqsbxqfpxciyxgjlxmj.supabase.co';
+var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFjcXNieHFmcHhjaXl4Z2pseG1qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NTc4NjAsImV4cCI6MjExMjMzMzg2MH0.yuuS1bxg5BPb6vP9gTIfolMWzj3OcsX1mlWLwsr90ys';
+var H={'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'};
+var user=null,pts=0,favs=[],awarded={},mode='login';
+function today(){return new Date().toISOString().slice(0,10)}
+function level(){return pts>=600?'💎 Diamond Fan':pts>=300?'🥇 Gold':pts>=150?'🥈 Silver':pts>=50?'🥉 Bronze':'⭐ Starter'}
+async function hash(pw,un){var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('mgh:'+un+':'+pw));return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0')}).join('')}
+async function api(path,opts){var r=await fetch(SB+'/rest/v1/hub_accounts'+path,Object.assign({headers:H},opts||{}));if(!r.ok)throw new Error('HTTP '+r.status);var t=await r.text();return t?JSON.parse(t):null}
+async function getRow(un){var rows=await api('?username=eq.'+encodeURIComponent(un)+'&select=*');return rows&&rows[0]}
+async function save(){if(!user)return;try{await api('?username=eq.'+encodeURIComponent(user),{method:'PATCH',headers:Object.assign({'Prefer':'return=minimal'},H),body:JSON.stringify({points:pts,favs:favs,awarded:awarded})})}catch(e){}}
+function award(key,amount){if(awarded[key])return false;awarded[key]=1;pts+=amount;save();render();return true}
+var bar=document.createElement('div');bar.id='mghBar';bar.innerHTML='<div id="mghPts"></div><button id="mghLoginBtn" type="button"></button>';document.body.appendChild(bar);
+var dlg=document.getElementById('mghDlg'),msg=document.getElementById('mghMsg');
+function render(){document.getElementById('mghPts').textContent='⭐ '+pts+' pts · '+level();document.getElementById('mghLoginBtn').textContent=user?('👤 '+user):'Login';
+document.querySelectorAll('.mghHeart').forEach(function(h){var on=favs.indexOf(h.getAttribute('data-title'))>=0;h.textContent=on?'❤️':'♡'})}
+function showAuth() {document.getElementById('mghAuth').style.display='block';document.getElementById('mghProfile').style.display='none'}
+function showProfile(){document.getElementById('mghAuth').style.display='none';document.getElementById('mghProfile').style.display='block';
+document.getElementById('mghMe').innerHTML='👤 <b>'+user+'</b> · ⭐ '+pts+' pts · '+level()+'<br>❤️ Favorites: '+(favs.length?favs.join(', '):'none yet');
+loadBoard()}
+async function loadBoard(){var el=document.getElementById('mghBoardList');try{var rows=await api('?select=username,points&order=points.desc&limit=10');el.innerHTML=rows.map(function(r,i){return (i+1)+'. '+r.username+' — ⭐ '+r.points}).join('<br>')||'No players yet'}catch(e){el.textContent='Leaderboard unavailable'}}
+function setMode(m){mode=m;document.getElementById('mghGo').textContent=m==='login'?'Log in':'Create account';document.getElementById('mghTabLogin').className=m==='login'?'mghGold':'mghGhost';document.getElementById('mghTabSignup').className=m==='signup'?'mghGold':'mghGhost';msg.textContent=''}
+document.getElementById('mghTabLogin').addEventListener('click',function(){setMode('login')});
+document.getElementById('mghTabSignup').addEventListener('click',function(){setMode('signup')});
+document.getElementById('mghCancel').addEventListener('click',function(){dlg.close()});
+document.getElementById('mghClose2').addEventListener('click',function(){dlg.close()});
+document.getElementById('mghLoginBtn').addEventListener('click',function(){if(user){showProfile()}else{showAuth()}if(!dlg.open)dlg.showModal()});
+document.getElementById('mghPts').addEventListener('click',function(){if(user){showProfile()}else{showAuth()}if(!dlg.open)dlg.showModal()});
+document.getElementById('mghLogout').addEventListener('click',function(){user=null;pts=0;favs=[];awarded={};render();showAuth()});
+document.getElementById('mghGo').addEventListener('click',async function(){
+var un=document.getElementById('mghName').value.trim().toLowerCase();var pw=document.getElementById('mghPass').value;
+if(!/^[a-z0-9_]{3,20}$/.test(un)){msg.textContent='Username needs 3-20 letters, numbers or _';return}
+if(pw.length<6){msg.textContent='Password needs at least 6 characters';return}
+msg.textContent='Working…';
+try{var h=await hash(pw,un);var row=await getRow(un);
+if(mode==='signup'){if(row){msg.textContent='That username is taken — try another, or log in';return}
+await api('',{method:'POST',headers:Object.assign({'Prefer':'return=minimal'},H),body:JSON.stringify({username:un,pass_hash:h,points:0,favs:[],awarded:{}})});
+user=un;pts=0;favs=[];awarded={};award('signup',20);award('visit-'+today(),5);await save();msg.textContent='';showProfile();render()}
+else{if(!row){msg.textContent='No account with that username — create one first';return}
+if(row.pass_hash!==h){msg.textContent='Wrong password';return}
+user=un;pts=row.points||0;favs=row.favs||[];awarded=row.awarded||{};award('visit-'+today(),5);await save();msg.textContent='';showProfile();render()}
+}catch(e){msg.textContent='Something went wrong connecting — try again'}});
+document.querySelectorAll('a.card').forEach(function(card){
+var hEl=card.querySelector('h1,h2,h3,h4,.t,strong');var title=hEl?hEl.textContent.trim():((card.textContent||'Game').trim().split('\n')[0].trim());
+if(getComputedStyle(card).position==='static')card.style.position='relative';
+var hb=document.createElement('button');hb.type='button';hb.className='mghHeart';hb.setAttribute('data-title',title);hb.textContent='♡';
+hb.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();if(!user){showAuth();if(!dlg.open)dlg.showModal();return}
+var ix=favs.indexOf(title);if(ix>=0){favs.splice(ix,1);save()}else{favs.push(title);if(!award('fav-'+title,10)){save()}}render()});
+card.appendChild(hb);
+card.addEventListener('click',function(){if(user)award('play-'+title+'-'+today(),5)});
+});
+document.querySelectorAll('button,a').forEach(function(b){if(b.classList&&b.classList.contains('mghHeart'))return;if(b.classList&&b.classList.contains('card'))return;if(/random/i.test(b.textContent)){b.addEventListener('click',function(){if(user)award('random-'+today(),5)})}});
+render();
+})();
+</script>
+<!-- END MGH v3 -->
+<script>
+var rawBtns=document.querySelectorAll('.fbtn[data-filter]');
+if(!rawBtns.length){rawBtns=document.querySelectorAll('.fbtn');}
+var btns=[];Array.prototype.forEach.call(rawBtns,function(b){if(!/random/i.test(b.textContent||''))btns.push(b);});
+var cards=document.querySelectorAll('#grid .card, #moreGrid .card, #featuredCard');
+if(!cards.length){cards=document.querySelectorAll('.card');}
+var moreSection=document.getElementById('moreGames');
+if(!moreSection){moreSection=document.querySelector('.more');}
+function catOf(t){t=(t||'').toLowerCase();var cats=['arcade','racing','horror','action','sports','simulation'];var best='';var bi=1000000;cats.forEach(function(c){var i=t.indexOf(c);if(i>=0&&i<bi){bi=i;best=c;}});return best;}
+function filterOf(b){var d=b.getAttribute('data-filter');if(d)return d;var t=(b.textContent||'').toLowerCase();if(t.indexOf('all')>=0)return 'all';return catOf(t);}
+btns.forEach(function(b){b.addEventListener('click',function(){btns.forEach(function(x){x.classList.remove('active')});b.classList.add('active');var f=filterOf(b);cards.forEach(function(c){var dc=c.getAttribute('data-cat');var cat=dc?dc:catOf(c.textContent);c.classList.toggle('hidden',f!=='all'&&cat!==f);});if(moreSection){moreSection.classList.toggle('hidden',!document.querySelector('#moreGrid .card:not(.hidden)'));}});});
+var rb=document.getElementById('randomBtn');
+if(!rb){Array.prototype.forEach.call(document.querySelectorAll('.fbtn'),function(b){if(/random/i.test(b.textContent||''))rb=b;});}
+if(rb){rb.addEventListener('click',function(){var vis=Array.prototype.filter.call(cards,function(c){return !c.classList.contains('hidden')});cards.forEach(function(c){c.classList.remove('picked')});var pick=vis[Math.floor(Math.random()*vis.length)];if(pick){pick.classList.add('picked');pick.scrollIntoView({behavior:'smooth',block:'center'});}});}
+</script>
+</body>
+</html>
+<script>
+(function(){
+var grid=document.getElementById('moreGrid');
+if(!grid||document.getElementById('maxKart3dCard'))return;
+var card=document.createElement('a');
+card.id='maxKart3dCard';card.className='card';card.setAttribute('data-cat','racing');
+card.href='max-kart-3d/';card.target='_blank';card.rel='noopener';
+card.style.position='relative';
+card.innerHTML='<div class="art"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="mk3dbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a6b"/><stop offset="1" stop-color="#101736"/></linearGradient></defs><rect width="400" height="130" fill="url(#mk3dbg)"/><polygon points="150,130 250,130 215,70 185,70" fill="#2b2b3d"/><polygon points="196,130 204,130 202,70 198,70" fill="#ffd23f"/><circle cx="60" cy="30" r="4" fill="#fff"/><circle cx="330" cy="24" r="4" fill="#fff"/><circle cx="290" cy="48" r="3" fill="#8fd0ff"/><text x="200" y="52" text-anchor="middle" font-size="34">🏎️</text><text x="200" y="88" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="24" fill="#ffd23f">MAX KART 3D</text></svg></div><div class="body"><div class="genre">Racing</div><h3>Max Kart 3D</h3><p>3D kart racing on 3 tracks — drift for boost, grab items and win the Grand Prix.</p><span class="play">▶ PLAY</span></div>';
+var hb=document.createElement('button');hb.type='button';hb.className='mghHeart';hb.setAttribute('data-title','Max Kart 3D');hb.textContent='♡';
+hb.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();hb.textContent=hb.textContent==='♥'?'♡':'♥';});
+card.appendChild(hb);
+grid.appendChild(card);
+document.querySelectorAll('.fbtn[data-filter]').forEach(function(b){b.addEventListener('click',function(){var f=b.getAttribute('data-filter');card.classList.toggle('hidden',f!=='all'&&f!=='racing');var sec=document.getElementById('moreGames');if(sec){sec.classList.toggle('hidden',!document.querySelector('#moreGrid .card:not(.hidden)'));}});});
+})();
+</script>
+<script>(function(){var p=document.querySelector('#maxKart3dCard p');if(p)p.textContent='3D kart racing on 12 tracks \u2014 4 cups, battle mode and online. Drift for boost, grab items and win the Grand Prix.';})();</script>
+<script>(function(){var p=document.querySelector('#maxKart3dCard p');if(p)p.textContent='3D kart racing on 24 tracks — shortcuts, weather, split-screen 2P, story mode and online. Drift for boost, grab items and win the cup!';})();</script>
+<script>
+(function(){
+var grid=document.getElementById('moreGrid');
+if(!grid||document.getElementById('racingSimGpCard'))return;
+var card=document.createElement('a');
+card.id='racingSimGpCard';card.className='card';card.setAttribute('data-cat','racing');
+card.href='https://maxt1230.github.io/racing-sim-gp/';card.target='_blank';card.rel='noopener';
+card.style.position='relative';
+card.innerHTML="<div class='art'><svg viewBox='0 0 400 130' preserveAspectRatio='xMidYMid slice' xmlns='http://www.w3.org/2000/svg'><rect width='400' height='130' fill='#05070d'/><rect y='88' width='400' height='42' fill='#1a1d29'/><rect y='86' width='400' height='4' fill='#e01e26'/><g fill='#ffffff'><rect x='0' y='0' width='20' height='12'/><rect x='40' y='0' width='20' height='12'/><rect x='80' y='0' width='20' height='12'/><rect x='120' y='0' width='20' height='12'/><rect x='160' y='0' width='20' height='12'/><rect x='200' y='0' width='20' height='12'/><rect x='240' y='0' width='20' height='12'/><rect x='280' y='0' width='20' height='12'/><rect x='320' y='0' width='20' height='12'/><rect x='360' y='0' width='20' height='12'/></g><text x='200' y='58' text-anchor='middle' font-family='Arial,sans-serif' font-size='34' font-weight='900' font-style='italic' fill='#ffffff'>RACING SIM <tspan fill='#ffd23f'>GP</tspan></text><text x='200' y='80' text-anchor='middle' font-family='Arial,sans-serif' font-size='13' font-weight='800' letter-spacing='3' fill='#8fd0ff'>FORMULA GRAND PRIX · #11</text></svg></div><div class='body'><div class='genre'>Racing</div><h3>Racing Sim GP</h3><p>20 cars, 14 tracks, story mode, dynamic weather, cockpit cam and Max's #11 — the full Formula game.</p><span class='play'>▶ PLAY</span></div>";
+var hb=document.createElement('button');hb.type='button';hb.className='mghHeart';hb.setAttribute('data-title','Racing Sim GP');hb.textContent='♡';
+hb.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();hb.textContent=hb.textContent==='♡'?'❤️':'♡';});
+card.appendChild(hb);
+grid.appendChild(card);
+document.querySelectorAll('.fbtn[data-filter]').forEach(function(b){b.addEventListener('click',function(){var f=b.getAttribute('data-filter');card.classList.toggle('hidden',f!=='all'&&f!=='racing');var ms=document.getElementById('moreGames');if(ms)ms.classList.toggle('hidden',!document.querySelector('#moreGrid .card:not(.hidden)'));});});
+})();
+</script>
+
+<script>(function(){var c=document.getElementById('racingSimGpCard');if(!c)return;var a=c.querySelector('.art');if(a){a.innerHTML='<img src="https://qcqsbxqfpxciyxgjlxmj.supabase.co/storage/v1/object/public/games/racing-sim-gp-logo.webp" alt="Racing Sim GP" style="width:100%;height:100%;object-fit:cover;display:block">';a.style.height='130px';a.style.overflow='hidden';}})();</script>
+<script>(function(){var p=document.querySelector('#racingSimGpCard p');if(p)p.textContent='20 cars, 18 tracks, real engine sounds, MPH speedo, race engineer and HELP tips — Max\u2019s blue #11 Formula game.';})();</script>
+<script>(function(){var p=document.querySelector('#racingSimGpCard p');if(p)p.textContent='Photo-real racing in Max’s blue #11 — real engine sound, realistic damage, 20 cars, 18 tracks, MPH speedo and HELP tips.';})();</script>
+<script>
+(function(){
+var grid=document.getElementById('moreGrid');
+if(!grid||document.getElementById('spaceExplorationCard'))return;
+var card=document.createElement('a');
+card.id='spaceExplorationCard';card.className='card';card.setAttribute('data-cat','arcade');card.setAttribute('data-id','space-exploration');
+card.href='space-exploration/';card.target='_blank';card.rel='noopener';
+card.style.position='relative';
+card.innerHTML="<div class='art'><svg viewBox='0 0 400 130' preserveAspectRatio='xMidYMid slice' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='seSky' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#0b1030'/><stop offset='1' stop-color='#1d3a6e'/></linearGradient></defs><rect width='400' height='130' fill='url(#seSky)'/><circle cx='40' cy='25' r='2' fill='#fff'/><circle cx='110' cy='15' r='1.6' fill='#fff'/><circle cx='330' cy='20' r='2' fill='#fff'/><circle cx='370' cy='55' r='1.5' fill='#fff'/><circle cx='200' cy='30' r='1.4' fill='#cfe6ff'/><circle cx='72' cy='92' r='34' fill='#2e7fd9'/><path d='M45 78q18-14 34-4t-6 20-30 6z' fill='#37b24d'/><path d='M58 112q16-10 30-2-8 12-24 10z' fill='#37b24d'/><circle cx='330' cy='88' r='20' fill='#c97b4a'/><ellipse cx='330' cy='88' rx='34' ry='8' fill='none' stroke='#e8c39a' stroke-width='4'/><text x='205' y='72' font-size='44' text-anchor='middle'>🚀</text><text x='205' y='112' font-family='Arial,sans-serif' font-size='21' font-weight='900' fill='#ffffff' text-anchor='middle'>SPACE EXPLORATION</text></svg></div><div class='body'><div class='genre'>Arcade</div><h3>Space Exploration</h3><p>Launch from Earth, scan 12 worlds, mine ore and upgrade your ship.</p><span class='play'>▶ PLAY</span></div>";
+var hb=document.createElement('button');hb.type='button';hb.className='mghHeart';hb.setAttribute('data-title','Space Exploration');hb.textContent='♡';
+hb.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();hb.textContent=hb.textContent==='♥'?'♡':'♥';});
+card.appendChild(hb);
+grid.appendChild(card);
+document.querySelectorAll('.fbtn[data-filter]').forEach(function(b){b.addEventListener('click',function(){var f=b.getAttribute('data-filter');card.classList.toggle('hidden',f!=='all'&&card.getAttribute('data-cat')!==f);var ms=document.getElementById('moreGames');if(ms)ms.classList.toggle('hidden',!document.querySelector('#moreGrid .card:not(.hidden)'));});});
+})();
+</script>
+<script>
+(function(){
+var grid=document.getElementById('moreGrid');
+if(!grid||document.getElementById('policeSimulatorCard'))return;
+var card=document.createElement('a');
+card.id='policeSimulatorCard';card.className='card';card.setAttribute('data-cat','arcade');card.setAttribute('data-id','police-simulator');
+card.href='police-simulator/';card.target='_blank';card.rel='noopener';
+card.style.position='relative';
+card.innerHTML="<div class='art'><svg viewBox='0 0 400 130' preserveAspectRatio='xMidYMid slice' xmlns='http://www.w3.org/2000/svg'><rect width='400' height='130' fill='#0b1e3a'/><rect y='92' width='400' height='38' fill='#16283f'/><g fill='#1d3a5f'><rect x='8' y='28' width='34' height='66'/><rect x='52' y='14' width='28' height='80'/><rect x='318' y='20' width='32' height='74'/><rect x='358' y='36' width='30' height='58'/></g><g fill='#ffd94d'><rect x='16' y='38' width='6' height='6'/><rect x='60' y='26' width='6' height='6'/><rect x='328' y='32' width='6' height='6'/><rect x='366' y='48' width='6' height='6'/></g><rect x='138' y='72' width='124' height='26' rx='10' fill='#f2f5f9'/><rect x='168' y='54' width='64' height='24' rx='8' fill='#f2f5f9'/><rect x='176' y='58' width='48' height='15' rx='4' fill='#7fc4e8'/><rect x='138' y='84' width='124' height='8' fill='#1450a0'/><rect x='186' y='46' width='13' height='8' fill='#e01e26'/><rect x='201' y='46' width='13' height='8' fill='#2f7bff'/><circle cx='164' cy='99' r='11' fill='#111'/><circle cx='238' cy='99' r='11' fill='#111'/><circle cx='164' cy='99' r='5' fill='#cfd6df'/><circle cx='238' cy='99' r='5' fill='#cfd6df'/><text x='200' y='34' text-anchor='middle' font-family='Arial,sans-serif' font-size='19' font-weight='900' fill='#ffffff'>🚔 POLICE SIMULATOR</text></svg></div><div class='body'><div class='genre'>ARCADE</div><h3>Police Simulator</h3><p>Patrol the city, chase suspects, get out and arrest them.</p><span class='play'>▶ PLAY</span></div>";
+var hb=document.createElement('button');hb.type='button';hb.className='mghHeart';hb.setAttribute('data-title','Police Simulator');hb.textContent='♡';
+hb.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();hb.textContent=hb.textContent==='♥'?'♡':'♥';});
+card.appendChild(hb);
+grid.appendChild(card);
+document.querySelectorAll('.fbtn[data-filter]').forEach(function(b){b.addEventListener('click',function(){var f=b.getAttribute('data-filter');card.classList.toggle('hidden',f!=='all'&&f!=='arcade');var ms=document.getElementById('moreGames');if(ms&&!card.classList.contains('hidden'))ms.classList.remove('hidden');});});
+})();
+</script>
+<script>
+(function(){
+var grid=document.getElementById('moreGrid');
+if(!grid||document.getElementById('maxTriviaCard'))return;
+var card=document.createElement('a');
+card.id='maxTriviaCard';card.className='card';card.setAttribute('data-cat','arcade');card.setAttribute('data-game','max-trivia');
+card.href='max-trivia/';card.target='_blank';card.rel='noopener';
+card.style.position='relative';
+card.innerHTML="<div class='art'><svg viewBox='0 0 400 130' preserveAspectRatio='xMidYMid slice' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='mtg' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#7c3aed'/><stop offset='.5' stop-color='#2563eb'/><stop offset='1' stop-color='#f59e0b'/></linearGradient></defs><rect width='400' height='130' fill='url(#mtg)'/><text x='200' y='60' text-anchor='middle' font-size='42'>🧠</text><text x='200' y='104' text-anchor='middle' font-family='Arial' font-weight='900' font-size='26' fill='#ffffff'>MAX TRIVIA</text></svg></div><div class='body'><div class='genre'>ARCADE</div><h3>Max Trivia</h3><p>How well do you know Max? Questions about his games, content and Roblox — plus Daily, Battle and Tournament modes.</p><span class='play'>▶ PLAY</span></div>";
+var hb=document.createElement('button');hb.type='button';hb.className='mghHeart';hb.setAttribute('data-game','max-trivia');hb.textContent='♡';hb.title='Favorite';
+hb.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();hb.textContent=hb.textContent==='♥'?'♡':'♥';});
+card.appendChild(hb);
+grid.appendChild(card);
+document.querySelectorAll('.fbtn[data-filter]').forEach(function(b){b.addEventListener('click',function(){var f=b.getAttribute('data-filter');card.classList.toggle('hidden',f!=='all'&&f!=='arcade');var ms=document.getElementById('moreGames');if(ms)ms.classList.toggle('hidden',!document.querySelector('#moreGrid .card:not(.hidden)'));});});
+})();
+</script>
+<script>(function(){var p=document.querySelector('#racingSimGpCard p');if(p)p.textContent='14 car modes, 70 tracks — Formula, NASCAR, rally, street cars with police chases and more.';})();</script>
+<script>(function(){if(document.getElementById('topPicks'))return;var f=document.getElementById('featuredCard');if(!f)return;var sec=document.createElement('section');sec.className='more';sec.id='topPicks';sec.style.marginTop='40px';sec.style.marginBottom='8px';var h=document.createElement('h2');h.textContent="Max's Top Picks";sec.appendChild(h);var grid=document.createElement('div');grid.className='grid';grid.id='topPicksGrid';sec.appendChild(grid);function find(sel,txt){var el=document.querySelector(sel);if(el)return el;var cs=document.querySelectorAll('a.card');for(var i=0;i<cs.length;i++){var t=cs[i].querySelector('h3');if(t&&t.textContent.trim()===txt)return cs[i];}return null;}var srcs=[find('#racingSimGpCard','Racing Sim GP'),find('#maxTriviaCard','Max Trivia'),find('#grid a[href="max-break/"]','MAX BREAK')];srcs.forEach(function(src,idx){if(!src)return;var c=src.cloneNode(true);c.id='topPick'+idx;c.classList.remove('hidden');c.classList.remove('picked');c.style.position='relative';var hb=c.querySelector('.mghHeart');if(hb){hb.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();hb.textContent=(hb.textContent==='♥'?'♡':'♥');});}grid.appendChild(c);});f.parentNode.insertBefore(sec,f.nextSibling);document.querySelectorAll('.fbtn[data-filter]').forEach(function(b){b.addEventListener('click',function(){var fl=b.getAttribute('data-filter');var any=false;grid.querySelectorAll('.card').forEach(function(c){var show=(fl==='all'||c.getAttribute('data-cat')===fl);c.classList.toggle('hidden',!show);if(show)any=true;});sec.classList.toggle('hidden',!any);});});})();</script>
+
+<script>(function(){var t=document.getElementById('topPicks'),f=document.getElementById('featuredCard');if(t&&f&&f.parentNode){f.parentNode.insertBefore(t,f);}})();</script>
+<script>
+(function(){
+var grid=document.getElementById('moreGrid');
+if(!grid||document.getElementById('maxPinballCard'))return;
+var games=[
+{id:'maxPinballCard',cat:'arcade',genre:'ARCADE',emoji:'🎯',art:'MAX PINBALL',title:'Max Pinball',desc:'5 neon 3D tables, multiball, bosses and power-ups',href:'max-pinball/',c1:'#2a1052',c2:'#e01e8a'},
+{id:'nycSkateMaxCard',cat:'sports',genre:'SPORTS',emoji:'🛹',art:'NYC SKATE MAX',title:'NYC Skate Max',desc:'Skate Times Square, Central Park and more in 3D',href:'nyc-skate-max/',c1:'#0b2a4a',c2:'#19b5fe'},
+{id:'escapeMaxsArcadeCard',cat:'arcade',genre:'ARCADE',emoji:'🔑',art:'ESCAPE MAX\u2019S ARCADE',title:"Escape Max's Arcade",desc:'First-person 3D escape: keys, puzzles and bots',href:'escape-max-s-arcade/',c1:'#1a0533',c2:'#7b2ff7'},
+{id:'fireTruckSimulatorCard',cat:'arcade',genre:'ARCADE',emoji:'🚒',art:'FIRE TRUCK SIMULATOR',title:'Fire Truck Simulator',desc:'Drive Engine 11, answer dispatch calls, spray fires',href:'fire-truck-simulator/',c1:'#3d0a0a',c2:'#e01e26'},
+{id:'maxMiniBattleRoyaleCard',cat:'arcade',genre:'ARCADE',emoji:'🏝️',art:'MAX MINI BATTLE ROYALE',title:'Max Mini Battle Royale',desc:'Drop in, loot, build and be the last one standing',href:'max-mini-battle-royale/',c1:'#07331f',c2:'#2ecc71'},
+{id:'maxHoops3dCard',cat:'sports',genre:'SPORTS',emoji:'🏀',art:'MAX HOOPS 3D',title:'Max Hoops 3D',desc:'1v1, dunk contest, shooting challenge and tournament',href:'max-hoops-3d/',c1:'#3a1c00',c2:'#ff8c1a'},
+{id:'pizzaRushNycCard',cat:'racing',genre:'RACING',emoji:'🍕',art:'PIZZA RUSH NYC',title:'Pizza Rush NYC',desc:'Scooter pizza delivery across 3D NYC against the clock',href:'pizza-rush-nyc/',c1:'#33102e',c2:'#ffd23f'},
+{id:'maxCreatorTycoonCard',cat:'arcade',genre:'ARCADE',emoji:'🎬',art:'MAX CREATOR TYCOON',title:'Max Creator Tycoon',desc:'Film videos, gain followers and build your creator empire',href:'max-creator-tycoon/',c1:'#101a3d',c2:'#19c2fe'}
+];
+var newCards=[];
+games.forEach(function(g){
+var card=document.createElement('a');
+card.id=g.id;card.className='card';card.setAttribute('data-cat',g.cat);
+card.href=g.href;card.target='_blank';card.rel='noopener';
+card.style.position='relative';
+card.innerHTML='<div class="art"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="grad-'+g.id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+g.c1+'"/><stop offset="1" stop-color="'+g.c2+'"/></linearGradient></defs><rect width="400" height="130" fill="url(#grad-'+g.id+')"/><text x="200" y="58" text-anchor="middle" font-size="40">'+g.emoji+'</text><text x="200" y="98" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="19" fill="#ffffff">'+g.art+'</text></svg></div><div class="body"><div class="genre">'+g.genre+'</div><h3>'+g.title.replace("'",'&rsquo;')+'</h3><p>'+g.desc+'</p><span class="play">▶ PLAY</span></div>';
+var hb=document.createElement('button');hb.type='button';hb.className='mghHeart';hb.setAttribute('data-title',g.title);hb.textContent='♡';
+hb.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();hb.textContent=hb.textContent==='♥'?'♡':'♥';});
+card.appendChild(hb);
+grid.appendChild(card);
+newCards.push(card);
+});
+document.querySelectorAll('.fbtn[data-filter]').forEach(function(b){b.addEventListener('click',function(){
+var f=b.getAttribute('data-filter');
+newCards.forEach(function(c){c.classList.toggle('hidden',f!=='all'&&c.getAttribute('data-cat')!==f)});
+var moreSection=document.getElementById('moreGames');
+if(moreSection){moreSection.classList.toggle('hidden',!document.querySelector('#moreGrid .card:not(.hidden)'));}
+});});
+})();
+</script>
+
+<script>
+(function(){
+if(document.getElementById('mghSearch'))return;
+var toolbar=document.querySelector('.toolbar');
+if(!toolbar)return;
+var st=document.createElement('style');
+st.textContent='#mghSearchWrap{position:relative;max-width:640px;margin:24px auto 2px}'
++'#mghSearch{width:100%;box-sizing:border-box;background:#15151f;border:2px solid #34344c;color:#f2f2f5;border-radius:999px;padding:16px 52px;font-size:18px;font-weight:600;outline:none;-webkit-appearance:none;appearance:none}'
++'#mghSearch:focus{border-color:#ffd23f;box-shadow:0 0 0 4px rgba(255,210,63,.25)}'
++'#mghSearch::placeholder{color:#8a8a9c}'
++'.mghSearchIcon{position:absolute;left:20px;top:50%;transform:translateY(-50%);font-size:20px;pointer-events:none}'
++'#mghSearchClear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:none;border-radius:50%;background:#34344c;color:#fff;font-size:17px;font-weight:900;cursor:pointer;display:none}'
++'.mghSearchHidden{display:none!important}'
++'#mghNoResults{text-align:center;color:#bdbdce;font-size:19px;font-weight:700;padding:34px 16px 10px}';
+document.head.appendChild(st);
+var wrap=document.createElement('div');
+wrap.id='mghSearchWrap';
+wrap.innerHTML='<span class="mghSearchIcon">🔍</span><input id="mghSearch" type="search" placeholder="Search games…" aria-label="Search games" autocomplete="off"><button id="mghSearchClear" type="button" aria-label="Clear search">✕</button>';
+toolbar.parentNode.insertBefore(wrap,toolbar);
+var noRes=document.createElement('div');
+noRes.id='mghNoResults';
+noRes.textContent='😕 No games found — try a different search!';
+noRes.style.display='none';
+toolbar.parentNode.insertBefore(noRes,toolbar.nextSibling);
+var input=document.getElementById('mghSearch');
+var clearBtn=document.getElementById('mghSearchClear');
+function applySearch(){
+var q=input.value.trim().toLowerCase();
+clearBtn.style.display=q?'block':'none';
+var anyVisible=false;
+document.querySelectorAll('a.card, #topPicks a[href]').forEach(function(c){
+var hay=((c.textContent||'')+' '+(c.getAttribute('data-cat')||'')).toLowerCase();
+var match=!q||hay.indexOf(q)!==-1;
+c.classList.toggle('mghSearchHidden',!match);
+if(match&&!c.classList.contains('hidden'))anyVisible=true;
+});
+['topPicks','moreGames'].forEach(function(id){
+var sec=document.getElementById(id);
+if(!sec)return;
+var vis=false;
+sec.querySelectorAll('a.card, a[href]').forEach(function(c){
+if(!c.classList.contains('hidden')&&!c.classList.contains('mghSearchHidden'))vis=true;
+});
+sec.classList.toggle('mghSearchHidden',!!q&&!vis);
+});
+noRes.style.display=(q&&!anyVisible)?'block':'none';
+}
+input.addEventListener('input',applySearch);
+clearBtn.addEventListener('click',function(){input.value='';applySearch();input.focus();});
+document.querySelectorAll('.fbtn[data-filter]').forEach(function(b){
+b.addEventListener('click',function(){setTimeout(applySearch,0);});
+});
+})();
+</script>
+<script>
+(function(){
+if(window.__mghPersist)return;window.__mghPersist=1;
+var KEY='mghSessionV1';
+var captured={};
+var restoring=null;
+function idb(mode,val,cb){
+try{
+var req=indexedDB.open('mghSessionDB',1);
+req.onupgradeneeded=function(){try{req.result.createObjectStore('s')}catch(e){}};
+req.onsuccess=function(){
+try{
+var db=req.result;
+var tx=db.transaction('s',mode==='get'?'readonly':'readwrite');
+var store=tx.objectStore('s');
+var r=mode==='get'?store.get(KEY):(mode==='put'?store.put(val,KEY):store.delete(KEY));
+r.onsuccess=function(){if(cb)cb(r.result||null)};
+r.onerror=function(){if(cb)cb(null)};
+}catch(e){if(cb)cb(null)}
+};
+req.onerror=function(){if(cb)cb(null)};
+}catch(e){if(cb)cb(null)}
+}
+function cookieVal(){
+try{var m=document.cookie.match(/(?:^|; )mghSessionV1=([^;]*)/);return m?decodeURIComponent(m[1]):null}catch(e){return null}
+}
+function saveSession(u,t){
+if(!u||!t)return;
+var v=JSON.stringify({u:u,t:t});
+try{localStorage.setItem(KEY,v)}catch(e){}
+try{sessionStorage.setItem(KEY,v)}catch(e){}
+idb('put',v);
+try{document.cookie=KEY+'='+encodeURIComponent(v)+'; Max-Age=31536000; Path=/; SameSite=None; Secure; Partitioned'}catch(e){}
+if(!cookieVal()){try{document.cookie=KEY+'='+encodeURIComponent(v)+'; Max-Age=31536000; Path=/; SameSite=None; Secure'}catch(e){}}
+}
+function clearSession(){
+try{localStorage.removeItem(KEY)}catch(e){}
+try{sessionStorage.removeItem(KEY)}catch(e){}
+idb('del');
+try{document.cookie=KEY+'=; Max-Age=0; Path=/; SameSite=None; Secure; Partitioned'}catch(e){}
+try{document.cookie=KEY+'=; Max-Age=0; Path=/; SameSite=None; Secure'}catch(e){}
+}
+function readSync(){
+var vals=[];
+try{vals.push(localStorage.getItem(KEY))}catch(e){}
+try{vals.push(sessionStorage.getItem(KEY))}catch(e){}
+vals.push(cookieVal());
+for(var i=0;i<vals.length;i++){
+if(vals[i]){try{var o=JSON.parse(vals[i]);if(o&&o.u&&o.t)return o}catch(e){}}
+}
+return null;
+}
+var origFetch=window.fetch;
+window.fetch=function(input,opts){
+var url='';
+try{url=typeof input==='string'?input:(input&&input.url)||''}catch(e){}
+try{
+if(url.indexOf('hub_accounts')!==-1&&opts&&opts.body){
+var b=JSON.parse(opts.body);
+if(b&&b.username&&b.pass_hash)captured[b.username]=b.pass_hash;
+}
+}catch(e){}
+var p=origFetch.apply(this,arguments);
+try{
+if(url.indexOf('hub_accounts')!==-1){
+p.then(function(r){try{r.clone().json().then(function(rows){
+if(rows&&rows.length&&rows[0]&&rows[0].username&&rows[0].pass_hash)captured[rows[0].username]=rows[0].pass_hash;
+}).catch(function(){})}catch(e){}}).catch(function(){});
+}
+}catch(e){}
+return p;
+};
+try{
+var subtle=window.crypto&&window.crypto.subtle;
+if(subtle){
+var origDigest=subtle.digest.bind(subtle);
+var patched=function(algo,data){
+if(restoring){
+var hex=restoring.t;restoring=null;
+var bytes=new Uint8Array(hex.length/2);
+for(var i=0;i<bytes.length;i++)bytes[i]=parseInt(hex.substr(i*2,2),16);
+return Promise.resolve(bytes.buffer);
+}
+return origDigest(algo,data);
+};
+try{subtle.digest=patched}catch(e){}
+if(subtle.digest!==patched){try{Object.defineProperty(subtle,'digest',{value:patched,configurable:true,writable:true})}catch(e){}}
+}
+}catch(e){}
+function loggedInAs(u){
+var btn=document.getElementById('mghLoginBtn');
+return !!(btn&&u&&btn.textContent.indexOf(u)!==-1);
+}
+function watchAndSave(u){
+var tries=0;
+var iv=setInterval(function(){
+tries++;
+if(loggedInAs(u)){
+clearInterval(iv);
+if(captured[u])saveSession(u,captured[u]);
+else{var s=readSync();if(s&&s.u===u)saveSession(s.u,s.t)}
+}
+if(tries>40)clearInterval(iv);
+},250);
+}
+var go=document.getElementById('mghGo');
+if(go)go.addEventListener('click',function(){
+var nameEl=document.getElementById('mghName');
+var u=nameEl?nameEl.value.trim().toLowerCase():'';
+if(u)watchAndSave(u);
+});
+var out=document.getElementById('mghLogout');
+if(out)out.addEventListener('click',function(){clearSession()});
+function restore(sess){
+if(!sess||!sess.u||!sess.t)return;
+var btn=document.getElementById('mghLoginBtn');
+if(btn&&btn.textContent.trim()!=='Login')return;
+var tab=document.getElementById('mghTabLogin');
+if(tab)tab.click();
+var nameEl=document.getElementById('mghName');
+var passEl=document.getElementById('mghPass');
+if(!nameEl||!passEl||!go)return;
+nameEl.value=sess.u;
+passEl.value='restore-session';
+restoring=sess;
+captured[sess.u]=sess.t;
+go.click();
+var tries=0;
+var iv=setInterval(function(){
+tries++;
+var dlg=document.getElementById('mghDlg');
+if(loggedInAs(sess.u)){
+clearInterval(iv);
+passEl.value='';
+if(dlg&&dlg.open)try{dlg.close()}catch(e){}
+saveSession(sess.u,sess.t);
+}
+if(tries>40){clearInterval(iv);restoring=null;passEl.value='';if(dlg&&dlg.open&&!loggedInAs(sess.u))try{dlg.close()}catch(e){}}
+},250);
+}
+var sess=readSync();
+if(sess)setTimeout(function(){restore(sess)},300);
+else idb('get',null,function(v){
+if(v){try{var o=JSON.parse(v);if(o&&o.u&&o.t)restore(o)}catch(e){}}
+});
+})();
+</script>
+
+<script>
+(function(){
+if(window.__mghPersist2)return;window.__mghPersist2=1;
+var KEY='mghSessionV1';var captured={};var restoring=null;
+var diag={origin:String(location.origin),namePrev:(window.name&&window.name.indexOf('mghSession:')===0)?'session':(window.name?'other':'empty'),histPrev:'none'};
+try{diag.histPrev=(history.state&&history.state.mghSession)?'session':(history.state?'other':'none')}catch(e){diag.histPrev='err'}
+function testStore(kind){
+try{var s=kind==='ls'?localStorage:sessionStorage;s.setItem('mghDiag','1');var ok=s.getItem('mghDiag')==='1';s.removeItem('mghDiag');return ok?'rw':'no'}catch(e){return 'blocked'}
+}
+diag.ls=testStore('ls');diag.ss=testStore('ss');
+try{document.cookie='mghDiag=1; Max-Age=60; Path=/; SameSite=None; Secure; Partitioned';diag.ck=document.cookie.indexOf('mghDiag=1')!==-1?'rw':'no'}catch(e){diag.ck='blocked'}
+diag.idb='pending';
+try{
+var rq=indexedDB.open('mghDiagDB',1);
+rq.onupgradeneeded=function(){try{rq.result.createObjectStore('s')}catch(e){}};
+rq.onsuccess=function(){try{var tx=rq.result.transaction('s','readwrite');var r=tx.objectStore('s').put('1','k');r.onsuccess=function(){diag.idb='rw';showDiag()};r.onerror=function(){diag.idb='no';showDiag()}}catch(e){diag.idb='blocked';showDiag()}};
+rq.onerror=function(){diag.idb='blocked';showDiag()};
+}catch(e){diag.idb='blocked'}
+function showDiag(){
+var el=document.getElementById('mghNoResults');
+if(el)el.textContent='😕 No games found — try a different search! [diag origin='+diag.origin+' ls='+diag.ls+' ss='+diag.ss+' ck='+diag.ck+' idb='+diag.idb+' name='+diag.namePrev+' hist='+diag.histPrev+']';
+}
+setTimeout(showDiag,800);
+function saveAll(u,t){
+if(!u||!t)return;var v=JSON.stringify({u:u,t:t});
+try{localStorage.setItem(KEY,v)}catch(e){}
+try{sessionStorage.setItem(KEY,v)}catch(e){}
+try{document.cookie=KEY+'='+encodeURIComponent(v)+'; Max-Age=31536000; Path=/; SameSite=None; Secure; Partitioned'}catch(e){}
+try{window.name='mghSession:'+v}catch(e){}
+try{history.replaceState({mghSession:v},'')}catch(e){}
+try{var r=indexedDB.open('mghSessionDB',1);r.onupgradeneeded=function(){try{r.result.createObjectStore('s')}catch(e){}};r.onsuccess=function(){try{r.result.transaction('s','readwrite').objectStore('s').put(v,KEY)}catch(e){}}}catch(e){}
+}
+function clearAll(){
+try{localStorage.removeItem(KEY)}catch(e){}
+try{sessionStorage.removeItem(KEY)}catch(e){}
+try{document.cookie=KEY+'=; Max-Age=0; Path=/; SameSite=None; Secure; Partitioned'}catch(e){}
+try{document.cookie=KEY+'=; Max-Age=0; Path=/; SameSite=None; Secure'}catch(e){}
+try{if(window.name&&window.name.indexOf('mghSession:')===0)window.name=''}catch(e){}
+try{history.replaceState(null,'')}catch(e){}
+try{var r=indexedDB.open('mghSessionDB',1);r.onsuccess=function(){try{r.result.transaction('s','readwrite').objectStore('s').delete(KEY)}catch(e){}}}catch(e){}
+}
+function parseV(v){try{var o=JSON.parse(v);return(o&&o.u&&o.t)?o:null}catch(e){return null}}
+function readAll(){
+var vals=[];
+try{vals.push(localStorage.getItem(KEY))}catch(e){}
+try{vals.push(sessionStorage.getItem(KEY))}catch(e){}
+try{var m=document.cookie.match(/(?:^|; )mghSessionV1=([^;]*)/);if(m)vals.push(decodeURIComponent(m[1]))}catch(e){}
+try{if(window.name&&window.name.indexOf('mghSession:')===0)vals.push(window.name.slice(11))}catch(e){}
+try{if(history.state&&history.state.mghSession)vals.push(history.state.mghSession)}catch(e){}
+for(var i=0;i<vals.length;i++){var o=vals[i]&&parseV(vals[i]);if(o)return o}
+return null;
+}
+var prevFetch=window.fetch;
+window.fetch=function(input,opts){
+var url='';try{url=typeof input==='string'?input:(input&&input.url)||''}catch(e){}
+try{if(url.indexOf('hub_accounts')!==-1&&opts&&opts.body){var b=JSON.parse(opts.body);if(b&&b.username&&b.pass_hash)captured[b.username]=b.pass_hash}}catch(e){}
+var p=prevFetch.apply(this,arguments);
+try{if(url.indexOf('hub_accounts')!==-1){p.then(function(r){try{r.clone().json().then(function(rows){if(rows&&rows.length&&rows[0]&&rows[0].username&&rows[0].pass_hash)captured[rows[0].username]=rows[0].pass_hash}).catch(function(){})}catch(e){}}).catch(function(){})}}catch(e){}
+return p;
+};
+try{
+var subtle=window.crypto&&window.crypto.subtle;
+if(subtle){var prevDigest=subtle.digest.bind(subtle);
+var patched=function(algo,data){
+if(restoring){var hex=restoring.t;restoring=null;var bytes=new Uint8Array(hex.length/2);for(var i=0;i<bytes.length;i++)bytes[i]=parseInt(hex.substr(i*2,2),16);return Promise.resolve(bytes.buffer)}
+return prevDigest(algo,data);
+};
+try{subtle.digest=patched}catch(e){}
+if(subtle.digest!==patched){try{Object.defineProperty(subtle,'digest',{value:patched,configurable:true,writable:true})}catch(e){}}
+}
+}catch(e){}
+function loggedInAs(u){var btn=document.getElementById('mghLoginBtn');return !!(btn&&u&&btn.textContent.indexOf(u)!==-1)}
+var go=document.getElementById('mghGo');
+if(go)go.addEventListener('click',function(){
+var nameEl=document.getElementById('mghName');var u=nameEl?nameEl.value.trim().toLowerCase():'';
+if(!u||u==='persist_test_1224'&&false)return;
+var tries=0;var iv=setInterval(function(){tries++;
+if(loggedInAs(u)){clearInterval(iv);if(captured[u])saveAll(u,captured[u])}
+if(tries>40)clearInterval(iv);
+},250);
+});
+var out=document.getElementById('mghLogout');
+if(out)out.addEventListener('click',function(){clearAll()});
+function restore(sess){
+if(!sess)return;
+var btn=document.getElementById('mghLoginBtn');
+if(btn&&btn.textContent.trim()!=='Login')return;
+var tab=document.getElementById('mghTabLogin');if(tab)tab.click();
+var nameEl=document.getElementById('mghName'),passEl=document.getElementById('mghPass');
+if(!nameEl||!passEl||!go)return;
+nameEl.value=sess.u;passEl.value='restore-session';restoring=sess;captured[sess.u]=sess.t;go.click();
+var tries=0;var iv=setInterval(function(){tries++;
+var dlg=document.getElementById('mghDlg');
+if(loggedInAs(sess.u)){clearInterval(iv);passEl.value='';if(dlg&&dlg.open)try{dlg.close()}catch(e){}saveAll(sess.u,sess.t)}
+if(tries>40){clearInterval(iv);restoring=null;passEl.value='';if(dlg&&dlg.open&&!loggedInAs(sess.u))try{dlg.close()}catch(e){}}
+},250);
+}
+var sess=readAll();
+if(sess)setTimeout(function(){restore(sess)},600);
+})();
+</script>
+
+<script>
+(function(){
+if(window.__mghPersist3)return;window.__mghPersist3=1;
+var KEY='mghSessionV1';var restoring=null;var lastHash=null;
+function presence(){
+var p=[];
+try{p.push('ls='+(localStorage.getItem(KEY)?1:0))}catch(e){p.push('ls=x')}
+try{p.push('ss='+(sessionStorage.getItem(KEY)?1:0))}catch(e){p.push('ss=x')}
+try{p.push('ck='+(document.cookie.indexOf(KEY+'=')!==-1?1:0))}catch(e){p.push('ck=x')}
+try{p.push('name='+((window.name&&window.name.indexOf('mghSession:')===0)?1:0))}catch(e){p.push('name=x')}
+try{p.push('hist='+((history.state&&history.state.mghSession)?1:0))}catch(e){p.push('hist=x')}
+return p.join(' ');
+}
+function showDiag(){
+var el=document.getElementById('mghNoResults');
+if(el)el.textContent='😕 No games found — try a different search! [diag3 sess '+presence()+' hash='+(lastHash?1:0)+']';
+}
+setInterval(showDiag,1000);setTimeout(showDiag,300);
+function saveAll(u,t){
+if(!u||!t)return;var v=JSON.stringify({u:u,t:t});
+try{localStorage.setItem(KEY,v)}catch(e){}
+try{sessionStorage.setItem(KEY,v)}catch(e){}
+try{document.cookie=KEY+'='+encodeURIComponent(v)+'; Max-Age=31536000; Path=/; SameSite=None; Secure; Partitioned'}catch(e){}
+try{document.cookie=KEY+'='+encodeURIComponent(v)+'; Max-Age=31536000; Path=/; SameSite=None; Secure'}catch(e){}
+try{window.name='mghSession:'+v}catch(e){}
+try{history.replaceState({mghSession:v},'')}catch(e){}
+try{var r=indexedDB.open('mghSessionDB',1);r.onupgradeneeded=function(){try{r.result.createObjectStore('s')}catch(e){}};r.onsuccess=function(){try{r.result.transaction('s','readwrite').objectStore('s').put(v,KEY)}catch(e){}}}catch(e){}
+showDiag();
+}
+function clearAll(){
+try{localStorage.removeItem(KEY)}catch(e){}
+try{sessionStorage.removeItem(KEY)}catch(e){}
+try{document.cookie=KEY+'=; Max-Age=0; Path=/; SameSite=None; Secure; Partitioned'}catch(e){}
+try{document.cookie=KEY+'=; Max-Age=0; Path=/; SameSite=None; Secure'}catch(e){}
+try{if(window.name&&window.name.indexOf('mghSession:')===0)window.name=''}catch(e){}
+try{history.replaceState(null,'')}catch(e){}
+try{var r=indexedDB.open('mghSessionDB',1);r.onsuccess=function(){try{r.result.transaction('s','readwrite').objectStore('s').delete(KEY)}catch(e){}}}catch(e){}
+}
+function parseV(v){try{var o=JSON.parse(v);return(o&&o.u&&o.t)?o:null}catch(e){return null}}
+function readAll(){
+var vals=[];
+try{vals.push(localStorage.getItem(KEY))}catch(e){}
+try{vals.push(sessionStorage.getItem(KEY))}catch(e){}
+try{var m=document.cookie.match(/(?:^|; )mghSessionV1=([^;]*)/);if(m)vals.push(decodeURIComponent(m[1]))}catch(e){}
+try{if(window.name&&window.name.indexOf('mghSession:')===0)vals.push(window.name.slice(11))}catch(e){}
+try{if(history.state&&history.state.mghSession)vals.push(history.state.mghSession)}catch(e){}
+for(var i=0;i<vals.length;i++){var o=vals[i]&&parseV(vals[i]);if(o)return o}
+return null;
+}
+try{
+var subtle=window.crypto&&window.crypto.subtle;
+if(subtle){var prevDigest=subtle.digest.bind(subtle);
+var patched=function(algo,data){
+if(restoring){var hex=restoring.t;restoring=null;var bytes=new Uint8Array(hex.length/2);for(var i=0;i<bytes.length;i++)bytes[i]=parseInt(hex.substr(i*2,2),16);return Promise.resolve(bytes.buffer)}
+return prevDigest(algo,data).then(function(buf){
+try{lastHash=Array.prototype.map.call(new Uint8Array(buf),function(b){return b.toString(16).padStart(2,'0')}).join('')}catch(e){}
+return buf;
+});
+};
+try{subtle.digest=patched}catch(e){}
+if(subtle.digest!==patched){try{Object.defineProperty(subtle,'digest',{value:patched,configurable:true,writable:true})}catch(e){}}
+}
+}catch(e){}
+function loggedInAs(u){var btn=document.getElementById('mghLoginBtn');return !!(btn&&u&&btn.textContent.indexOf(u)!==-1)}
+var go=document.getElementById('mghGo');
+if(go)go.addEventListener('click',function(){
+var nameEl=document.getElementById('mghName');var u=nameEl?nameEl.value.trim().toLowerCase():'';
+if(!u)return;
+var tries=0;var iv=setInterval(function(){tries++;
+if(loggedInAs(u)&&lastHash){clearInterval(iv);saveAll(u,lastHash)}
+if(tries>40)clearInterval(iv);
+},250);
+});
+var out=document.getElementById('mghLogout');
+if(out)out.addEventListener('click',function(){clearAll();setTimeout(showDiag,300)});
+function restore(sess){
+if(!sess)return;
+var btn=document.getElementById('mghLoginBtn');
+if(btn&&btn.textContent.trim()!=='Login')return;
+var tab=document.getElementById('mghTabLogin');if(tab)tab.click();
+var nameEl=document.getElementById('mghName'),passEl=document.getElementById('mghPass');
+if(!nameEl||!passEl||!go)return;
+nameEl.value=sess.u;passEl.value='restore-session';restoring=sess;go.click();
+var tries=0;var iv=setInterval(function(){tries++;
+var dlg=document.getElementById('mghDlg');
+if(loggedInAs(sess.u)){clearInterval(iv);passEl.value='';if(dlg&&dlg.open)try{dlg.close()}catch(e){}saveAll(sess.u,sess.t)}
+if(tries>40){clearInterval(iv);restoring=null;passEl.value='';if(dlg&&dlg.open&&!loggedInAs(sess.u))try{dlg.close()}catch(e){}}
+},250);
+}
+var sess=readAll();
+if(sess)setTimeout(function(){restore(sess)},900);
+else{
+try{var r=indexedDB.open('mghSessionDB',1);r.onsuccess=function(){try{var g=r.result.transaction('s','readonly').objectStore('s').get(KEY);g.onsuccess=function(){var o=g.result&&parseV(g.result);if(o)restore(o)}}catch(e){}}}catch(e){}
+}
+})();
+</script>
+
