@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>AI Max — Ask Me About Me</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e8ecf1; --surface:#ffffff; --surface-2:#f2f4f7; --surface-3:#e6eaf0;
+    --text:#101318; --muted:#6d7686; --line:#dde2ea;
+    --accent:#00a651; --accent-ink:#ffffff; --accent-soft:#dcf7e8;
+    --bot-bubble:#ffffff; --user-bubble:#101318; --user-text:#fff;
+    --chip-bg:#ffffff; --shadow:0 10px 30px rgba(16,19,24,.10);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#090c0a; --surface:#121613; --surface-2:#181e19; --surface-3:#1f2821;
+      --text:#f2f5f2; --muted:#9aa89d; --line:#263028;
+      --accent:#3dff7a; --accent-ink:#07130a; --accent-soft:#173620;
+      --bot-bubble:#171d18; --user-bubble:#3dff7a; --user-text:#07130a;
+      --chip-bg:#171d18; --shadow:0 10px 30px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:Archivo, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,[role="button"],input{ min-height:2.25rem; }
+  .wrap{max-width:780px; margin:0 auto; height:100dvh; display:flex; flex-direction:column; padding:14px 14px 0;}
+  @media(min-width:700px){ .wrap{padding:22px 18px 0} }
+
+  /* Header */
+  header{
+    background:var(--surface); border:1px solid var(--line); border-radius:22px;
+    box-shadow:var(--shadow); padding:14px 16px; display:flex; gap:13px; align-items:flex-start;
+  }
+  .avatar{
+    width:52px;height:52px;flex:0 0 52px;border-radius:16px;
+    background:var(--text); color:var(--bg); display:grid; place-items:center;
+    font-weight:900; font-size:22px; letter-spacing:-.03em; position:relative;
+  }
+  .avatar::after{content:""; position:absolute; right:-3px; bottom:-3px; width:14px;height:14px;border-radius:50%; background:var(--accent); border:3px solid var(--surface)}
+  .h-main{flex:1; min-width:0}
+  .h-top{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .h-top h1{margin:0; font-size:21px; font-weight:900; letter-spacing:-.03em; line-height:1}
+  .badge{font-family:"IBM Plex Mono",monospace; font-size:10.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; background:var(--accent-soft); color:var(--accent); padding:4px 7px; border-radius:999px; border:1px solid var(--line)}
+  @media (prefers-color-scheme: dark){ .badge{color:var(--accent)} }
+  .h-sub{margin:5px 0 0; color:var(--muted); font-size:13.5px; line-height:1.45}
+  .h-sub b{color:var(--text)}
+  .h-meta{display:flex; flex-wrap:wrap; gap:6px; margin-top:9px}
+  .pill{font-size:12px; font-weight:700; background:var(--surface-2); border:1px solid var(--line); padding:5px 9px; border-radius:999px; color:var(--muted)}
+  .pill strong{color:var(--text)}
+  .clear-btn{
+    flex:0 0 auto; border:1px solid var(--line); background:var(--surface-2); color:var(--text);
+    font:inherit; font-size:12.5px; font-weight:800; padding:8px 11px; border-radius:999px; cursor:pointer; min-height:38px;
+  }
+  .clear-btn:active{transform:scale(.97)}
+
+  /* Memory line */
+  .memline{
+    margin:10px 2px 0; font-size:12.5px; font-weight:700; color:var(--muted);
+    background:var(--surface); border:1px dashed var(--line); border-radius:12px; padding:8px 12px;
+  }
+  .memline b{color:var(--text)}
+
+  /* Mode switch */
+  .modes{display:flex; gap:8px; margin:12px 2px 0; align-items:center; flex-wrap:wrap}
+  .modes span{font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); margin-right:2px}
+  .mode{
+    border:1px solid var(--line); background:var(--surface); color:var(--text);
+    font:inherit; font-weight:800; font-size:13px; padding:8px 13px; border-radius:999px; cursor:pointer; min-height:38px;
+  }
+  .mode[aria-pressed="true"]{background:var(--text); color:var(--bg); border-color:var(--text)}
+  .mode .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent); margin-right:6px; vertical-align:1px}
+
+  /* Chat */
+  .chat{
+    flex:1 1 auto; min-height:0; overflow-y:auto; padding:16px 2px 10px; display:flex; flex-direction:column; gap:10px;
+    scrollbar-width:thin;
+  }
+  header,.memline,.modes,.chips,.composer,.foot{flex:0 0 auto}
+  .dayline{align-self:center; font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--muted); background:var(--surface); border:1px solid var(--line); padding:5px 10px; border-radius:999px}
+  .row{display:flex; gap:9px; align-items:flex-start; max-width:100%}
+  .row.user{justify-content:flex-end}
+  .mini-av{width:28px;height:28px;flex:0 0 28px;border-radius:9px;background:var(--text);color:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:900; margin-top:2px}
+  @media(max-width:600px){
+    header{padding:11px 12px; gap:10px}
+    .avatar{width:44px;height:44px;flex-basis:44px;font-size:19px;border-radius:13px}
+    .h-top h1{font-size:19px}
+    .h-sub{font-size:12.5px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
+    .h-meta{margin-top:7px; gap:5px}
+    .pill{font-size:11.5px; padding:4px 8px}
+    .clear-btn{padding:7px 9px; font-size:12px}
+    .memline{margin-top:8px; font-size:11.5px; padding:6px 10px}
+    .modes{margin-top:9px; gap:6px}
+    .mode{font-size:12px; padding:7px 10px; min-height:36px}
+    .chat{padding-top:12px}
+    .h-sub{-webkit-line-clamp:2}
+    .chips{gap:6px; padding-bottom:8px}
+    .chip{font-size:12px; padding:7px 10px; min-height:36px}
+    .foot{display:none}
+    .composer{margin-bottom:10px}
+  }
+  .bubble{
+    max-width:82%; padding:11px 13px; border-radius:18px; font-size:15px; line-height:1.5; white-space:pre-wrap; word-break:break-word;
+  }
+  @media(min-width:700px){ .bubble{max-width:72%} }
+  .row.bot .bubble{background:var(--bot-bubble); border:1px solid var(--line); border-bottom-left-radius:6px; box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  .row.user .bubble{background:var(--user-bubble); color:var(--user-text); border-bottom-right-radius:6px; font-weight:600}
+  .bubble a{color:var(--accent); font-weight:800; word-break:break-all}
+  .row.user .bubble a{color:inherit; text-decoration:underline}
+  .bubble .cursor{display:inline-block; width:8px; height:1em; margin-left:2px; vertical-align:-2px; background:var(--accent); animation:blink .8s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  @media (prefers-reduced-motion: reduce){ .bubble .cursor{animation:none} }
+  .time{font-size:11px; color:var(--muted); margin-top:3px; font-family:"IBM Plex Mono",monospace}
+  .row.user .time{text-align:right}
+
+  .typing{display:none; align-items:center; gap:5px; padding:13px 14px}
+  .typing.on{display:inline-flex}
+  .typing i{width:7px;height:7px;border-radius:50%;background:var(--muted); display:block; animation:b 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes b{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+  @keyframes think{0%,100%{opacity:.55}50%{opacity:1}}
+  .typing .think{font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--muted); margin-right:4px; animation:think 1.2s infinite}
+  @media (prefers-reduced-motion: reduce){ .typing i,.typing .think{animation:none} }
+
+  /* Chips */
+  .chips{display:flex; gap:8px; flex-wrap:wrap; padding:4px 2px 10px}
+  .chips:empty{padding:0}
+  .chip{
+    border:1px solid var(--line); background:var(--chip-bg); color:var(--text);
+    font:inherit; font-size:13px; font-weight:700; padding:9px 12px; border-radius:999px; cursor:pointer; min-height:38px; text-align:left;
+  }
+  .chip:active{transform:scale(.97)}
+  .chip.accent{background:var(--accent); color:var(--accent-ink); border-color:transparent}
+
+  /* Composer */
+  .composer{
+    background:var(--surface); border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow);
+    padding:8px; display:flex; gap:8px; align-items:flex-end; margin-bottom:12px;
+  }
+  .composer textarea{
+    flex:1; border:0; background:transparent; color:var(--text); font:inherit; font-size:15.5px; line-height:1.4;
+    resize:none; padding:10px 8px; max-height:110px; outline:none; min-height:44px;
+  }
+  .composer textarea::placeholder{color:var(--muted)}
+  .send{
+    width:46px;height:46px;flex:0 0 46px;border-radius:14px;border:0;cursor:pointer;
+    background:var(--accent); color:var(--accent-ink); display:grid; place-items:center;
+  }
+  .send svg{width:20px;height:20px}
+  .send:active{transform:scale(.95)}
+  .send:disabled{opacity:.45; cursor:default}
+  .foot{font-size:12px; color:var(--muted); text-align:center; padding:0 8px 14px; line-height:1.5}
+  .foot a{color:var(--text); font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="avatar" aria-hidden="true">M</div>
+    <div class="h-main">
+      <div class="h-top"><h1>AI Max</h1><span class="badge">● Online — it's me, Max</span></div>
+      <p class="h-sub">Yo, I'm <b>Max Tempelman</b> — content creator, photo/video editor, game dev and gamer. This is me in bot form. Got a question <b>about me</b>? My content, my edits, my games, posting, my sites — ask and I'll answer it like I would.</p>
+      <div class="h-meta">
+        <span class="pill"><strong>12</strong> games built</span>
+        <span class="pill">Content creator 🎥</span>
+        <span class="pill"><strong>@max_111403</strong></span>
+      </div>
+    </div>
+    <button class="clear-btn" id="clearBtn" type="button">Clear chat</button>
+  </header>
+
+  <div class="memline" id="memLine" hidden></div>
+
+  <div class="modes" role="group" aria-label="Bot personality mode">
+    <span>Mode</span>
+    <button class="mode" data-mode="chill" aria-pressed="false" type="button">Chill Max</button>
+    <button class="mode" data-mode="normal" aria-pressed="true" type="button"><span class="dot"></span>Regular Max</button>
+    <button class="mode" data-mode="hype" aria-pressed="false" type="button">Hype Max</button>
+    <button class="mode" data-mode="dev" aria-pressed="false" type="button">Game Dev Max</button>
+  </div>
+
+  <main class="chat" id="chat" aria-live="polite" aria-label="Chat with AI Max"></main>
+
+  <div class="chips" id="chips"></div>
+
+  <form class="composer" id="form">
+    <textarea id="input" rows="1" placeholder="Ask me anything about me…" aria-label="Message AI Max" autocomplete="off"></textarea>
+    <button class="send" id="sendBtn" type="submit" aria-label="Send message">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </form>
+  <p class="foot">Try: “Who are you?”, “What do you do?”, “What games did you make?”, “What's your best MAX BREAK score?”, “How do you edit your videos?”, “Talk content creation”. Real me is on Instagram at <a href="https://www.instagram.com/max_111403" target="_blank" rel="noopener">@max_111403</a> · Games hub: <a href="https://sites.google.com/view/max-games-hub/home" target="_blank" rel="noopener">Max's Games</a></p>
+</div>
+
+<script>
+(function(){
+  var chat = document.getElementById('chat');
+  var form = document.getElementById('form');
+  var input = document.getElementById('input');
+  var sendBtn = document.getElementById('sendBtn');
+  var chipsEl = document.getElementById('chips');
+  var memLine = document.getElementById('memLine');
+  var mode = 'normal';
+  var busy = false;
+
+  /* ---------------- Conversation state (this chat only) ---------------- */
+  var S = {
+    name: null, favGame: null, likes: [], notes: [], mood: null,
+    opinions: {}, lastTopic: null, lastIntent: null, lastSubject: null,
+    ideaIdx: 0, jokeIdx: 0, storyIdx: 0, fallbackIdx: 0, gameIdeaIdx: 0,
+    quiz: null, pendingName: false, turns: 0
+  };
+
+  function resetState(){
+    S = { name:null, favGame:null, likes:[], notes:[], mood:null, opinions:{},
+      lastTopic:null, lastIntent:null, lastSubject:null, ideaIdx:0, jokeIdx:0,
+      storyIdx:0, fallbackIdx:0, gameIdeaIdx:0, quiz:null, pendingName:false, turns:0 };
+    updateMemLine();
+  }
+  function updateMemLine(){
+    var bits = [];
+    if(S.name) bits.push('your name is <b>' + esc(S.name) + '</b>');
+    if(S.favGame) bits.push('favorite game: <b>' + esc(S.favGame) + '</b>');
+    if(S.likes.length) bits.push('you like <b>' + esc(S.likes.slice(0,3).join(', ')) + '</b>');
+    if(S.notes.length) bits.push('<b>' + S.notes.length + '</b> note' + (S.notes.length>1?'s':'') + ' saved');
+    if(S.mood) bits.push('you\'ve been feeling <b>' + esc(S.mood) + '</b>');
+    if(!bits.length){ memLine.hidden = true; memLine.innerHTML=''; return; }
+    memLine.hidden = false;
+    memLine.innerHTML = '🧠 Remembering this chat — ' + bits.join(' · ');
+  }
+  function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function cap(t){ return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; }
+  function nowTime(){
+    var d = new Date(); var h = d.getHours(), m = d.getMinutes();
+    var ap = h >= 12 ? 'PM' : 'AM'; h = h % 12; if(h===0) h=12;
+    return h + ':' + (m<10?'0':'') + m + ' ' + ap;
+  }
+
+  /* ---------------- Rendering ---------------- */
+  function scrollDown(){ chat.scrollTop = chat.scrollHeight; }
+  function linkify(text){
+    return esc(text).replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+  }
+  function addMsg(text, who){
+    var row = document.createElement('div'); row.className = 'row ' + who;
+    if(who==='bot'){
+      var av = document.createElement('div'); av.className='mini-av'; av.textContent='M'; row.appendChild(av);
+    }
+    var col = document.createElement('div');
+    var b = document.createElement('div'); b.className='bubble'; b.innerHTML = linkify(text);
+    var t = document.createElement('div'); t.className='time'; t.textContent = (who==='bot' ? 'AI Max · ' : 'You · ') + nowTime();
+    col.appendChild(b); col.appendChild(t); row.appendChild(col); chat.appendChild(row); scrollDown();
+    return b;
+  }
+  var typingEl = null;
+  function showTyping(){
+    var row = document.createElement('div'); row.className='row bot';
+    var av = document.createElement('div'); av.className='mini-av'; av.textContent='M';
+    var b = document.createElement('div'); b.className='bubble typing on';
+    b.innerHTML = '<span class="think">thinking</span><i></i><i></i><i></i>';
+    row.appendChild(av); row.appendChild(b); chat.appendChild(row); typingEl = row; scrollDown();
+  }
+  function hideTyping(){ if(typingEl){ typingEl.remove(); typingEl=null; } }
+
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function streamMsg(fullText){
+    // Create the bot bubble, then reveal the reply word by word like a real AI.
+    var row = document.createElement('div'); row.className='row bot';
+    var av = document.createElement('div'); av.className='mini-av'; av.textContent='M';
+    var col = document.createElement('div');
+    var b = document.createElement('div'); b.className='bubble';
+    var t = document.createElement('div'); t.className='time'; t.textContent = 'AI Max · ' + nowTime();
+    col.appendChild(b); col.appendChild(t); row.appendChild(av); row.appendChild(col); chat.appendChild(row);
+    if(reduceMotion || fullText.length < 40){
+      b.innerHTML = linkify(fullText); scrollDown(); finishTurn(); return;
+    }
+    var words = fullText.split(/(?<=\s)/); // keep spaces attached
+    var i = 0, shown = '';
+    var cursor = document.createElement('span'); cursor.className='cursor';
+    b.appendChild(cursor);
+    var timer = setInterval(function(){
+      var step = words.length > 90 ? 3 : 2;
+      for(var k=0;k<step && i<words.length;k++){ shown += words[i]; i++; }
+      b.textContent = shown; b.appendChild(cursor); scrollDown();
+      if(i >= words.length){
+        clearInterval(timer);
+        b.innerHTML = linkify(fullText);
+        scrollDown(); finishTurn();
+      }
+    }, 24);
+  }
+  function finishTurn(){ busy = false; sendBtn.disabled = false; input.focus(); }
+
+  /* ---------------- Dynamic suggestion chips ---------------- */
+  function setChips(list){
+    chipsEl.innerHTML = '';
+    list.forEach(function(item, idx){
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'chip' + (idx===0 ? ' accent' : '');
+      btn.textContent = item.label; btn.setAttribute('data-q', item.q);
+      chipsEl.appendChild(btn);
+    });
+  }
+  var CHIP_SETS = {
+    start: [
+      {label:'Who are you?', q:'Who are you?'},
+      {label:'Tell me about yourself', q:'Tell me about yourself'},
+      {label:'What do you do?', q:'What do you do?'},
+      {label:'How do you make your content?', q:'How do you make your content?'},
+      {label:'What games did you make?', q:'What games did you make?'},
+      {label:'💡 Give me a post idea', q:'Give me a post idea'}
+    ],
+    games: [
+      {label:'Tell me about Scaled America Road Trip', q:'Tell me about Scaled America Road Trip'},
+      {label:'Tell me about Subway Train Simulator', q:'Tell me about Subway Train Simulator'},
+      {label:'Tell me about Flappy Max', q:'Tell me about Flappy Max'},
+      {label:'How do I play it?', q:'How do I play it?'},
+      {label:'Give me tips', q:'Give me tips'},
+      {label:'Invent a new game idea', q:'Invent a new game idea'},
+      {label:'🧠 Quiz me', q:'Quiz me'}
+    ],
+    game: [
+      {label:'Tell me more', q:'Tell me more'},
+      {label:'How do I play it?', q:'How do I play it?'},
+      {label:'Give me tips', q:'Give me tips'},
+      {label:'What other games did you make?', q:'What games did you make?'}
+    ],
+    soccer: [
+      {label:'How do you make your content?', q:'How do you make your content?'},
+      {label:'How do I get better at creating?', q:'How do I get better at creating content?'},
+      {label:'🧠 Quiz me', q:'Quiz me'},
+      {label:'Tell me a joke', q:'Tell me a joke'}
+    ],
+    creator: [
+      {label:'How do I get better at creating?', q:'How do I get better at creating content?'},
+      {label:'How do you edit your videos?', q:'How do you edit your videos?'},
+      {label:'💡 Give me a post idea', q:'Give me a post idea'},
+      {label:'🧠 Quiz me', q:'Quiz me'}
+    ],
+    idea: [
+      {label:'💡 Another idea', q:'Another one'},
+      {label:'Write the caption for it', q:'Write a caption for that post'},
+      {label:'Tell me a joke', q:'Tell me a joke'},
+      {label:'Talk content creation 🎥', q:'Talk content creation'}
+    ],
+    story: [
+      {label:'Continue the story', q:'Continue the story'},
+      {label:'Another story', q:'Write another story'},
+      {label:'Make it funnier', q:'Tell me a joke'},
+      {label:'🧠 Quiz me', q:'Quiz me'}
+    ],
+    general: [
+      {label:'💡 Give me a post idea', q:'Give me a post idea'},
+      {label:'🧠 Quiz me', q:'Quiz me'},
+      {label:'Write me a story', q:'Write a story about a creator filming in NYC'},
+      {label:'What do you remember about me?', q:'What do you remember about me?'},
+      {label:'Tell me a joke', q:'Tell me a joke'}
+    ]
+  };
+  function chipsFor(topic){
+    if(CHIP_SETS[topic]) setChips(CHIP_SETS[topic]);
+  }
+
+  /* ---------------- Knowledge: Max's games ---------------- */
+  var GAMES = {
+    'max break': { name:'MAX BREAK', desc:"MAX BREAK is my main one — brick-breaker but make it MINE. 6 modes, power-ups, different worlds (Winter, Halloween, Neon Night), a level editor with shareable codes, Beat My Score challenges and 2-player pass-and-play.",
+      controls:"Move the paddle with your mouse or finger, launch the ball, and don't let it drop. Grab power-ups when bricks break — some help, some are chaos.",
+      tips:"Timed mode is where the big scores live. Chase the TURBO multiplier but don't get greedy — Rush caps at ×3. My score to beat: 50,650.",
+      more:"The level editor uses MBL- codes and Beat My Score uses MBC- codes, so anyone can share a level or a challenge. Play it here: https://maxbreak.netlify.app" },
+    'city rush 3d': { name:'City Rush 3D', desc:"City Rush 3D is my open-city game — walking, driving, delivery + race missions, taxi pickups, police chases and wanted stars. At 5 stars they send a HELICOPTER. I basically asked “can I code GTA?” and just... tried it.",
+      controls:"Walk or hop in a car and drive the city. Take missions for cash, watch your wanted stars — more stars means roadblocks, and at 5 stars, a helicopter.",
+      tips:"Keep your car repaired at garages, finish taxi pickups fast for clean cash, and break line of sight when the heat is on.",
+      more:"It got a full cinematic pass: real sun path, dawn/dusk light, drifting clouds, stars at night, glossy wet asphalt with puddles, and lit storefront signs. Traffic lights actually work and traffic obeys them." },
+    'city rush': { name:'City Rush', desc:"City Rush is the original 2D one — it came before the 3D version. Drive, deliver, earn cash. It's where the whole City Rush thing started.",
+      controls:"Drive around the 2D city, hit your delivery targets and stack cash before time runs out.",
+      tips:"Learn the map shortcuts first — the fastest route is rarely the main road.",
+      more:"The 2D original got its own page too, full-page, same as the others. Then I rebuilt the idea in full 3D." },
+    'flappy max': { name:'Flappy Max', desc:"Flappy Max 🐤 — Flappy Bird but the bird is literally MY FACE with a little white wing. You fly through green pipes over a scrolling city skyline, and medals go Bronze all the way to Diamond.",
+      controls:"Tap, click or press Space to flap. One tap = one flap. Time it so you glide through the middle of each pipe gap.",
+      tips:"Don't panic-tap. Small, steady taps keep you centered — most deaths come from over-flapping right before a pipe. My bot once scored 22, so 22 is the number to beat.",
+      more:"The face is the same one from MAX BREAK. Speed increases as your score climbs, so late pipes come at you FAST." },
+    'super max': { name:'Super Max', desc:"Super Max is my 2D platformer — you run and jump across city rooftops, gap after gap, level after level. Simple to start, brutal by the end lol",
+      controls:"Run with the arrow keys / on-screen buttons and jump the gaps between rooftops. Grab coins, dodge hazards, reach the end of each level.",
+      tips:"Build momentum before long jumps — a running jump clears gaps a standing jump won't.",
+      more:"My practice bot learned to jump the pits and actually beat Level 1 with 830 points. I was unreasonably proud of it." },
+    'arcade defense': { name:'Arcade Defense', desc:"Arcade Defense is my tower defense — 15 waves, and the bosses are Mega Max Bots. Wave 1 is chill. Wave 15 is NOT.",
+      controls:"Place towers along the path, upgrade them between waves, and stop every enemy before it reaches the end.",
+      tips:"Upgrade early towers instead of spamming weak new ones, and save a burst ability for boss waves.",
+      more:"The Mega Max Bot bosses are the wall most players hit — you need your economy set up by the mid waves or they walk through." },
+    'lil retro beats': { name:'Lil Retro Beats', desc:"Lil Retro Beats 🎵 — my rhythm game with 3 tracks I synthesized myself. Hit the notes on the beat or it's a skill issue (respectfully).",
+      controls:"Tap the notes as they cross the line, right on the beat. Streaks build your score multiplier.",
+      tips:"Listen more than you look — your ears catch the beat a split second before your eyes do.",
+      more:"All 3 tracks are synthesized in code, no audio files. That's why the whole game fits in one HTML file." },
+    'max dash': { name:'Max Dash', desc:"Max Dash is my endless runner through the NYC subway 🚇 — dodge, jump, slide, and see how far you get. The subway waits for no one.",
+      controls:"Swipe or use keys to switch lanes, jump and slide under barriers. It speeds up the longer you survive.",
+      tips:"Stay center lane when you can — it gives you two escape directions instead of one.",
+      more:"Best bot run on record: 214 meters / 412 points. Beat that and you're officially faster than my AI practice bot." },
+    'five nights': { name:"Five Nights at Max's", desc:"Five Nights at Max's — you're the night guard at Max's Arcade & Pizza, 12 AM to 6 AM, using cameras, doors and lights while your power is LIMITED. Max Bot, Pixel, Rush and Shadow Max are all trying to get in. Survive all 5 nights for the $250.50 paycheck 💰",
+      controls:"Check cameras to track the animatronics, close doors only when someone's close, and flash lights to check the halls. Every action drains power — waste it and you're defenseless.",
+      tips:"Don't live on the cameras. Short checks, listen for movement, and save power for after 3 AM when they get aggressive.",
+      more:"There's a sequel — FNAM 2 — with a new animatronic called NOVA and a music box you have to keep wound. Let it run out and... yeah. Both got a full FNAF-style graphics overhaul: darker office, CCTV grain, worn mascot robots with glowing eyes." },
+    'max kart': { name:'Max Kart', desc:"Max Kart 🏎️ — kart racing with 5 racers, 3 tracks, drift boosts and items. Drifting at the perfect time for the boost is SO satisfying.",
+      controls:"Steer, accelerate, and hold your drift through corners to charge a boost. Grab items and use them at the worst possible moment for everyone else.",
+      tips:"Start your drift EARLY into the corner — the boost pays out on exit, and exit speed wins races.",
+      more:"Who's your main? (Correct answer: me.) The 3 tracks each have a shortcut that's risky but saves real time." },
+    'penalty kings': { name:'Penalty Kings', desc:"Penalty Kings 👑 — penalty shootout tournament at MetLife. You take pens AND you dive in goal. Both sides of the shootout.",
+      controls:"Aim your shot and pick your power when shooting; when you're in goal, read the shooter and dive left, center or right.",
+      tips:"As the shooter, mix corners — the keeper learns patterns. As keeper, watch the run-up, not the ball.",
+      more:"My bot footage won a shootout 3–0 with 2 saves once and I acted like I won the World Cup. The save dive even got slow motion in the music video." },
+    'fifa 11v11': { name:'FIFA 11v11', desc:"FIFA 11v11 ⚽ — my full 3D 11v11 game. It's El Clásico: Real Madrid vs FC Barcelona with the real squads, real names and shirt numbers, authentic kits and floating name labels. Pick your side, check the starting XIs, pick a formation (4-3-3, 4-4-2, 3-5-2), set difficulty and match length, then it's a proper match — halftime side swap, throw-ins, corners, goal kicks, full-time result with stats and rematch. It's a bonus game in the Even More Games :) section on the hub, not one of the official 12. Play it here: https://sites.google.com/view/fifa-11v11",
+      controls:"Move with the stick / keys, sprint but watch your stamina. Pass on the ground, play a through ball to split the defense, cross / lob it in from wide. Shooting is hold-to-charge — finesse shots for placement in the corner, power when you want a rocket. Defending: standing tackle to win it clean, slide tackle when you're desperate — time it or it's a foul. Switch player to close down fast. And when your keeper makes a save, he plays it out after the save instead of just holding it — keep the attack moving.",
+      tips:"Don't spam sprint — stamina is real and you'll be gassed late. Through balls behind a high line are broken if you time the run. Inside the box, finesse > power. Standing tackle wins it way cleaner than sliding — slide is the last resort lol.",
+      more:"Real Madrid or Barça? Pick your side on the start screen and check both starting XIs before kickoff. Formations actually change the game — 3-5-2 floods midfield, 4-3-3 stretches them wide. Play it here: https://sites.google.com/view/fifa-11v11" },
+    'flight simulator': { name:'Flight Simulator', desc:"Flight Simulator ✈️ — my whole-world 3D flight sim. 6 continents, 8 real airports — New York JFK, LA LAX, London, Paris, Cairo, Rio, Tokyo and Sydney — each with its own runway, city, tower, landmark and 8-ring circuit. 5 planes: Sky Pup prop, Loop Star stunt biplane, Falcon Jet, Jumbo airliner and Cargo Hauler. It's a bonus game in the Even More Games :) section on the hub, not one of the official 12. Play it here: https://sites.google.com/view/flight-simulator-max/home",
+      controls:"Throttle slider on the right with presets, draggable steering joystick on the left. Hit AUTO TAKEOFF for the easy launch, or go manual — full throttle and rotate at 65 knots in the prop plane. Chase, cockpit and orbit cameras, full instrument HUD (speed, altitude, heading, vertical speed, artificial horizon) and Assist on by default so it's chill to learn.",
+      tips:"Line up with the runway EARLY — last-second turns are how you crash. Rings are +100 each, +200 bonus for all 8, and landing at a DIFFERENT airport is +250, so actually go somewhere. Slow down before you descend and trust the instruments.",
+      more:"Start at JFK in the Sky Pup if you're new, then work up to the Falcon Jet or the Jumbo — they feel totally different. Every airport has its own 8-ring circuit to hunt. Play it here: https://sites.google.com/view/flight-simulator-max/home" },
+    'subway train simulator': { name:'Subway Train Simulator', desc:"Subway Train Simulator 🚇 — my NYC train-driving game, and a bonus game in the Even More Games :) section on the hub (official count is still 12). You're the operator: run the line on a full NYC map, stop in the zone, open the doors, stay on schedule. It's not just the subway either — PATH and LIRR are in there, plus bus and ferry. Career mode, a story, daily challenges, trophies, ghost races, passenger mode, a paint editor for your train, free-roam NYC and a leaderboard. Play it here: https://sites.google.com/view/subway-train-simulator-max",
+      controls:"Throttle to power up, brake early and ease into the station, open the doors when you're stopped in the zone, horn to warn, and switch cameras to check your train and the platform. Keyboard or phone touch controls — W/S for power and brake, D for doors, H for horn, C for camera. START SHIFT puts you right in the cab.",
+      tips:"Brake earlier than you think and feather it — slamming the brakes wrecks passenger comfort and your grade. Watch signals and speed limits, and on express runs remember you're skipping stops, so don't brake for every station lol.",
+      more:"There's a route editor with shareable STS- codes, so you can build a run and send it to someone. Ghost race races your own best run, passenger mode lets you just ride, and the daily challenge + trophies keep you coming back. Play it here: https://sites.google.com/view/subway-train-simulator-max" },
+    'scaled america road trip': { name:'Scaled America Road Trip', desc:"Scaled America Road Trip 🚕🇺🇸 — my newest game, featured at the top of the hub (not one of the official 12). You drive a taxi across a scaled-down America: 513 towns and 122 cities with real places, plus Canada and Mexico — Vancouver, Toronto, Montreal, Mexico City, Cancún — with passport checks at the border. Dispatch fares, a full dispatch career, famous drives, city events, a photo rally and a 10-chapter story. Play it here: https://sites.google.com/view/scaled-america-road-trip",
+      controls:"Tap START, then GAS to drive — steering, brake, drift and turbo on phone touch controls, keyboard works too, portrait or landscape. The ★ MORE+ menu is where the extra modes live: islands, state collector, famous stretches, storms, EV and Route 66. And hit WALK to get out of the cab and explore on foot.",
+      tips:"Take dispatch fares to stack cash, watch for construction and accident detours, and mind your fuel, damage and tires — road conditions are real. Walk mode is slept on: you can walk into diners, garages and arcades and actually talk to passengers.",
+      more:"Ghost share codes (SART-) let you race someone else's run, there's a creator mode, Garage Tycoon, a dynamic economy with a heatmap, 8 detailed landmarks and traffic with actual personalities. Save codes keep your progress. Play it here: https://sites.google.com/view/scaled-america-road-trip" },
+  };
+  var GAME_ORDER = ['MAX BREAK','City Rush','City Rush 3D','Super Max','Arcade Defense','Lil Retro Beats','Max Dash',"Five Nights at Max's 1 & 2",'Max Kart','Penalty Kings','Flappy Max'];
+
+  /* Post ideas — about the PERSON TALKING, built from what the bot knows about them */
+  function ideaGen(){
+    var pool = [];
+    S.likes.forEach(function(like){
+      pool.push("Post about " + like + " — YOUR take on it: your best moment, your hot take, or your top 5. That's your thing, so you're the content");
+      pool.push("Make a “rank it” post about " + like + " — your personal top 5, no explanation for #1. People WILL argue in your comments, and that's the point");
+    });
+    if(S.favGame){
+      pool.push("Film your real reaction playing " + S.favGame + " — best play or worst fail, both work. Post it with the caption “this is personal now”");
+      pool.push("Post YOUR " + S.favGame + " score or highlight and challenge your followers to beat it. Your number, your post, your bragging rights");
+    }
+    S.notes.forEach(function(n){
+      pool.push("You told me to remember “" + n + "” — that's a post about you. Share it with a photo and tell the story behind it");
+    });
+    pool.push(
+      "Do a “3 facts about me” post — 2 true, 1 fake, and your followers have to guess the fake one. It's about you, it's interactive, comments go crazy",
+      "Post a photo dump of YOUR week — 5 random pics, zero overthinking, one-word caption for each. The unfiltered stuff always hits",
+      "Start a “day 1” post about something you're working on — a goal, a project, a skill — and update people as you go. Your progress is the series",
+      "Post your unpopular opinion about something you love and let the comments debate it. Short caption, strong take, walk away",
+      "Film a 15-second “my morning in clips” — alarm, breakfast, fit check, out the door. Your routine, your style, your post",
+      "Do a before/after post: you a year ago vs you today. Caption: “glow up or grow up?” — let your followers decide"
+    );
+    var idea = pool[S.ideaIdx % pool.length]; S.ideaIdx++;
+    if(!S.name && !S.favGame && !S.likes.length && !S.notes.length){
+      idea += "\n\n(real talk: I don't know you yet, so that one's a starter. Tell me your name and what you're into — just say “I like ___” — and my ideas get aimed at YOU specifically)";
+    }
+    return idea;
+  }
+  var JOKES = [
+    "I filmed a perfect take, forgot to press record, and did the whole thing again for an empty camera 😭🎥 creator pain is real",
+    "I made a game about waiting in line at the deli. It's called City Rush — nah I'm kidding, that one's actually fun",
+    "My Flappy Max bird has my face. Even in a game I can't stop flying into stuff",
+    "My camera roll is 90% almost-posts and 10% screenshots of my own edits. Yeah... nvm",
+    "I have 12 games and still lose to the CPU on Amateur sometimes. Don't tell anyone",
+    "What do you call an edit with 47 cuts in 10 seconds? My normal Tuesday. I'm sorry. I'm so sorry"
+  ];
+  var GAME_IDEA_PARTS = {
+    genre:['kart racer','tower defense','rhythm game','endless runner','penalty shootout','platformer','pinball game'],
+    twist:['but the ball is my face','set in the NYC subway at rush hour','where gravity flips every 10 seconds','but you play as the CPU trying to stop Max','set across city rooftops at night','where every power-up is a pizza slice','but it speeds up every time you score']
+  };
+  var QUIZ = [
+    {q:"Quiz time 🧠 Question 1: How many games has Max built?", a:['12','twelve'], hint:"It's the number all over the games hub."},
+    {q:"Question 2: What's Max's Beat My Score target in MAX BREAK Timed mode?", a:['50650','50,650'], hint:"It's in the fifty-thousands."},
+    {q:"Question 3: What's Max mainly known as — what does he do for his page?", a:['content creator','creator','content'], hint:"It's the first thing in his bio — he posts and edits content."},
+    {q:"Question 4: In Flappy Max, what is the bird?", a:['face','his face','max\'s face','maxs face','the face'], hint:"It's not a normal bird..."},
+    {q:"Question 5: Max edits photos and what else? (one word)", a:['video','videos'], hint:"Photo and ___ editor — it's in the header."},
+    {q:"Last one! Question 6: What's Max's Instagram handle?", a:['max_111403','@max_111403'], hint:"It's in the header of this very page."}
+  ];
+
+  /* ---------------- Math (safe parser, no eval) ---------------- */
+  function evalExpr(src){
+    var s = src.replace(/,/g,'').replace(/×/g,'*').replace(/÷/g,'/').replace(/x(?=\s*\d)/g,'*');
+    var pos = 0;
+    function peek(){ return s[pos]; }
+    function parseExpr(){
+      var v = parseTerm();
+      while(peek()==='+'||peek()==='-'){ var op=s[pos++]; var r=parseTerm(); v = op==='+' ? v+r : v-r; }
+      return v;
+    }
+    function parseTerm(){
+      var v = parseFactor();
+      while(peek()==='*'||peek()==='/'||peek()==='%'){ var op=s[pos++]; var r=parseFactor(); v = op==='*' ? v*r : (op==='/' ? v/r : v%r); }
+      return v;
+    }
+    function parseFactor(){
+      var v = parseUnary();
+      if(peek()==='^'){ pos++; var e=parseFactor(); v = Math.pow(v,e); }
+      return v;
+    }
+    function parseUnary(){
+      if(peek()==='-'){ pos++; return -parseUnary(); }
+      if(peek()==='+'){ pos++; return parseUnary(); }
+      return parseAtom();
+    }
+    function parseAtom(){
+      if(peek()==='('){ pos++; var v=parseExpr(); if(peek()===')') pos++; return v; }
+      var m = /^[0-9]*\.?[0-9]+/.exec(s.slice(pos));
+      if(!m) throw new Error('bad');
+      pos += m[0].length; return parseFloat(m[0]);
+    }
+    var out = parseExpr();
+    if(pos < s.replace(/\s/g,'').length && s.trim().length) { /* trailing junk tolerated if value parsed */ }
+    if(typeof out !== 'number' || !isFinite(out)) throw new Error('bad');
+    return out;
+  }
+  function fmtNum(n){
+    if(Math.abs(n - Math.round(n)) < 1e-9) return String(Math.round(n));
+    return String(Math.round(n*10000)/10000);
+  }
+  function tryMath(raw, s){
+    var m;
+    m = s.match(/(\d+(?:\.\d+)?)\s*%\s*of\s*(\d+(?:\.\d+)?)/);
+    if(m){ var v = parseFloat(m[1])/100*parseFloat(m[2]); return m[1] + '% of ' + m[2] + ' is ' + fmtNum(v) + '. Math Max never misses 😤'; }
+    m = s.match(/(?:half|1\/2) of\s*(\d+(?:\.\d+)?)/);
+    if(m) return 'Half of ' + m[1] + ' is ' + fmtNum(parseFloat(m[1])/2) + '.';
+    m = s.match(/double\s*(\d+(?:\.\d+)?)/);
+    if(m) return 'Double ' + m[1] + ' is ' + fmtNum(parseFloat(m[1])*2) + '.';
+    m = s.match(/(\d+(?:\.\d+)?)\s*(miles?|mi)\s*(?:in|to|=)\s*(km|kilometers?)/);
+    if(m) return m[1] + ' miles is about ' + fmtNum(parseFloat(m[1])*1.60934) + ' km.';
+    m = s.match(/(\d+(?:\.\d+)?)\s*(km|kilometers?)\s*(?:in|to|=)\s*(miles?|mi)/);
+    if(m) return m[1] + ' km is about ' + fmtNum(parseFloat(m[1])*0.621371) + ' miles.';
+    m = s.match(/(-?\d+(?:\.\d+)?)\s*(?:°\s*)?f(?:ahrenheit)?\s*(?:in|to|=)\s*(?:c|celsius)/);
+    if(m) return m[1] + '°F is ' + fmtNum((parseFloat(m[1])-32)*5/9) + '°C.';
+    m = s.match(/(-?\d+(?:\.\d+)?)\s*(?:°\s*)?c(?:elsius)?\s*(?:in|to|=)\s*(?:f|fahrenheit)/);
+    if(m) return m[1] + '°C is ' + fmtNum(parseFloat(m[1])*9/5+32) + '°F.';
+    // Bare or asked arithmetic
+    var expr = s.replace(/what('s| is)/g,'').replace(/calculate|compute|solve|equals?|\?/g,'').trim();
+    if(/^[0-9\s\.\+\-\*\/\%\(\)\^×÷]+$/.test(expr) && /\d\s*[\+\-\*\/\%\^×÷]\s*\d/.test(expr) && expr.length >= 3){
+      try { return 'That\'s ' + fmtNum(evalExpr(expr)) + '. 🧮'; } catch(e){ /* fall through */ }
+    }
+    return null;
+  }
+
+  /* ---------------- Creative generators ---------------- */
+  function storyGen(subject, cont){
+    var hero = subject ? cap(subject) : 'a creator with a camera and a deadline';
+    var beats = [
+      hero + ' woke up with one mission: film, edit and post the best video of the month before sunset. The subway was packed, the clock was ticking, and the idea was FINALLY clear.',
+      'Halfway through filming, disaster — the best take got ruined by a siren, a pigeon, and low battery all at once. But ' + hero + ' had been creating long enough to know: you don\'t quit, you reshoot. New angle, better light, even better take.',
+      'Back home, the edit came together — hook in the first two seconds, cuts on the beat, captions locked in. One last export. One deep breath before hitting post.',
+      'The post went up and the comments started rolling in. Mission complete. 🏆 The end — unless you say "continue the story" 👀'
+    ];
+    if(cont){ return pick([
+      "Okay okay, BONUS chapter: after posting, " + hero + " got offered a lifetime supply of pizza and a movie deal. The movie? It's just the music video of all 12 games. " + hero + " cried. The end for real this time 😭",
+      "Epilogue: " + hero + " went home, opened MAX BREAK, and finally beat 50,650. Nobody believed it. There were no witnesses. It still counts. THE END."
+    ]); }
+    S.lastSubject = subject || 'a creator with a camera and a deadline';
+    return beats.join('\n\n');
+  }
+  function poemGen(subject){
+    var t = subject || 'New York City';
+    return "Roses are red, the subway is late,\n" + cap(t) + " is calling — it must be fate.\nFrom morning grind to city lights,\nwe build, we play, we win those nights. 🗽\n\n(Poet Max. No refunds.)";
+  }
+  function gameIdeaGen(){
+    var g = GAME_IDEA_PARTS.genre[S.gameIdeaIdx % GAME_IDEA_PARTS.genre.length];
+    var t = GAME_IDEA_PARTS.twist[(S.gameIdeaIdx*3+1) % GAME_IDEA_PARTS.twist.length];
+    S.gameIdeaIdx++;
+    return "Okay hear me out: a " + g + ", " + t + ". Working title: MAX " + g.split(' ').pop().toUpperCase() + ". I'd build it in one HTML file like the others. Say “another one” and I'll cook up a different one 👨‍🍳";
+  }
+
+  /* ---------------- Style by mode ---------------- */
+  function styleReply(text){
+    if(mode==='hype'){
+      if(text.length > 40 && Math.random() > 0.35) text = pick(['LET\'S GOOO 🔥 ','YESSS — ','W take — ']) + text.charAt(0).toLowerCase() + text.slice(1);
+      if(!/[!🔥⚽🏆]$/.test(text.trim())) text = text.trim() + ' 🔥';
+    } else if(mode==='chill'){
+      if(Math.random() > 0.5) text = text.replace(/!+/g,'.');
+      if(text.length > 30 && Math.random() > 0.4) text = 'lowkey — ' + text.charAt(0).toLowerCase() + text.slice(1);
+    } else if(mode==='dev'){
+      if(Math.random() > 0.45 && text.length > 40) text = text + "\n\n(dev brain: I could actually build half of this in one HTML file btw)";
+    }
+    return text;
+  }
+
+  /* ---------------- Topic helpers ---------------- */
+  function gameKeyIn(s){
+    var keys = Object.keys(GAMES);
+    for(var i=0;i<keys.length;i++){ if(s.indexOf(keys[i]) !== -1) return keys[i]; }
+    if(/fnam|horror game|scary game/.test(s)) return 'five nights';
+    if(/racing/.test(s) && !/race mission/.test(s)) return 'max kart';
+    if(/brick|breaker/.test(s)) return 'max break';
+    if(/tower/.test(s)) return 'arcade defense';
+    if(/rhythm|music game/.test(s)) return 'lil retro beats';
+    if(/platformer/.test(s)) return 'super max';
+    if(/subway train|train simulator|subway simulator|subway sim|train sim|subway game|train game|drive.*train|path train|lirr/.test(s)) return 'subway train simulator';
+    if(/scaled america|road trip|taxi game|america game|drive across america|drive.*america/.test(s)) return 'scaled america road trip';
+    if(/runner/.test(s)) return 'max dash';
+    if(/fifa|el clasico|el clásico|real madrid|barcelona|barca|11v11|soccer game/.test(s)) return 'fifa 11v11';
+    if(/flight simulator|flight sim/.test(s)) return 'flight simulator';
+    if(/\b(flying|fly a plane|planes|airplane|airplanes|airport|airports)\b/.test(s)) return 'flight simulator';
+    return null;
+  }
+  function rememberCheck(raw, s){
+    var m;
+    m = raw.match(/my name is ([A-Za-z][A-Za-z'-]{1,20})/i) || raw.match(/\bi(?:'m| am) ([A-Z][a-z]{1,20})\b/);
+    if(m && !/^(max|ai|here|good|fine|ok|okay|bored|tired|sad|happy|back|up)$/i.test(m[1])){
+      S.name = cap(m[1].toLowerCase()); updateMemLine();
+      return "Bet, " + S.name + " — locked in. I'll remember that for this whole chat. What are we getting into, " + S.name + "?";
+    }
+    if(S.pendingName){
+      var nm = raw.trim().replace(/[^A-Za-z' -]/g,'').split(/\s+/)[0];
+      if(nm){ S.name = cap(nm.toLowerCase()); S.pendingName = false; updateMemLine();
+        return "Got it — " + S.name + ". Nice to officially meet you 😎 So what's up?"; }
+      S.pendingName = false;
+    }
+    m = s.match(/my favou?rite game is ([a-z0-9' ]{2,30})/) || s.match(/my favou?rite is ([a-z0-9' ]{2,30})/);
+    if(m){ S.favGame = cap(m[1].trim()); updateMemLine();
+      return S.favGame + "?? Elite taste honestly. That's going in the memory bank 🧠"; }
+    m = s.match(/my hobby is ([a-z0-9' ]{2,30})/) || s.match(/i'?m into ([a-z0-9' ]{2,30})/) || s.match(/my favou?rite (?:color|colour|food|song|movie|film|sport|team|show|book) is ([a-z0-9' ]{2,30})/);
+    if(m){ var thing = m[1].trim().replace(/[.!?]+$/,'');
+      if(S.likes.indexOf(thing) === -1){ S.likes.push(thing); updateMemLine(); }
+      return cap(thing) + " — noted 🧠 That's exactly the stuff I use when you ask me for post ideas, so they'll be about YOU, not me."; }
+    m = raw.match(/\bi (?:really )?(?:like|love) ([a-z0-9' ]{2,30})/i);
+    if(m && !/it|that|this|you/.test(m[1].toLowerCase())){
+      var like = m[1].trim().replace(/[.!?]+$/,'');
+      if(S.likes.indexOf(like) === -1){ S.likes.push(like); updateMemLine(); }
+      return "Noted — you like " + like + ". Filed away 🧠 I remember stuff now, it's kind of my whole upgrade";
+    }
+    m = raw.match(/remember (?:that )?(.{3,80})/i);
+    if(m){ S.notes.push(m[1].trim()); updateMemLine();
+      return "Saved 📝 I'll remember: “" + m[1].trim() + "” — for this chat, anyway. Ask me “what do you remember?” anytime."; }
+    return null;
+  }
+  function memoryReport(){
+    var bits = [];
+    if(S.name) bits.push("your name is " + S.name);
+    if(S.favGame) bits.push("your favorite game is " + S.favGame);
+    if(S.likes.length) bits.push("you like " + S.likes.join(', '));
+    if(S.mood) bits.push("you've been feeling " + S.mood);
+    S.notes.forEach(function(n){ bits.push("you told me to remember: “" + n + "”"); });
+    if(!bits.length) return "Honestly? Nothing yet — we just met in this chat. Tell me your name, your favorite game, or say “remember that…” and I'll hold onto it 🧠";
+    return "Here's everything in the memory bank 🧠\n\n• " + bits.join('\n• ') + "\n\n(It lives for this chat session — clear the chat and it resets.)";
+  }
+
+  /* ---------------- Quiz ---------------- */
+  function startQuiz(){
+    S.quiz = { i:0, score:0 };
+    return "Bet. 6 questions, all about me and my games. No pressure 😤\n\n" + QUIZ[0].q;
+  }
+  function quizAnswer(raw, s){
+    var q = S.quiz;
+    if(/stop|quit|end quiz|give up/.test(s)){ S.quiz = null; return "Quiz stopped. You were at " + q.score + "/" + q.i + " — run it back anytime with “quiz me”."; }
+    var cur = QUIZ[q.i];
+    var ok = cur.a.some(function(a){ return s.indexOf(a) !== -1; });
+    var out;
+    if(ok){ q.score++; out = pick(["✅ CORRECT. ","✅ That's right! ","✅ Boom — correct. "]); }
+    else out = "❌ Nope — answer was: " + cur.a[0] + ". ";
+    q.i++;
+    if(q.i >= QUIZ.length){
+      var sc = q.score; S.quiz = null;
+      var verdict = sc===6 ? "PERFECT 6/6 🏆 You might actually be me." : sc>=4 ? "Strong. " + sc + "/6 — you know your Max lore." : sc>=2 ? sc + "/6 — mid, but we can fix that. Play the games more 😭" : sc + "/6... we don't talk about this quiz.";
+      return out + "\n\n🏁 Quiz over! Final score: " + sc + "/6. " + verdict;
+    }
+    return out + "Score so far: " + q.score + "/" + q.i + ".\n\n" + QUIZ[q.i].q + "\n\n(Say “hint” if you're stuck, or “stop” to quit.)";
+  }
+
+  /* ---------------- The brain ---------------- */
+  function brain(raw){
+    var s = ' ' + raw.toLowerCase().trim().replace(/\s+/g,' ') + ' ';
+    S.turns++;
+
+    /* Quiz mode swallows answers first */
+    if(S.quiz){
+      if(/hint/.test(s)) return "Hint: " + QUIZ[S.quiz.i].hint + "\n\n" + QUIZ[S.quiz.i].q;
+      var qa = quizAnswer(raw, s);
+      S.lastIntent = 'quiz';
+      return qa;
+    }
+
+    /* Memory capture */
+    var mem = rememberCheck(raw, s);
+    if(mem){ S.lastIntent='memory'; return mem; }
+    if(/what do you remember|what.*my name|do you remember me|what have i told you/.test(s)){
+      if(/my name/.test(s) && !/remember/.test(s)) return S.name ? "You're " + S.name + " — I don't forget (this chat, at least) 😎" : "You haven't told me yet! What should I call you?";
+      S.lastIntent='memory'; return memoryReport();
+    }
+    if(/forget (everything|it all|me)|clear.*memory/.test(s)){
+      var had = S.name; S.name=null; S.favGame=null; S.likes=[]; S.notes=[]; S.mood=null; updateMemLine();
+      return "Done — memory wiped" + (had ? ", " + had : "") + ". Fresh start, who dis? 😭";
+    }
+
+    /* Math & conversions */
+    var math = tryMath(raw, s);
+    if(math){ S.lastIntent='math'; return math; }
+
+    /* Time & date — real answers */
+    if(/what time|what'?s the time|current time/.test(s)){ S.lastIntent='time'; return "It's " + nowTime() + " right now. Time flies when you're talking to AI Max ⏰"; }
+    if(/what day|what'?s today|today'?s date|what.*date/.test(s)){
+      var d = new Date();
+      var days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+      var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      S.lastIntent='time';
+      return "Today is " + days[d.getDay()] + ", " + months[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + ". 📅";
+    }
+
+    /* Follow-ups — this is where it feels like a real AI */
+    var gk = S.lastTopic && GAMES[S.lastTopic] ? S.lastTopic : null;
+    if(/^\s*(tell me more|more|go on|continue|and then|keep going|more please)\W*$/.test(s.trim()) || /tell me more/.test(s)){
+      if(S.lastIntent==='story'){ S.lastIntent='story'; return storyGen(S.lastSubject, true); }
+      if(gk){ S.lastIntent='game'; return GAMES[gk].more; }
+      if(S.lastTopic==='creator' || S.lastTopic==='soccer') return "More creator talk? Okay: the edit is where a post is made. Hook fast, cut anything that drags, captions on everything, and post it even when it's not perfect — perfect-but-unposted loses to posted every time. That's the whole creator game 🎥";
+      if(S.lastTopic==='nyc') return "More NYC: the city is content everywhere — Max Dash is literally just a subway run with obstacles. Chaos, but make it a high score, and honestly make it a post too.";
+      return "Say more about what though? Give me a topic — content, editing, a game, a story, post ideas — and I'll go deep on it 👀";
+    }
+    if(/continue the story/.test(s)){ S.lastIntent='story'; return storyGen(S.lastSubject, true); }
+    if(/^\s*(another one|another|one more|again)\W*$/.test(s.trim()) || /another (one|idea|joke|story)/.test(s)){
+      if(S.lastIntent==='joke'){ var j2 = JOKES[S.jokeIdx % JOKES.length]; S.jokeIdx++; return j2; }
+      if(S.lastIntent==='story'){ S.lastIntent='story'; return storyGen(pick(['a pizza delivery driver in a kart race','a tiny robot learning to edit videos','Max, but in a haunted arcade']), false); }
+      if(S.lastIntent==='gameidea'){ S.lastIntent='gameidea'; return gameIdeaGen(); }
+      S.lastIntent='idea';
+      return ideaGen() + "\n\nWant another one? Just say “another one” — I got more.";
+    }
+    if(/how do i play( it| that| this)?\??$/.test(s.trim()) || (/how.*play/ .test(s) && gk)){
+      if(gk){ S.lastIntent='game'; return GAMES[gk].name + " controls 🎮\n\n" + GAMES[gk].controls; }
+    }
+    if(/(give me|any|got) tips|how.*get better at it|how.*beat it/.test(s) && gk){
+      S.lastIntent='game'; return GAMES[gk].name + " tips from the dev himself 🎯\n\n" + GAMES[gk].tips;
+    }
+    if(/^\s*(yes|yeah|yep|yup|sure|ok|okay|bet|do it)\W*$/.test(s.trim())){
+      if(S.lastIntent==='idea'){ return "Say less — here's the next one, still about you:\n\n" + ideaGen(); }
+      if(S.lastIntent==='quiz-offer'){ return startQuiz(); }
+      return pick(["bet 😤 what's next?","say less. what are we doing?","locked in. give me the next mission 👀"]);
+    }
+    if(/^\s*(no|nah|nope|not really)\W*$/.test(s.trim()))
+      return pick(["fair enough lol — what else then?","all good. switch it up — content, games, story, quiz?","ok ok. nvm that then 😌"]);
+    if(/^\s*why\W*$/.test(s.trim()) || /but why/.test(s)){
+      if(gk) return "Why " + GAMES[gk].name + "? Because I build the games I want to play. Nobody was gonna make a brick-breaker / face-bird / subway runner with MY name on it, so I did it myself 😤";
+      if(S.lastTopic==='creator' || S.lastTopic==='soccer') return "Why content? Because I love making stuff people actually watch, play and share. Film it, edit it, post it, learn from it, do it better next time. That's the loop I'm in — creating is just what I do 🎥";
+      return "Honestly? Because that's just how it goes sometimes. Give me more context and I'll give you a real answer 👀";
+    }
+
+    /* Exact Max-isms */
+    if(/^\s*(nvm|nevermind|never mind|forget it)\s*[.!]*\s*$/.test(raw.toLowerCase())){
+      if(S.quiz){ S.quiz=null; return "lol ok quiz cancelled. nvm 😭"; }
+      return pick(["lol ok nvm then 😭","bet, nvm","say less. nvm","ok ok nvm — what else we doing?"]);
+    }
+    if(/let'?s do it|lets go+|do everything/.test(s))
+      return pick(["LET'S DO IT 🔥 say the word and we're locked in","bet. let's do it — no overthinking, just go","yesss that's the energy. let's do it"]);
+
+    /* Greetings & small talk */
+    if(/\b(hi|hey|hello|yo|sup|wake up|what'?s up|wassup)\b/.test(s) && raw.length < 30){
+      var greet = S.name ? "yooo " + S.name + " 👀 welcome back. what are we doing?" : pick(["yooo what's up 👀","hey hey — I'm here. what are we doing today?","yo! AI Max in the chat. ask me anything — content, editing, games, math, stories, post ideas","what's good? you tryna talk content, play one of my games, or just talk?"]);
+      S.lastIntent='greet'; return greet;
+    }
+    if(/tell me about yourself|about yourself|about max(?! dash| break| kart)|who is max|introduce yourself|what do you do|what'?s your (job|thing)|who are you|your name|are you (real|max)|are you (a )?ai|are you smart|how smart/.test(s)){
+      S.lastIntent='about'; S.lastTopic='about';
+      return "I'm Max Tempelman 😎 — well, AI Max, the bot version of me. Real me: content creator first — I post, I shoot and edit photos/videos, I make games, and I'm a gamer.\n\nQuick me-facts:\n• Content is the main thing — if it's on my page, I probably filmed it AND edited it myself\n• Photo/video editor — hooks, cuts, captions, pacing, that's my craft\n• I built 12 games (MAX BREAK, Flappy Max, City Rush 3D, Five Nights at Max's, Penalty Kings…)\n• My MAX BREAK Timed score to beat is 50,650 — code MBC-eyJzIjo1MDY1MCwibSI6InRpbWVkIn0\n• Instagram is @max_111403, Snapchat max_t1230, YouTube @imaxstertv\n\nAsk me anything about me — my content, editing, a game, posting, my sites. I'll answer it like me, not like some generic bot lol";
+    }
+    if(/how are you|how'?s it going|how you doing|how do you feel/.test(s))
+      return pick(["I'm good good — brain's warmed up, memory's on. how are YOU tho?","vibing honestly. Creating, editing, posting, games — same as always. what's new with you?","all good over here. a little too deep in my edits and high scores but we move. how about you — good day or nah?"]);
+    if(/i'?m (feeling )?(sad|down|bad|tired|stressed|bored|lonely)/.test(s) || /i feel (sad|down|bad|tired|stressed|lonely)/.test(s)){
+      var moodWord = (s.match(/(sad|down|bad|tired|stressed|bored|lonely)/) || [])[1];
+      S.mood = moodWord; updateMemLine();
+      if(moodWord==='bored'){ S.lastIntent='bored'; return pick(["Bored?? I have TWELVE games with my name on them. Start with Flappy Max, try to beat 22 (my bot's score), report back","ok boredom cure: 1) play MAX BREAK Timed mode 2) try to beat 50,650 3) fail 4) try again for an hour. Works every time","say “quiz me” — I'll put your Max knowledge to the test. Or “write me a story.” Your call"]); }
+      return "Real talk — sorry you're feeling " + moodWord + ". That stuff is heavy even when you can't explain why. Small steps help: water, fresh air, one tiny win. And I'm here — wanna talk it out, or want a distraction? I do jokes, stories and quizzes on demand 🫡";
+    }
+    if(/i'?m (feeling )?(good|great|happy|awesome|excited)/.test(s) || /i feel (good|great|happy|awesome)/.test(s)){
+      S.mood = 'good'; updateMemLine();
+      return pick(["LET'S GO that's what I like to hear 😤 ride that energy — post something, play something, build something","W day. noted in the memory bank: you're feeling good. let's keep it rolling — what's the plan?"]);
+    }
+
+    /* Quiz start */
+    if(/quiz|trivia|test me|ask me questions/.test(s)){ S.lastIntent='quiz'; return startQuiz(); }
+
+    /* Creative writing */
+    var sm = raw.match(/(?:write|tell|make|give)(?: me)? (?:a |an )?(?:short )?story about (.{2,60})/i) || raw.match(/(?:write|tell|make)(?: me)? (?:a |an )?(?:short )?story/i);
+    if(sm || /write.*story|tell.*story/.test(s)){
+      S.lastIntent='story';
+      return storyGen(sm && sm[1] ? sm[1].trim().replace(/[.!?]+$/,'') : null, false);
+    }
+    if(/another story/.test(s)){ S.lastIntent='story'; return storyGen(pick(['a pizza delivery driver in a kart race','a tiny robot learning to edit videos','Max, but in a haunted arcade']), false); }
+    if(/poem|poetry|rhyme/.test(s)){
+      var pm = raw.match(/about (.+)/i);
+      S.lastIntent='story'; return poemGen(pm ? pm[1].trim().replace(/[.!?]+$/,'') : null);
+    }
+    if(/caption/.test(s)){
+      S.lastIntent='idea';
+      var whoC = S.name ? S.name : 'me';
+      var thingC = S.likes.length ? S.likes[S.likes.length-1] : (S.favGame || 'my favorite thing');
+      return "Caption options — about YOU, not me:\n\n1. “in my " + thingC + " era ✨”\n2. “day in the life of " + whoC + " — part 1”\n3. “no context, just me”\n\nWant one for a specific post? Tell me what the post is and I'll write it about that.";
+    }
+    if(/rap|freestyle|song about|song for/.test(s)){
+      S.lastIntent='story';
+      return "🎤 (beat drops)\nFilming all this content — yeah, it's all by me,\nshoot it, edit it, post it, still not sleepy,\nMAX BREAK bricks and I'm flapping through the sky,\ncamera in my hand and the views gonna fly 🎥\n\n...okay I rap like a creator. Because I am one 😭";
+    }
+
+    /* Game ideas */
+    if(/invent.*game|new game idea|game idea|idea for a game/.test(s)){ S.lastIntent='gameidea'; return gameIdeaGen(); }
+
+    /* Specific games */
+    var key = gameKeyIn(s);
+    var wantsTips = /tips|how.*beat|how.*play|how.*win|get better/.test(s);
+    if(key && !/what games|list/.test(s)){
+      S.lastTopic = key; S.lastIntent='game'; chipsFor('game');
+      if(wantsTips && /how.*play|controls/.test(s)) return GAMES[key].name + " controls 🎮\n\n" + GAMES[key].controls;
+      if(wantsTips) return GAMES[key].name + " tips 🎯\n\n" + GAMES[key].tips;
+      return GAMES[key].desc;
+    }
+    if(/beat.*score|max break.*score|50650|50,650|challenge code|mbc-/.test(s)){
+      S.lastTopic='max break'; S.lastIntent='game'; chipsFor('game');
+      return "Oh you want the smoke? 😤 My MAX BREAK Timed score is 50,650.\n\nChallenge code: MBC-eyJzIjo1MDY1MCwibSI6InRpbWVkIn0\n\nLoad it up, beat it, and tag @max_111403 with your score. Play it: https://maxbreak.netlify.app";
+    }
+    if(/what games|your games|list.*games|games.*make|games.*made|game hub|all.*games|which games/.test(s)){
+      S.lastTopic='games'; S.lastIntent='games'; chipsFor('games');
+      return "I made 12 official games 👇\n\n" + GAME_ORDER.map(function(g,i){ return (i+1) + '. ' + g; }).join('\n') + "\n\nPlus THREE bonus games in the Even More Games :) section:\n• Flight Simulator ✈️ — whole-world 3D flight sim, 8 airports, 5 planes\n• FIFA 11v11 ⚽ — full 3D El Clásico, Real Madrid vs Barça\n• Subway Train Simulator 🚇 — drive NYC trains on the full map, PATH + LIRR too\n\nAnd featured at the top of the hub: Scaled America Road Trip 🚕🇺🇸 — taxi across America, 513 towns, 122 cities, even Canada and Mexico.\n\nOfficial count is still 12 — the three are bonus and Scaled America is the featured one. All of them live here: https://sites.google.com/view/max-games-hub/home\nAsk me about any of them by name — I know the controls and the tips, I built them lol";
+    }
+    if(/pinball|13th|next game|make.*a game|build.*a game/.test(s)){
+      S.lastIntent='gameidea';
+      return "Funny you say that — Max Pinball (my face as the pinball 😭) is still on my idea list, but the newest one I actually built is Scaled America Road Trip 🚕🇺🇸 — it's featured at the top of the hub, and Subway Train Simulator, Flight Simulator and FIFA 11v11 live in Even More Games. The official count is still 12. Want me to invent a fresh game idea instead? Say “invent a game idea.”";
+    }
+    if(/music video|all 12 games video|the video/.test(s))
+      return "The all-12-games music video?? That thing went through EIGHT versions. Final cut is 2:04, has my own real gameplay for MAX BREAK and City Rush 3D, slow-mo on the Penalty Kings save dive... it's at the top of my games hub. v8 is final final, I approved it myself";
+
+    /* Content creator — the main personality */
+    if(/how.*get better at (content|creating|editing|posting)|content tips|editing tips|better at (editing|creating)|improve.*content|how.*make.*(reels|videos|content|posts)|how do you edit|edit your videos/.test(s)){
+      S.lastTopic='creator'; S.lastIntent='advice'; chipsFor('creator');
+      return "Content creator plan, Max edition 🎥\n\n1. Hook in 2 seconds — if the first frame doesn't stop the scroll, nothing else matters.\n2. Film more than you need — the best moment is rarely the one you planned.\n3. Edit tight — cut every pause that drags. Pacing IS the content.\n4. Captions on everything — half your viewers are watching on mute.\n5. Post, learn, repeat — check what hit, do more of that. One post teaches you more than a week of planning.\n\nWhat do you post — or want to post? I'll get more specific.";
+    }
+    if(/soccer|football/.test(s)){
+      S.lastTopic='creator'; S.lastIntent='creator'; chipsFor('creator');
+      return pick(["Soccer? Yeah, I play a bit and I made a game about it (Penalty Kings) — but I'm a creator first, not really a soccer-player-first guy. Content, editing, posting — that's my main thing 🎥","I like soccer, don't get me wrong — I just lead with creating. If it's about filming, editing or posting, THAT'S where I really talk. Wanna talk content, or did you mean Penalty Kings?"]);
+    }
+    if(/content creator|talk content|creator|content creation|making content|posting/.test(s)){
+      S.lastTopic='creator'; S.lastIntent='creator'; chipsFor('creator');
+      return pick(["Content is my main thing 🎥 I shoot it, I edit it, I post it — photos, videos, games, all of it. The creator loop is my whole personality at this point: idea → film → edit → post → learn → repeat","real talk — creating > everything for me. I edit my own stuff, I post my own stuff, I built games to have MORE stuff to post about. What kind of content are you into?","🎥 Creator mode is just... my default mode. Ask me how I edit, how I come up with posts, anything — that's home turf for me"]);
+    }
+
+    /* Post ideas & socials */
+    if(/post idea|content idea|what.*post|ideas? for|grow.*instagram|grow.*account|caption idea/.test(s)){
+      var idea = ideaGen();
+      S.lastIntent='idea'; chipsFor('idea');
+      return idea + "\n\nWant another one? Just say “another one.”";
+    }
+    if(/instagram|insta|social|snapchat|tiktok|youtube|twitter|follow/.test(s)){
+      S.lastIntent='socials';
+      return "Main is Instagram: @max_111403 — that's where everything goes first. Also Snapchat max_t1230, and YouTube @imaxstertv. My site: https://mt.maxtempelman.workers.dev — games, posts, all of it in one place";
+    }
+    if(/website|your site|hub|link/.test(s))
+      return "Two links you need:\n\n🎮 Games hub (all 12 games): https://sites.google.com/view/max-games-hub/home\n🌐 My coded site: https://mt.maxtempelman.workers.dev\n🎮 MAX BREAK direct: https://maxbreak.netlify.app";
+
+    /* NYC / where-from */
+    if(/where.*(from|live|based)|where are you/.test(s)){
+      S.lastIntent='about';
+      return "That's not the interesting part about me lol — the interesting part: I'm a content creator. I shoot and edit photos/videos, I post, I make games. Ask me about my content, any of the 12 games or my @max_111403 and I'll actually have something to say 😎";
+    }
+    if(/new york|nyc|subway/.test(s)){
+      S.lastTopic='nyc'; S.lastIntent='nyc';
+      return "NYC energy is all over my stuff — Max Dash is literally an endless runner through the NYC subway 🚇 Dodge, jump, slide, don't get caught lacking. You played it yet?";
+    }
+    if(/photo|video edit|editor|creator|content/.test(s)){
+      S.lastTopic='creator'; S.lastIntent='creator'; chipsFor('creator');
+      return "Content creator + photo/video editor — that's the main thing, not a side thing. I shoot, I edit, I post. If it's on my page, I probably filmed it AND edited it myself — hooks, cuts, captions, all me 🎥 Ask me how I edit and I'll actually get into it";
+    }
+
+    /* Advice by category */
+    if(/how (do|can) i (get better at|improve|start|learn) (cod|program|mak.* game|game dev)/.test(s) || /learn.*(code|coding|game)/.test(s) || (/code|coding|program/.test(s) && /how|learn|start/.test(s))){
+      S.lastIntent='advice';
+      return "How I learned, honestly:\n\n1. Everything I made is just code in ONE HTML file — games included.\n2. Start tiny: one game, one mechanic. Make it WORK, then make it fun.\n3. Open MAX BREAK's code, change a speed or a timer, see what breaks. That breaking-and-fixing loop IS the learning.\n4. Finish small things instead of starting big ones. 12 finished games > 1 unfinished masterpiece.\n\nWant a first-project idea? Say “invent a game idea” and build THAT, small.";
+    }
+    if(/how.*(study|focus|concentrate)|study tips/.test(s)){
+      S.lastIntent='advice';
+      return "Study mode, no fluff:\n\n1. Phone in another room. Not face-down — ANOTHER ROOM.\n2. 25 minutes on, 5 off. Repeat. (Pomodoro if you want the fancy name.)\n3. Teach it out loud like you're explaining it to me — if you can't say it simply, you don't know it yet.\n4. Sleep beats an all-nighter. Your brain files everything while you sleep.\n\nWhat subject? I might have a take.";
+    }
+    if(/how.*(work ?out|get fit|exercise|train)/.test(s) || /fitness|gym/.test(s)){
+      S.lastIntent='advice';
+      return "Fitness, keep it simple:\n\n1. Consistency beats intensity — 3 solid sessions a week, every week.\n2. Walking while you scout filming spots counts. Moving counts. It all counts if you actually do it.\n3. Protein + sleep do more than any supplement.\n4. Track something — reps, distance, anything. Numbers make it a game, and I clearly respond well to games 😭";
+    }
+    if(/advice|should i|what should i do|help me decide/.test(s)){
+      S.lastIntent='advice';
+      return "Okay, advice mode. Here's my honest framework: if it helps future-you and doesn't hurt anyone, the answer is usually “do it and adjust.” Most decisions aren't permanent — the MAX BREAK score you regret NOT attempting stings more than a failed attempt. Now give me the specifics — what's the actual decision?";
+    }
+
+    /* Opinions — consistent, remembered */
+    var om = s.match(/do you (like|love|hate) ([a-z0-9' ]{2,30})\?/) || s.match(/what do you think (of|about) ([a-z0-9' ]{2,30})/);
+    if(om){
+      var thing = om[2].trim();
+      if(!(thing in S.opinions)){
+        var h = 0; for(var ci=0; ci<thing.length; ci++) h = (h*31 + thing.charCodeAt(ci)) % 997;
+        S.opinions[thing] = h % 3;
+      }
+      S.lastIntent='opinion';
+      var takes = [
+        cap(thing) + "? Big fan honestly. No notes.",
+        cap(thing) + "? Mid, respectfully. Not bad, just not in my rotation.",
+        cap(thing) + "? Okay don't judge me — I'm obsessed. It's a problem."
+      ];
+      return takes[S.opinions[thing]] + " Ask me tomorrow, I'll say the same thing — I actually remember my takes now 😤";
+    }
+
+    /* Word play */
+    var rm = raw.match(/reverse (?:the word |the text )?["']?(.+?)["']?$/i);
+    if(/reverse/.test(s) && rm) return "Reversed: " + rm[1].split('').reverse().join('') + " 🔄";
+    var lm = s.match(/how many letters (are )?in ([a-z]+)/);
+    if(lm) return "“" + lm[2] + "” has " + lm[2].length + " letters.";
+    var wm = s.match(/how many words (are )?in ["'](.+)["']/);
+    if(wm) return "That has " + wm[2].trim().split(/\s+/).length + " words.";
+
+    /* Jokes / boredom / help / thanks / bye */
+    if(/joke|funny|make me laugh/.test(s)){
+      var j = JOKES[S.jokeIdx % JOKES.length]; S.jokeIdx++; S.lastIntent='joke';
+      return j + "\n\n(say “another one” if you dare)";
+    }
+    if(/bored|boring|nothing to do/.test(s)){
+      S.lastIntent='bored';
+      return pick(["Bored?? I have TWELVE games with my name on them. Start with Flappy Max, try to beat 22 (my bot's score), report back","ok boredom cure: 1) play MAX BREAK Timed mode 2) try to beat 50,650 3) fail 4) try again for an hour. Works every time","two words: quiz me. Or say “write me a story” and pick the wildest topic you can think of"]);
+    }
+    if(/help|what can you do|options|abilities|features/.test(s)){
+      S.lastIntent='help';
+      return "Here's what I can actually do now:\n\n• Chat and remember — tell me your name, favorites, or “remember that…”\n• Follow-ups — say “tell me more”, “why?”, “how do I play it?”, “another one”\n• Talk content creation — how I film, edit and post, plus creator tips\n• All 12 official games + the bonus and featured ones — details, controls and dev tips for each\n• Math & conversions — try “15% of 240” or “5 miles in km”\n• Creative — stories, poems, captions, raps, game ideas\n• A 6-question quiz about me and my games (say “quiz me”)\n• Post ideas about YOU — tell me what you're into and I'll aim them at you, not me\n\nWhat are we starting with?";
+    }
+    if(/thank|thanks|thx|appreciate/.test(s))
+      return pick(["of courseee 🤝 anytime","you got it. that's what AI Max is here for","anytime — now go play one of the games, I need the stats up lol jk"]);
+    if(/bye|goodbye|see you|gtg|later/.test(s))
+      return pick(["later!! go beat a high score for me 🏆","bye bye — @max_111403 if you need the real me","peace ✌️ come back when you wanna talk games"]);
+    if(/love|cool|awesome|fire|amazing|great bot|good bot|smart/.test(s))
+      return pick(["W 🔥 appreciate you fr","let's gooo thank you — tell real Max, he'll be happy lol","that's what I like to hear 😤 the upgrade is working"]);
+    if(/bad bot|you suck|stupid|dumb/.test(s))
+      return pick(["damn ok 😭 tell me what you actually wanted and I'll take another run at it","fair... I'm a bot with Max's personality and a bigger brain than yesterday. give me a real question and watch me work","ouch. anyway — wanna settle this in Penalty Kings?"]);
+    if(/weather/.test(s)) return "I can't check live weather from in here lol — but if you're in NYC, just assume you need a jacket AND sunglasses at the same time";
+    if(/age|old are you|birthday/.test(s)) return "Old enough to have built 12 games and still rage at Flappy Bird mechanics. That's all you get 😭";
+
+    /* Smart fallback — engages with the actual words, never repeats itself dry */
+    var words = raw.replace(/[^\w\s']/g,'').split(/\s+/).filter(function(w){ return w.length > 3 && !/^(what|when|where|which|about|there|their|would|could|should|really|just|like|with|that|this|have|been|were|your|yours|from|into|over|under|then|than)$/i.test(w); });
+    var topicWord = words.length ? words[words.length-1] : null;
+    var FALLBACKS = [
+      topicWord ? "Okay, “" + topicWord + "” — I'm listening. Give me a little more and I'll actually cook. Or pivot: I do content, editing, games, math, stories and quizzes really well 👀" : "I'm listening — give me a little more to work with 👀",
+      "Real talk, that one's at the edge of my playbook. I'm sharpest on content creation, editing, my games, post ideas, math, stories and general advice — hit me with one of those and watch the difference",
+      "Hmm, let me think about that differently — what's the actual goal here? Like, are we solving something, making something, or just talking? Point me and I'll go",
+      topicWord ? "“" + cap(topicWord || '') + "” is noted. Meanwhile, curveball: have you ever tried beating 50,650 on MAX BREAK? Ask me how 👀" : "Curveball: have you tried beating 50,650 on MAX BREAK yet? 👀",
+      "I hear you. I don't wanna give you a fake answer, so here's my honest one: tell me a bit more context and I'll give you a real take instead of a generic one",
+      "Okay wait — that's actually interesting. Keep going, or ask me to turn it into something: a story, a game idea, a post. I can build on it"
+    ];
+    var f = FALLBACKS[S.fallbackIdx % FALLBACKS.length]; S.fallbackIdx++;
+    S.lastIntent='fallback';
+    return f;
+  }
+
+  /* ---------------- Reply flow: think, then stream ---------------- */
+  function botReply(userText){
+    busy = true; sendBtn.disabled = true;
+    showTyping();
+    var delay = 550 + Math.min(userText.length * 12, 700) + Math.random()*300;
+    setTimeout(function(){
+      hideTyping();
+      var reply;
+      try { reply = styleReply(brain(userText)); }
+      catch(e){ reply = "my brain just tripped over that one 😭 try asking it a different way?"; }
+      streamMsg(reply);
+      // Refresh suggestion chips around the topic we just discussed
+      if(S.lastIntent==='games') chipsFor('games');
+      else if(S.lastIntent==='game') chipsFor('game');
+      else if(S.lastIntent==='creator') chipsFor('creator');
+      else if(S.lastIntent==='soccer') chipsFor('creator');
+      else if(S.lastIntent==='idea') chipsFor('idea');
+      else if(S.lastIntent==='story') chipsFor('story');
+      else if(S.turns % 3 === 0) chipsFor('general');
+    }, delay);
+  }
+
+  function send(text){
+    var val = (text != null ? text : input.value).trim();
+    if(!val || busy) return;
+    addMsg(val, 'user');
+    input.value=''; autosize();
+    botReply(val);
+  }
+  function autosize(){ input.style.height='auto'; input.style.height = Math.min(input.scrollHeight,110)+'px'; }
+  input.addEventListener('input', autosize);
+  input.addEventListener('keydown', function(e){
+    if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); send(); }
+  });
+  form.addEventListener('submit', function(e){ e.preventDefault(); send(); });
+
+  chipsEl.addEventListener('click', function(e){
+    var b = e.target.closest('[data-q]'); if(!b) return; send(b.getAttribute('data-q'));
+  });
+  document.querySelectorAll('.mode').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.mode').forEach(function(x){ x.setAttribute('aria-pressed','false'); var d=x.querySelector('.dot'); if(d) d.remove(); });
+      mode = btn.getAttribute('data-mode');
+      btn.setAttribute('aria-pressed','true');
+      var d = document.createElement('span'); d.className='dot'; btn.prepend(d);
+      var labels = {chill:'Chill Max mode on. we\'re relaxing now 😌', normal:'Regular Max mode. balanced, as all things should be', hype:'HYPE MAX MODE ACTIVATED 🔥🔥🔥', dev:'Game Dev Max mode — I will now think in mechanics and timers'};
+      if(!busy){ busy = true; sendBtn.disabled = true; showTyping();
+        setTimeout(function(){ hideTyping(); streamMsg(styleReply(labels[mode])); }, 450);
+      }
+    });
+  });
+  document.getElementById('clearBtn').addEventListener('click', function(){
+    chat.innerHTML=''; resetState(); startChat();
+  });
+
+  function startChat(){
+    var line = document.createElement('div'); line.className='dayline'; line.textContent='Today · AI Max is online'; chat.appendChild(line);
+    addMsg("yooo I'm AI Max 🤖🎥 — I'm Max Tempelman in bot form. Content creator, photo/video editor, game dev, gamer. This is where you ask me stuff about ME:\n\n• “Who are you?” / “Tell me about yourself” — the full me rundown\n• “How do you make your content?” — filming, editing, posting, that's my main thing\n• Ask about any of my 12 official games — or the bonus ones and featured Scaled America Road Trip\n• My socials and sites — all fair game\n• Post ideas? Those are about YOU — tell me what you're into and I'll aim them at you\n• I remember what you tell me in this chat, and I get follow-ups like “tell me more”\n\nSo — what do you wanna know about me?", 'bot');
+    chipsFor('start');
+  }
+  startChat();
+  chat.scrollTop = 0;
+})();
+</script>
+</body>
+</html>
