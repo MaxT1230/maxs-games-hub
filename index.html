@@ -223,7 +223,7 @@ card.appendChild(hb);
 card.addEventListener('click',function(){if(user)award('play-'+title+'-'+today(),5)});
 });
 document.querySelectorAll('button,a').forEach(function(b){if(b.classList&&b.classList.contains('mghHeart'))return;if(b.classList&&b.classList.contains('card'))return;if(/random/i.test(b.textContent)){b.addEventListener('click',function(){if(user)award('random-'+today(),5)})}});
-window.__mghToggleFav=function(title){if(!user){return false}var ix=favs.indexOf(title);if(ix>=0){favs.splice(ix,1);save()}else{favs.push(title);if(!award('fav-'+title,10)){save()}}render();return true};
+window.__mghToggleFav=function(title){if(!user){showAuth();if(!dlg.open)dlg.showModal();return 'login'}var ix=favs.indexOf(title);if(ix>=0){favs.splice(ix,1);save()}else{favs.push(title);if(!award('fav-'+title,10)){save()}}render();return true};
 window.__mghFavs=function(){return favs.slice()};
 render();
 })();
@@ -248,7 +248,7 @@ if(rb){rb.addEventListener('click',function(){var vis=Array.prototype.filter.cal
 function dedupe(){document.querySelectorAll('a.card,#featuredCard').forEach(function(card){var hs=card.querySelectorAll('.mghHeart');for(var i=1;i<hs.length;i++)hs[i].remove();if(hs[0]){hs[0].setAttribute('data-title',titleOf(card,hs[0]));hs[0].style.width='48px';hs[0].style.height='48px';hs[0].style.zIndex='999';hs[0].style.touchAction='manipulation'}})}
 dedupe();setTimeout(dedupe,300);setTimeout(dedupe,1000);
 document.addEventListener('click',function(ev){var h=ev.target.closest&&ev.target.closest('.mghHeart');if(!h)return;ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();var card=h.closest('a.card,#featuredCard')||document;var title=titleOf(card,h);h.setAttribute('data-title',title);
-if(window.__mghToggleFav&&window.__mghToggleFav(title)){/* account render syncs */}
+var __r=window.__mghToggleFav?window.__mghToggleFav(title):false;if(__r){/* account or login */}
 else{var favs=[];try{favs=JSON.parse(localStorage.getItem('mgh_local_favs')||'[]')}catch(e){}var ix=favs.indexOf(title);if(ix>=0)favs.splice(ix,1);else favs.push(title);try{localStorage.setItem('mgh_local_favs',JSON.stringify(favs))}catch(e){}h.textContent=ix>=0?'♡':'❤️'}
 document.querySelectorAll('.mghHeart').forEach(function(x){if(x.getAttribute('data-title')===title)x.textContent=h.textContent});
 },true);
