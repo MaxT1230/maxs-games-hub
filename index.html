@@ -428,6 +428,49 @@ if(moreSection){moreSection.classList.toggle('hidden',!document.querySelector('#
 
 <script>
 (function(){
+var grid=document.getElementById('moreGrid');if(!grid)return;
+var games=[
+{id:'helicopterRescueCard',cat:'action',genre:'ACTION',emoji:'🚁',art:'HELICOPTER RESCUE',title:'Helicopter Rescue',desc:'Winch rescues, firefighting and storm missions',href:'helicopter-rescue/',c1:'#062a4a',c2:'#53b5f9'},
+{id:'alienInvasionCard',cat:'action',genre:'ACTION',emoji:'👽',art:'ALIEN INVASION',title:'Alien Invasion',desc:'Jet defense vs saucer waves and the mothership',href:'alien-invasion/',c1:'#12002e',c2:'#7ef0d8'},
+{id:'farmValleyCard',cat:'arcade',genre:'ARCADE',emoji:'🌾',art:'FARM VALLEY',title:'Farm Valley',desc:'Grow crops, raise animals and sell at market',href:'farm-valley/',c1:'#14532d',c2:'#ffd23f'},
+{id:'towerDefense3dCard',cat:'arcade',genre:'ARCADE',emoji:'🏰',art:'TOWER DEFENSE 3D',title:'Tower Defense 3D',desc:'Build towers and stop 20 waves + bosses',href:'tower-defense-3d/',c1:'#2a1052',c2:'#ff8c1a'},
+{id:'tennisClashCard',cat:'sports',genre:'SPORTS',emoji:'🎾',art:'TENNIS CLASH',title:'Tennis Clash',desc:'Rallies, dives and a tournament ladder',href:'tennis-clash/',c1:'#07331f',c2:'#c6ff4d'},
+{id:'submarineExplorerCard',cat:'arcade',genre:'ARCADE',emoji:'🐙',art:'SUBMARINE EXPLORER',title:'Submarine Explorer',desc:'Sonar, treasure and deep-sea creatures',href:'submarine-explorer/',c1:'#001f3f',c2:'#2ecc71'},
+{id:'monsterTruckArenaCard',cat:'racing',genre:'RACING',emoji:'🛻',art:'MONSTER TRUCK ARENA',title:'Monster Truck Arena',desc:'Crush cars, flip and demolish rivals',href:'monster-truck-arena/',c1:'#3d0a0a',c2:'#ff2e88'},
+{id:'wizardAcademyCard',cat:'action',genre:'ACTION',emoji:'🪄',art:'WIZARD ACADEMY',title:'Wizard Academy',desc:'Learn spells, brew potions and duel',href:'wizard-academy/',c1:'#170f26',c2:'#ffd23f'},
+{id:'zooTycoonCard',cat:'arcade',genre:'ARCADE',emoji:'🦁',art:'ZOO TYCOON',title:'Zoo Tycoon',desc:'Build habitats and keep animals happy',href:'zoo-tycoon/',c1:'#14532d',c2:'#ff8c1a'},
+{id:'zombieArcadeCard',cat:'action',genre:'ACTION',emoji:'🧟',art:'ZOMBIE ARCADE',title:'Zombie Arcade',desc:'Defend the arcade from zombie bots',href:'zombie-arcade/',c1:'#102a12',c2:'#c6ff4d'},
+{id:'trainTycoonCard',cat:'arcade',genre:'ARCADE',emoji:'🚂',art:'TRAIN TYCOON',title:'Train Tycoon',desc:'Build routes and deliver cargo by rail',href:'train-tycoon/',c1:'#3a1c00',c2:'#53b5f9'},
+{id:'volcanoEscapeCard',cat:'arcade',genre:'ARCADE',emoji:'🌋',art:'VOLCANO ESCAPE',title:'Volcano Escape',desc:'Climb out before the lava catches you',href:'volcano-escape/',c1:'#2e0700',c2:'#ff8c1a'},
+{id:'candyFactoryCard',cat:'arcade',genre:'ARCADE',emoji:'🍬',art:'CANDY FACTORY',title:'Candy Factory',desc:'Match candies and run the sweet factory',href:'candy-factory/',c1:'#33102e',c2:'#ff7ad9'},
+{id:'circusStarCard',cat:'arcade',genre:'ARCADE',emoji:'🎪',art:'CIRCUS STAR',title:'Circus Star',desc:'Trapeze, tightrope and big-top tricks',href:'circus-star/',c1:'#2a0a2e',c2:'#ffd23f'},
+{id:'deepSpaceStationCard',cat:'action',genre:'ACTION',emoji:'🛰️',art:'DEEP SPACE STATION',title:'Deep Space Station',desc:'Repair the station and defend from asteroids',href:'deep-space-station/',c1:'#050520',c2:'#7ef0d8'}
+];
+var newCards=[];
+games.forEach(function(g){
+if(document.getElementById(g.id))return;
+var card=document.createElement('a');
+card.id=g.id;card.className='card';card.setAttribute('data-cat',g.cat);
+card.href=g.href;card.target='_blank';card.rel='noopener';
+card.style.position='relative';
+card.innerHTML='<div class="art"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="grad-'+g.id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+g.c1+'"/><stop offset="1" stop-color="'+g.c2+'"/></linearGradient></defs><rect width="400" height="130" fill="url(#grad-'+g.id+')"/><text x="200" y="58" text-anchor="middle" font-size="40">'+g.emoji+'</text><text x="200" y="98" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="19" fill="#ffffff">'+g.art+'</text></svg></div><div class="body"><div class="genre">'+g.genre+'</div><h3>'+g.title+'</h3><p>'+g.desc+'</p><span class="play">▶ PLAY</span></div>';
+var hb=document.createElement('button');hb.type='button';hb.className='mghHeart';hb.setAttribute('data-title',g.title);hb.textContent='♡';
+hb.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();hb.textContent=hb.textContent==='♥'?'♡':'♥';});
+card.appendChild(hb);
+grid.appendChild(card);
+newCards.push(card);
+});
+document.querySelectorAll('.fbtn[data-filter]').forEach(function(b){b.addEventListener('click',function(){
+var f=b.getAttribute('data-filter');
+newCards.forEach(function(c){c.classList.toggle('hidden',f!=='all'&&c.getAttribute('data-cat')!==f)});
+var moreSection=document.getElementById('moreGames');
+if(moreSection){moreSection.classList.toggle('hidden',!document.querySelector('#moreGrid .card:not(.hidden)'));}
+});});
+})();
+</script>
+
+<script>
+(function(){
 if(document.getElementById('mghSearch'))return;
 var toolbar=document.querySelector('.toolbar');
 if(!toolbar)return;
