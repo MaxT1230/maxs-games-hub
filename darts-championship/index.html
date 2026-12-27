@@ -3,6 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- max-app-mode v1 -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#07070c">
+<style id="max-app-mode-css">
+html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+canvas,button,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input,textarea,select{font-size:max(16px,1em)!important}
+button,[role="button"],input[type="button"],input[type="submit"]{min-height:48px!important;min-width:48px!important;box-sizing:border-box}
+</style>
+<script id="max-app-mode-js">
+(function(){if(window.__maxAppMode)return;window.__maxAppMode=1;
+var lastTap=0,fsTried=false;
+['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
+document.addEventListener('dblclick',function(e){if(!e.target.closest('input,textarea,select'))e.preventDefault();},{passive:false});
+document.addEventListener('touchend',function(e){var now=Date.now();var t=e.target;
+var interactive=t.closest&&t.closest('input,textarea,select,button,a,[role="button"],canvas');
+if(!interactive&&now-lastTap<350&&e.cancelable)e.preventDefault();lastTap=now;},{passive:false});
+document.addEventListener('click',function(e){if(fsTried)return;var b=e.target.closest&&e.target.closest('button,a,[role="button"]');
+if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))return;fsTried=true;
+try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
+})();
+</script>
+
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -114,6 +139,9 @@
   .codeRow button{flex:0 0 auto;min-height:52px;padding:0 18px;border-radius:12px;font-size:16px;font-weight:900;
     background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.45)}
   .tiny{font-size:12px!important;color:#c9b992!important}
+  .confetti{position:absolute;top:-14px;z-index:8;width:10px;height:16px;border-radius:2px;pointer-events:none;animation:confFall 1.9s ease-in forwards}
+  @keyframes confFall{to{transform:translateY(105vh) rotate(720deg);opacity:.15}}
+  @media (prefers-reduced-motion:reduce){.confetti{display:none}}
   #errBox{position:absolute;left:10px;right:10px;bottom:150px;z-index:30;background:#5e0f08;color:#fff;
     border-radius:12px;padding:10px 14px;font-size:14px;display:none}
   @media (max-height:540px){
@@ -132,30 +160,6 @@
     #throwBtn{width:112px}
   }
 </style>
-<!-- max-app-mode v1 -->
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#07070c">
-<style id="max-app-mode-css">
-html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-canvas,button,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-input,textarea,select{font-size:max(16px,1em)!important}
-button,[role="button"],input[type="button"],input[type="submit"]{min-height:48px!important;min-width:48px!important;box-sizing:border-box}
-</style>
-<script id="max-app-mode-js">
-(function(){if(window.__maxAppMode)return;window.__maxAppMode=1;
-var lastTap=0,fsTried=false;
-['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
-document.addEventListener('dblclick',function(e){if(!e.target.closest('input,textarea,select'))e.preventDefault();},{passive:false});
-document.addEventListener('touchend',function(e){var now=Date.now();var t=e.target;
-var interactive=t.closest&&t.closest('input,textarea,select,button,a,[role="button"],canvas');
-if(!interactive&&now-lastTap<350&&e.cancelable)e.preventDefault();lastTap=now;},{passive:false});
-document.addEventListener('click',function(e){if(fsTried)return;var b=e.target.closest&&e.target.closest('button,a,[role="button"]');
-if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))return;fsTried=true;
-try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
-})();
-</script>
 </head>
 <body>
 <div id="app">
@@ -194,7 +198,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
         <div id="powerLabel">POWER — THROW IN THE GREEN</div>
         <div id="powerTrack"><div id="powerNeedle"></div></div>
       </div>
-      <div id="saveNote">Drag on the board to aim · red dot is your hand sway</div>
+      <div id="saveNote">Drag on the board to aim · red dot is your hand sway · autosaves</div>
     </div>
     <button id="throwBtn">THROW</button>
   </div>
@@ -204,6 +208,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
       <h1>🎯 DARTS<br>CHAMPIONSHIP</h1>
       <p>501, double out. Three darts a visit — first to the exact finish on a double takes the leg.</p>
       <div id="bracket"></div>
+      <button class="bigbtn" id="continueBtn" hidden>▶ CONTINUE MATCH</button>
       <button class="bigbtn" id="playTourney">🏆 PLAY TOURNAMENT</button>
       <button class="bigbtn alt" id="playQuick">⚡ QUICK 501 MATCH</button>
       <button class="bigbtn ghost" id="howBtn">HOW TO PLAY</button>
@@ -239,7 +244,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
       </div>
       <button class="bigbtn ghost" id="restartBtn">↺ RESTART MATCH</button>
       <button class="bigbtn ghost" id="quitBtn">MAIN MENU</button>
-      <p class="tiny">Your match autosaves after every dart. Copy the code to restore it after a reload.</p>
+      <p class="tiny">Autosaves after every dart — refresh and your match restores automatically. The code is a backup for another device.</p>
     </div>
   </div>
 
@@ -285,7 +290,7 @@ function scoreAt(x,y){
   return {score:v,label:""+v,mult:1,value:v,isDouble:false};
 }
 function targetXY(opt){
-  if(opt.value===25) return {x:0,y:0};
+  if(opt.value===25) return opt.mult===2?{x:0,y:0}:{x:0,y:0.065};
   var idx=ORDER.indexOf(opt.value);
   var ang=(90-idx*18)*Math.PI/180;
   var r=opt.mult===3?0.606:(opt.mult===2?0.976:0.79);
@@ -349,12 +354,24 @@ function noiseBurst(dur,filterFreq,vol,type,when,sweepTo){
   g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
   src.connect(f).connect(g).connect(AC.destination);src.start(t);
 }
+function buzz(pat){try{if(navigator.vibrate)navigator.vibrate(pat);}catch(e){}}
+function confetti(n){
+  var colors=["#ffd34d","#ff4747","#2fae5f","#3fa7ff","#fff7e8"];
+  for(var i=0;i<(n||36);i++){var d=document.createElement("div");d.className="confetti";
+    d.style.left=(Math.random()*100)+"vw";d.style.background=colors[i%colors.length];
+    d.style.animationDelay=(Math.random()*0.35)+"s";d.style.transform="rotate("+(Math.random()*360)+"deg)";
+    document.getElementById("app").appendChild(d);
+    (function(el){setTimeout(function(){el.remove();},2600);})(d);}
+}
 var SFX={
   click:function(){tone(700,500,0.07,"triangle",0.12);},
   whoosh:function(){noiseBurst(0.28,400,0.16,"bandpass",0,2600);},
-  thud:function(big){tone(big?150:120,45,0.16,"sine",0.5);noiseBurst(0.09,900,0.3,"lowpass");},
+  thud:function(big){tone(big?150:120,45,0.18,"sine",0.55);noiseBurst(0.09,900,0.32,"lowpass");
+    noiseBurst(0.05,3200,0.10,"highpass",0.01);tone(big?880:620,big?660:480,0.09,"triangle",0.05,0.02);},
+  claps:function(){for(var i=0;i<14;i++)noiseBurst(0.05,1800+Math.random()*900,0.10,"bandpass",Math.random()*0.7);},
+  ooh:function(){tone(520,340,0.35,"sine",0.07);tone(660,430,0.35,"sine",0.05,0.03);},
   miss:function(){noiseBurst(0.12,500,0.25,"lowpass");tone(180,70,0.15,"triangle",0.15);},
-  cheer:function(){noiseBurst(1.1,1400,0.14,"bandpass",0,900);noiseBurst(0.9,2200,0.08,"bandpass",0.08,1200);},
+  cheer:function(){noiseBurst(1.1,1400,0.14,"bandpass",0,900);noiseBurst(0.9,2200,0.08,"bandpass",0.08,1200);SFX.claps();},
   bust:function(){tone(220,110,0.4,"sawtooth",0.14);tone(165,82,0.45,"sawtooth",0.12,0.05);},
   jingle:function(){[523,659,784,1046].forEach(function(f,i){tone(f,f,0.28,"triangle",0.2,i*0.13);});},
   sad:function(){[392,330,262].forEach(function(f,i){tone(f,f*0.97,0.3,"triangle",0.16,i*0.18);});}
@@ -608,11 +625,16 @@ function updateHUD(){
 function setMsg(t){$("turnMsg").textContent=t;}
 
 /* ================= autosave code ================= */
+var LS_KEY="darts-championship-save-v1",LS_MUTE="darts-championship-muted-v1";
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k);}catch(e){}}
 function makeSaveCode(){
   var data={v:1,mode:G.mode,round:G.round,legsYou:G.legsYou,legsOpp:G.legsOpp,
     scoreYou:G.scoreYou,scoreOpp:G.scoreOpp,turn:G.turn,legStarter:G.legStarter,
     visitStart:G.visitStart,dartsLeft:G.dartsLeft,legNo:G.legNo,
-    visit:G.visit,visitHits:G.visitHits,stats:G.stats};
+    visit:G.visit,visitHits:G.visitHits,stats:G.stats,
+    phase:G.phase,aim:G.aim,muted:muted};
   var json=JSON.stringify(data),sum=0;
   for(var i=0;i<json.length;i++)sum=(sum*31+json.charCodeAt(i))>>>0;
   G.saveCode="DC1."+btoa(unescape(encodeURIComponent(json)))+"."+sum.toString(36);
@@ -620,9 +642,20 @@ function makeSaveCode(){
 }
 function autosave(){
   makeSaveCode();
-  $("saveNote").textContent="✓ Autosaved after that dart · code in ⏸ menu";
+  if(G.phase!=="menu")lsSet(LS_KEY,G.saveCode);
+  lsSet(LS_MUTE,muted?"1":"0");
+  $("saveNote").textContent="✓ Autosaved — refresh restores your match";
+  refreshContinueBtn();
 }
-function loadSaveCode(code){
+function refreshContinueBtn(){
+  var b=$("continueBtn");if(!b)return;
+  var code=lsGet(LS_KEY);
+  b.hidden=!code;
+  if(code)b.textContent="▶ CONTINUE MATCH";
+}
+function clearProgressSave(){lsDel(LS_KEY);refreshContinueBtn();}
+function loadSaveCode(code,opts){
+  opts=opts||{};
   try{
     var parts=(code||"").trim().split(".");
     if(parts.length!==3||parts[0]!=="DC1")throw new Error("bad");
@@ -633,19 +666,53 @@ function loadSaveCode(code){
     if(d.v!==1||typeof d.scoreYou!=="number")throw new Error("bad");
     var keepStats=d.stats||freshStats();
     G=newGame(d.mode==="quick"?"quick":"tournament");
-    ["round","legsYou","legsOpp","scoreYou","scoreOpp","turn","legStarter",
-     "visitStart","dartsLeft","legNo"].forEach(function(k){G[k]=d[k];});
-    G.visit=d.visit||[];G.visitHits=d.visitHits||[];G.stats=keepStats;
+    G.round=clamp(d.round|0,0,2);
+    G.legsYou=clamp(d.legsYou|0,0,9);G.legsOpp=clamp(d.legsOpp|0,0,9);
+    G.scoreYou=clamp(d.scoreYou|0,0,501);G.scoreOpp=clamp(d.scoreOpp|0,0,501);
+    G.turn=d.turn==="opp"?"opp":"you";
+    G.legStarter=d.legStarter==="opp"?"opp":"you";
+    G.visitStart=clamp(d.visitStart|0,0,501);
+    G.dartsLeft=clamp(d.dartsLeft==null?3:(d.dartsLeft|0),0,3);
+    G.legNo=clamp(d.legNo|0,1,19);
+    G.visit=Array.isArray(d.visit)?d.visit.slice(0,3):[];
+    G.visitHits=Array.isArray(d.visitHits)?d.visitHits.slice(0,3)
+      .filter(function(h){return h&&isFinite(h.x)&&isFinite(h.y);}):[];
+    G.stats=Object.assign(freshStats(),keepStats);
+    if(d.aim&&isFinite(d.aim.x)&&isFinite(d.aim.y))
+      G.aim={x:clamp(d.aim.x,-1.22,1.22),y:clamp(d.aim.y,-1.22,1.22)};
+    if(typeof d.muted==="boolean"){muted=d.muted;$("soundBtn").textContent=muted?"🔇":"🔊";}
     clearStuck();
     G.visitHits.forEach(function(h){placeStuck(h.x,h.y,G.turn==="you"?0xff4747:0x3fa7ff);});
     hideOverlays();
-    if(G.turn==="you"){G.phase="aim";setMsg("Restored! Your throw — dart "+(4-G.dartsLeft)+" of 3");}
-    else{G.phase="aiWait";G.phaseT=0.9;setMsg("Restored! "+opp().name+" to throw");}
-    autosave();updateHUD();SFX.jingle();
-    flash("RESTORED ✓","good");
+    var savedPhase=d.phase;
+    if(savedPhase==="matchEnd"&&(G.legsYou>=legsNeeded()||G.legsOpp>=legsNeeded())){
+      G.phase="matchEnd";
+      /* rebuild end screen without double-counting the win */
+      var won=G.legsYou>=legsNeeded();
+      $("endTitle").textContent=G.mode==="tournament"&&won&&G.round===2?"🏆 CHAMPION!":(won?"Match won! 🎉":"Match lost");
+      $("endText").textContent=won?("You beat "+opp().name+" "+G.legsYou+"–"+G.legsOpp+".")
+        :(opp().name+" takes it "+G.legsOpp+"–"+G.legsYou+".");
+      var avg2=G.stats.darts?Math.round(G.stats.points/G.stats.darts*3):0;
+      $("endStats").textContent="3-dart average "+avg2+" · 180s "+G.stats.oneEighties+
+        " · Best checkout "+(G.stats.bestCheckout||"—")+" · Legs won "+G.stats.legsWon;
+      $("endPrimary").textContent=G.mode==="tournament"&&won&&G.round<2
+        ?"NEXT: "+OPPONENTS[G.round+1].round:(won?(G.mode==="tournament"?"PLAY TOURNAMENT AGAIN":"REMATCH"):"RETRY MATCH");
+      $("endOv").hidden=false;setMsg("Welcome back!");
+    }else if(savedPhase==="visitEnd"||savedPhase==="legEnd"){
+      G.phase=savedPhase;G.phaseT=1.2;setMsg("Restored — play continues…");
+    }else if(G.turn==="you"&&G.dartsLeft>0){
+      G.phase="aim";setMsg("Restored! Your throw — dart "+(4-G.dartsLeft)+" of 3");
+    }else if(G.dartsLeft<=0){
+      G.phase="visitEnd";G.phaseT=1.0;setMsg("Restored — visit complete");
+    }else{
+      G.phase="aiWait";G.phaseT=0.9;setMsg("Restored! "+opp().name+" to throw");
+    }
+    autosave();updateHUD();
+    if(!opts.silent){SFX.jingle();flash("RESTORED ✓","good");}
     return true;
   }catch(e){
-    flash("BAD CODE","bad");SFX.bust();return false;
+    if(!opts.silent){flash("BAD CODE","bad");SFX.bust();}
+    return false;
   }
 }
 function copySaveCode(){
@@ -722,8 +789,14 @@ function playerThrow(){
 function aiThrow(){
   var rem=G.scoreOpp,route=findCheckout(rem,G.dartsLeft),target;
   if(route)target=targetXY(route[0]);
-  else if(rem<=60&&rem>40)target=targetXY({value:rem-32,mult:1});
-  else if(rem===40)target=targetXY({value:20,mult:2});
+  else if(rem>40&&rem<=70){
+    /* set up a favourite double (32/40/36) instead of chasing trebles */
+    var setup=null,leaves=[32,40,36,24,20,16];
+    for(var li=0;li<leaves.length&&!setup;li++)
+      for(var si=0;si<SETUP_OPTS.length;si++)
+        if(SETUP_OPTS[si].score===rem-leaves[li]){setup=SETUP_OPTS[si];break;}
+    target=targetXY(setup||{value:20,mult:1});
+  }
   else target=targetXY({value:20,mult:3});
   var sigma=opp().sigma*(route&&route[0].isDouble?0.82:1);
   launchDart("opp",target.x+gauss()*sigma,target.y+gauss()*sigma,0x3fa7ff);
@@ -745,12 +818,12 @@ function resolveHit(){
   G.visit.push(hit);G.visitHits.push({x:hx,y:hy});G.dartsLeft--;
   var rem=(who==="you"?G.scoreYou:G.scoreOpp)-hit.score;
   if(who==="you"){G.stats.darts++;G.stats.points+=hit.score;}
-  if(hit.score===0)SFX.miss();else SFX.thud(hit.score>=40);
+  if(hit.score===0){SFX.miss();buzz(25);}else{SFX.thud(hit.score>=40);buzz(hit.score>=40?35:15);}
   var bust=rem<0||rem===1||(rem===0&&!hit.isDouble);
   if(bust){
     if(who==="you")G.scoreYou=G.visitStart;else G.scoreOpp=G.visitStart;
     if(who==="you")G.stats.points-=G.visit.reduce(function(s,d){return s+d.score;},0);
-    flash("BUST! 💥","bad");SFX.bust();
+    flash("BUST! 💥","bad");SFX.bust();SFX.ooh();buzz([60,40,90]);
     setMsg((who==="you"?"You bust":opp().name+" busts")+" — visit wiped, back to "+G.visitStart);
     G.phase="visitEnd";G.phaseT=1.7;autosave();updateHUD();return;
   }
@@ -761,7 +834,7 @@ function resolveHit(){
     if(who==="you"){
       G.stats.bestCheckout=Math.max(G.stats.bestCheckout,checkout);
       G.stats.legsWon++;G.legsYou++;
-      flash("CHECKOUT "+checkout+"! 🎯","good");SFX.jingle();SFX.cheer();
+      flash("CHECKOUT "+checkout+"! 🎯","good");SFX.jingle();SFX.cheer();buzz([40,30,40,30,90]);confetti(checkout>=100?60:36);
       setMsg("You take the leg with a "+checkout+" finish!");
     }else{
       G.legsOpp++;
@@ -772,7 +845,7 @@ function resolveHit(){
   }
   if(visitTotal===180&&G.visit.length===3){
     if(who==="you")G.stats.oneEighties++;
-    flash("ONE HUNDRED AND EIGHTY! 🔥","good");SFX.cheer();
+    flash("ONE HUNDRED AND EIGHTY! 🔥","good");SFX.cheer();buzz([50,30,50]);confetti(48);
   }else if(hit.label==="BULL"){flash("BULLSEYE! 🎯","good");SFX.cheer();}
   else if(hit.mult===3&&hit.value>=19){flash(hit.label+" · "+hit.score,"good");}
   else flash(hit.label+(hit.score?" · "+hit.score:""),hit.score?"":"bad");
@@ -892,14 +965,27 @@ function goFullscreen(){
     }
   }catch(e){}
 }
-function tapStart(){audio();goFullscreen();}
+function tapStart(){audio();goFullscreen();keepAwake();}
+$("continueBtn").addEventListener("click",function(){
+  tapStart();SFX.click();
+  var code=lsGet(LS_KEY);
+  if(!code||!loadSaveCode(code))refreshContinueBtn();
+});
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){if(G.phase!=="menu")autosave();}
+});
+window.addEventListener("pagehide",function(){if(G.phase!=="menu")autosave();});
+var wakeLock=null;
+function keepAwake(){try{if(navigator.wakeLock&&!wakeLock)
+  navigator.wakeLock.request("screen").then(function(w){wakeLock=w;
+    w.addEventListener("release",function(){wakeLock=null;});}).catch(function(){});}catch(e){}}
 $("playTourney").addEventListener("click",function(){tapStart();SFX.click();startMatch("tournament",0,false);});
 $("playQuick").addEventListener("click",function(){tapStart();SFX.click();startMatch("quick",0,false);});
 $("howBtn").addEventListener("click",function(){audio();SFX.click();$("howOv").hidden=false;});
 $("howBack").addEventListener("click",function(){SFX.click();$("howOv").hidden=true;});
 $("throwBtn").addEventListener("click",function(){playerThrow();});
 $("soundBtn").addEventListener("click",function(){
-  muted=!muted;$("soundBtn").textContent=muted?"🔇":"🔊";
+  muted=!muted;$("soundBtn").textContent=muted?"🔇":"🔊";lsSet(LS_MUTE,muted?"1":"0");
   if(!muted){audio();SFX.click();}
 });
 function setPaused(on){
@@ -922,7 +1008,7 @@ $("restartBtn").addEventListener("click",function(){
   startMatch(G.mode,G.round,true);
 });
 $("quitBtn").addEventListener("click",function(){
-  SFX.click();G.paused=false;G.phase="menu";clearStuck();hideOverlays();
+  SFX.click();G.paused=false;G.phase="menu";clearProgressSave();clearStuck();hideOverlays();
   $("menuOv").hidden=false;setMsg("Welcome to the oche!");updateHUD();
 });
 $("loadBtnMenu").addEventListener("click",function(){audio();loadSaveCode($("loadCodeMenu").value);});
@@ -937,7 +1023,7 @@ $("endPrimary").addEventListener("click",function(){
   else startMatch(G.mode,G.round,true);
 });
 $("endMenu").addEventListener("click",function(){
-  SFX.click();G.phase="menu";clearStuck();hideOverlays();
+  SFX.click();G.phase="menu";clearProgressSave();clearStuck();hideOverlays();
   $("menuOv").hidden=false;updateHUD();
 });
 /* aim by dragging on the scene */
@@ -992,12 +1078,23 @@ document.addEventListener("dblclick",function(e){e.preventDefault();});
 
 /* ================= boot ================= */
 initScene();
+if(lsGet(LS_MUTE)==="1"){muted=true;$("soundBtn").textContent="🔇";}
 updateHUD();
 requestAnimationFrame(frame);
+(function(){
+  var code=lsGet(LS_KEY);
+  refreshContinueBtn();
+  if(code){
+    /* refresh restore: jump straight back into the saved match */
+    if(loadSaveCode(code,{silent:true})){
+      setTimeout(function(){flash("WELCOME BACK — RESTORED ✓","good");},350);
+    }else clearProgressSave();
+  }
+})();
 /* test hooks (used to verify scoring / flow) */
 window.__darts={state:function(){return G;},scoreAt:scoreAt,findCheckout:findCheckout,
   start:function(){startMatch("tournament",0,false);},throwDart:playerThrow,
-  saveCode:function(){return makeSaveCode();},load:loadSaveCode,setPaused:setPaused};
+  saveCode:function(){return makeSaveCode();},load:loadSaveCode,setPaused:setPaused,autosave:autosave,lsKey:LS_KEY};
 </script>
 </body>
 </html>
