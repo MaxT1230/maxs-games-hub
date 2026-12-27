@@ -67,7 +67,7 @@
     <h1>The Official <span>Games Hub</span></h1>
     <p class="sub">Every game by Max Tempelman in one place. Tap a game, hit play — they all run right in your browser, phone or computer.</p>
   </header>
-<a id="featuredCard" class="card featured" data-cat="racing" href="https://maxt1230.itch.io/scaled-america-road-trip" target="_blank" style="display:grid">
+<a id="featuredCard" class="card featured" data-cat="simulation" href="https://maxt1230.itch.io/scaled-america-road-trip" target="_blank" style="display:grid">
 <div class="art"><img src="https://qcqsbxqfpxciyxgjlxmj.supabase.co/storage/v1/object/public/games/scaled-america-icon.jpg" alt="Scaled America Road Trip" style="width:100%;height:100%;object-fit:cover;display:block"></div>
 <div class="info"><span class="ftag">⭐ FEATURED</span><h3 style="font-size:34px;margin:12px 0 8px">Scaled America Road Trip</h3>
 <p>Drive a NYC taxi across all of scaled America — 635 real places, fares, Canada &amp; Mexico, walk mode and more.</p>
@@ -315,15 +315,15 @@ document.querySelectorAll('.fbtn[data-filter]').forEach(function(b){b.addEventLi
 var grid=document.getElementById('moreGrid');
 if(!grid||document.getElementById('policeSimulatorCard'))return;
 var card=document.createElement('a');
-card.id='policeSimulatorCard';card.className='card';card.setAttribute('data-cat','arcade');card.setAttribute('data-id','police-simulator');
+card.id='policeSimulatorCard';card.className='card';card.setAttribute('data-cat','simulation');card.setAttribute('data-id','police-simulator');
 card.href='police-simulator/';card.target='_blank';card.rel='noopener';
 card.style.position='relative';
-card.innerHTML="<div class='art'><svg viewBox='0 0 400 130' preserveAspectRatio='xMidYMid slice' xmlns='http://www.w3.org/2000/svg'><rect width='400' height='130' fill='#0b1e3a'/><rect y='92' width='400' height='38' fill='#16283f'/><g fill='#1d3a5f'><rect x='8' y='28' width='34' height='66'/><rect x='52' y='14' width='28' height='80'/><rect x='318' y='20' width='32' height='74'/><rect x='358' y='36' width='30' height='58'/></g><g fill='#ffd94d'><rect x='16' y='38' width='6' height='6'/><rect x='60' y='26' width='6' height='6'/><rect x='328' y='32' width='6' height='6'/><rect x='366' y='48' width='6' height='6'/></g><rect x='138' y='72' width='124' height='26' rx='10' fill='#f2f5f9'/><rect x='168' y='54' width='64' height='24' rx='8' fill='#f2f5f9'/><rect x='176' y='58' width='48' height='15' rx='4' fill='#7fc4e8'/><rect x='138' y='84' width='124' height='8' fill='#1450a0'/><rect x='186' y='46' width='13' height='8' fill='#e01e26'/><rect x='201' y='46' width='13' height='8' fill='#2f7bff'/><circle cx='164' cy='99' r='11' fill='#111'/><circle cx='238' cy='99' r='11' fill='#111'/><circle cx='164' cy='99' r='5' fill='#cfd6df'/><circle cx='238' cy='99' r='5' fill='#cfd6df'/><text x='200' y='34' text-anchor='middle' font-family='Arial,sans-serif' font-size='19' font-weight='900' fill='#ffffff'>🚔 POLICE SIMULATOR</text></svg></div><div class='body'><div class='genre'>ARCADE</div><h3>Police Simulator</h3><p>Patrol the city, chase suspects, get out and arrest them.</p><span class='play'>▶ PLAY</span></div>";
+card.innerHTML="<div class='art'><svg viewBox='0 0 400 130' preserveAspectRatio='xMidYMid slice' xmlns='http://www.w3.org/2000/svg'><rect width='400' height='130' fill='#0b1e3a'/><rect y='92' width='400' height='38' fill='#16283f'/><g fill='#1d3a5f'><rect x='8' y='28' width='34' height='66'/><rect x='52' y='14' width='28' height='80'/><rect x='318' y='20' width='32' height='74'/><rect x='358' y='36' width='30' height='58'/></g><g fill='#ffd94d'><rect x='16' y='38' width='6' height='6'/><rect x='60' y='26' width='6' height='6'/><rect x='328' y='32' width='6' height='6'/><rect x='366' y='48' width='6' height='6'/></g><rect x='138' y='72' width='124' height='26' rx='10' fill='#f2f5f9'/><rect x='168' y='54' width='64' height='24' rx='8' fill='#f2f5f9'/><rect x='176' y='58' width='48' height='15' rx='4' fill='#7fc4e8'/><rect x='138' y='84' width='124' height='8' fill='#1450a0'/><rect x='186' y='46' width='13' height='8' fill='#e01e26'/><rect x='201' y='46' width='13' height='8' fill='#2f7bff'/><circle cx='164' cy='99' r='11' fill='#111'/><circle cx='238' cy='99' r='11' fill='#111'/><circle cx='164' cy='99' r='5' fill='#cfd6df'/><circle cx='238' cy='99' r='5' fill='#cfd6df'/><text x='200' y='34' text-anchor='middle' font-family='Arial,sans-serif' font-size='19' font-weight='900' fill='#ffffff'>🚔 POLICE SIMULATOR</text></svg></div><div class='body'><div class='genre'>SIMULATION</div><h3>Police Simulator</h3><p>Patrol the city, chase suspects, get out and arrest them.</p><span class='play'>▶ PLAY</span></div>";
 var hb=document.createElement('button');hb.type='button';hb.className='mghHeart';hb.setAttribute('data-title','Police Simulator');hb.textContent='♡';
 hb.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();hb.textContent=hb.textContent==='♥'?'♡':'♥';});
 card.appendChild(hb);
 grid.appendChild(card);
-document.querySelectorAll('.fbtn[data-filter]').forEach(function(b){b.addEventListener('click',function(){var f=b.getAttribute('data-filter');card.classList.toggle('hidden',f!=='all'&&f!=='arcade');var ms=document.getElementById('moreGames');if(ms&&!card.classList.contains('hidden'))ms.classList.remove('hidden');});});
+document.querySelectorAll('.fbtn[data-filter]').forEach(function(b){b.addEventListener('click',function(){var f=b.getAttribute('data-filter');card.classList.toggle('hidden',f!=='all'&&f!=='simulation');var ms=document.getElementById('moreGames');if(ms&&!card.classList.contains('hidden'))ms.classList.remove('hidden');});});
 })();
 </script>
 <script>
@@ -353,12 +353,12 @@ if(!grid||document.getElementById('maxPinballCard'))return;
 var games=[
 {id:'maxPinballCard',cat:'arcade',genre:'ARCADE',emoji:'🎯',art:'MAX PINBALL',title:'Max Pinball',desc:'5 neon 3D tables, multiball, bosses and power-ups',href:'max-pinball/',c1:'#2a1052',c2:'#e01e8a'},
 {id:'nycSkateMaxCard',cat:'sports',genre:'SPORTS',emoji:'🛹',art:'NYC SKATE MAX',title:'NYC Skate Max',desc:'Skate Times Square, Central Park and more in 3D',href:'nyc-skate-max/',c1:'#0b2a4a',c2:'#19b5fe'},
-{id:'escapeMaxsArcadeCard',cat:'arcade',genre:'ARCADE',emoji:'🔑',art:'ESCAPE MAX\u2019S ARCADE',title:"Escape Max's Arcade",desc:'First-person 3D escape: keys, puzzles and bots',href:'escape-max-s-arcade/',c1:'#1a0533',c2:'#7b2ff7'},
-{id:'fireTruckSimulatorCard',cat:'arcade',genre:'ARCADE',emoji:'🚒',art:'FIRE TRUCK SIMULATOR',title:'Fire Truck Simulator',desc:'Drive Engine 11, answer dispatch calls, spray fires',href:'fire-truck-simulator/',c1:'#3d0a0a',c2:'#e01e26'},
-{id:'maxMiniBattleRoyaleCard',cat:'arcade',genre:'ARCADE',emoji:'🏝️',art:'MAX MINI BATTLE ROYALE',title:'Max Mini Battle Royale',desc:'Drop in, loot, build and be the last one standing',href:'max-mini-battle-royale/',c1:'#07331f',c2:'#2ecc71'},
+{id:'escapeMaxsArcadeCard',cat:'horror',genre:'HORROR',emoji:'🔑',art:'ESCAPE MAX\u2019S ARCADE',title:"Escape Max's Arcade",desc:'First-person 3D escape: keys, puzzles and bots',href:'escape-max-s-arcade/',c1:'#1a0533',c2:'#7b2ff7'},
+{id:'fireTruckSimulatorCard',cat:'simulation',genre:'SIMULATION',emoji:'🚒',art:'FIRE TRUCK SIMULATOR',title:'Fire Truck Simulator',desc:'Drive Engine 11, answer dispatch calls, spray fires',href:'fire-truck-simulator/',c1:'#3d0a0a',c2:'#e01e26'},
+{id:'maxMiniBattleRoyaleCard',cat:'action',genre:'ACTION',emoji:'🏝️',art:'MAX MINI BATTLE ROYALE',title:'Max Mini Battle Royale',desc:'Drop in, loot, build and be the last one standing',href:'max-mini-battle-royale/',c1:'#07331f',c2:'#2ecc71'},
 {id:'maxHoops3dCard',cat:'sports',genre:'SPORTS',emoji:'🏀',art:'MAX HOOPS 3D',title:'Max Hoops 3D',desc:'1v1, dunk contest, shooting challenge and tournament',href:'max-hoops-3d/',c1:'#3a1c00',c2:'#ff8c1a'},
 {id:'pizzaRushNycCard',cat:'racing',genre:'RACING',emoji:'🍕',art:'PIZZA RUSH NYC',title:'Pizza Rush NYC',desc:'Scooter pizza delivery across 3D NYC against the clock',href:'pizza-rush-nyc/',c1:'#33102e',c2:'#ffd23f'},
-{id:'maxCreatorTycoonCard',cat:'arcade',genre:'ARCADE',emoji:'🎬',art:'MAX CREATOR TYCOON',title:'Max Creator Tycoon',desc:'Film videos, gain followers and build your creator empire',href:'max-creator-tycoon/',c1:'#101a3d',c2:'#19c2fe'}
+{id:'maxCreatorTycoonCard',cat:'simulation',genre:'SIMULATION',emoji:'🎬',art:'MAX CREATOR TYCOON',title:'Max Creator Tycoon',desc:'Film videos, gain followers and build your creator empire',href:'max-creator-tycoon/',c1:'#101a3d',c2:'#19c2fe'}
 ];
 var newCards=[];
 games.forEach(function(g){
@@ -388,16 +388,16 @@ var grid=document.getElementById('moreGrid');
 if(!grid||document.getElementById('skylineHeroNycCard'))return;
 var games=[
 {id:'skylineHeroNycCard',cat:'action',genre:'ACTION',emoji:'🦸',art:'SKYLINE HERO NYC',title:'Skyline Hero NYC',desc:'Fly over Manhattan, rescue people and stop Doctor Skyline',href:'skyline-hero-nyc/',c1:'#0b2a4a',c2:'#19b5fe'},
-{id:'empireBuilderNycCard',cat:'arcade',genre:'ARCADE',emoji:'🏙️',art:'EMPIRE BUILDER NYC',title:'Empire Builder NYC',desc:'Build your own Manhattan city, goal by goal',href:'empire-builder-nyc/',c1:'#102a43',c2:'#ffd23f'},
+{id:'empireBuilderNycCard',cat:'simulation',genre:'SIMULATION',emoji:'🏙️',art:'EMPIRE BUILDER NYC',title:'Empire Builder NYC',desc:'Build your own Manhattan city, goal by goal',href:'empire-builder-nyc/',c1:'#102a43',c2:'#ffd23f'},
 {id:'detectiveMaxNycCard',cat:'arcade',genre:'ARCADE',emoji:'🕵️',art:'DETECTIVE MAX NYC',title:'Detective Max NYC',desc:'Solve 3 noir cases: clues, suspects and accusations',href:'detective-max-nyc/',c1:'#111827',c2:'#c9a227'},
 {id:'knockoutBoxing3dCard',cat:'sports',genre:'SPORTS',emoji:'🥊',art:'KNOCKOUT BOXING 3D',title:'Knockout Boxing 3D',desc:'Climb the 8-fighter ladder to the champion',href:'knockout-boxing-3d/',c1:'#3d0a0a',c2:'#e01e26'},
 {id:'dungeonDelveCard',cat:'action',genre:'ACTION',emoji:'⚔️',art:'DUNGEON DELVE',title:'Dungeon Delve',desc:'Torch-lit dungeon, loot, traps and the Skeleton King',href:'dungeon-delve/',c1:'#1a0533',c2:'#7b2ff7'},
 {id:'jetSkiRushCard',cat:'racing',genre:'RACING',emoji:'🌊',art:'JET SKI RUSH',title:'Jet Ski Rush',desc:'Race jet skis around NYC harbor and bridges',href:'jet-ski-rush/',c1:'#07331f',c2:'#19c2fe'},
 {id:'homeRunDerbyNycCard',cat:'sports',genre:'SPORTS',emoji:'⚾',art:'HOME RUN DERBY NYC',title:'Home Run Derby NYC',desc:'Crush home runs over the NYC skyline',href:'home-run-derby-nyc/',c1:'#14532d',c2:'#ffd23f'},
 {id:'maxPartyCard',cat:'arcade',genre:'ARCADE',emoji:'🎲',art:'MAX PARTY',title:'Max Party',desc:'Board game party with stars, coins and 6 mini-games',href:'max-party/',c1:'#33102e',c2:'#e01e8a'},
-{id:'rooftopRunnerNycCard',cat:'arcade',genre:'ARCADE',emoji:'🏃',art:'ROOFTOP RUNNER NYC',title:'Rooftop Runner NYC',desc:'Sprint NYC rooftops, wall-run and zipline',href:'rooftop-runner-nyc/',c1:'#0b2a4a',c2:'#ff8c1a'},
-{id:'coasterBuilder3dCard',cat:'arcade',genre:'ARCADE',emoji:'🎢',art:'COASTER BUILDER 3D',title:'Coaster Builder 3D',desc:'Build your coaster, then ride it front-seat',href:'coaster-builder-3d/',c1:'#2a1052',c2:'#e01e8a'},
-{id:'harborFishingCard',cat:'arcade',genre:'ARCADE',emoji:'🎣',art:'HARBOR FISHING',title:'Harbor Fishing',desc:'Catch 12 species up to the legendary Golden Koi',href:'harbor-fishing/',c1:'#07331f',c2:'#2ecc71'},
+{id:'rooftopRunnerNycCard',cat:'action',genre:'ACTION',emoji:'🏃',art:'ROOFTOP RUNNER NYC',title:'Rooftop Runner NYC',desc:'Sprint NYC rooftops, wall-run and zipline',href:'rooftop-runner-nyc/',c1:'#0b2a4a',c2:'#ff8c1a'},
+{id:'coasterBuilder3dCard',cat:'simulation',genre:'SIMULATION',emoji:'🎢',art:'COASTER BUILDER 3D',title:'Coaster Builder 3D',desc:'Build your coaster, then ride it front-seat',href:'coaster-builder-3d/',c1:'#2a1052',c2:'#e01e8a'},
+{id:'harborFishingCard',cat:'sports',genre:'SPORTS',emoji:'🎣',art:'HARBOR FISHING',title:'Harbor Fishing',desc:'Catch 12 species up to the legendary Golden Koi',href:'harbor-fishing/',c1:'#07331f',c2:'#2ecc71'},
 {id:'fairwayNycCard',cat:'sports',genre:'SPORTS',emoji:'⛳',art:'FAIRWAY NYC',title:'Fairway NYC',desc:'3D golf in Central Park, Prospect and on rooftops',href:'fairway-nyc/',c1:'#14532d',c2:'#7ef0d8'},
 {id:'snowboardRushCard',cat:'sports',genre:'SPORTS',emoji:'🏂',art:'SNOWBOARD RUSH',title:'Snowboard Rush',desc:'Race, trick and outrun the avalanche',href:'snowboard-rush/',c1:'#102a43',c2:'#53b5f9'},
 {id:'treasureFleetCard',cat:'action',genre:'ACTION',emoji:'🏴‍☠️',art:'TREASURE FLEET',title:'Treasure Fleet',desc:'Sail, cannon-battle and dig up island treasure',href:'treasure-fleet/',c1:'#3a1c00',c2:'#ffd23f'},
@@ -432,16 +432,16 @@ var grid=document.getElementById('moreGrid');if(!grid)return;
 var games=[
 {id:'helicopterRescueCard',cat:'action',genre:'ACTION',emoji:'🚁',art:'HELICOPTER RESCUE',title:'Helicopter Rescue',desc:'Winch rescues, firefighting and storm missions',href:'helicopter-rescue/',c1:'#062a4a',c2:'#53b5f9'},
 {id:'alienInvasionCard',cat:'action',genre:'ACTION',emoji:'👽',art:'ALIEN INVASION',title:'Alien Invasion',desc:'Jet defense vs saucer waves and the mothership',href:'alien-invasion/',c1:'#12002e',c2:'#7ef0d8'},
-{id:'farmValleyCard',cat:'arcade',genre:'ARCADE',emoji:'🌾',art:'FARM VALLEY',title:'Farm Valley',desc:'Grow crops, raise animals and sell at market',href:'farm-valley/',c1:'#14532d',c2:'#ffd23f'},
+{id:'farmValleyCard',cat:'simulation',genre:'SIMULATION',emoji:'🌾',art:'FARM VALLEY',title:'Farm Valley',desc:'Grow crops, raise animals and sell at market',href:'farm-valley/',c1:'#14532d',c2:'#ffd23f'},
 {id:'towerDefense3dCard',cat:'arcade',genre:'ARCADE',emoji:'🏰',art:'TOWER DEFENSE 3D',title:'Tower Defense 3D',desc:'Build towers and stop 20 waves + bosses',href:'tower-defense-3d/',c1:'#2a1052',c2:'#ff8c1a'},
 {id:'tennisClashCard',cat:'sports',genre:'SPORTS',emoji:'🎾',art:'TENNIS CLASH',title:'Tennis Clash',desc:'Rallies, dives and a tournament ladder',href:'tennis-clash/',c1:'#07331f',c2:'#c6ff4d'},
 {id:'submarineExplorerCard',cat:'arcade',genre:'ARCADE',emoji:'🐙',art:'SUBMARINE EXPLORER',title:'Submarine Explorer',desc:'Sonar, treasure and deep-sea creatures',href:'submarine-explorer/',c1:'#001f3f',c2:'#2ecc71'},
 {id:'monsterTruckArenaCard',cat:'racing',genre:'RACING',emoji:'🛻',art:'MONSTER TRUCK ARENA',title:'Monster Truck Arena',desc:'Crush cars, flip and demolish rivals',href:'monster-truck-arena/',c1:'#3d0a0a',c2:'#ff2e88'},
 {id:'wizardAcademyCard',cat:'action',genre:'ACTION',emoji:'🪄',art:'WIZARD ACADEMY',title:'Wizard Academy',desc:'Learn spells, brew potions and duel',href:'wizard-academy/',c1:'#170f26',c2:'#ffd23f'},
-{id:'zooTycoonCard',cat:'arcade',genre:'ARCADE',emoji:'🦁',art:'ZOO TYCOON',title:'Zoo Tycoon',desc:'Build habitats and keep animals happy',href:'zoo-tycoon/',c1:'#14532d',c2:'#ff8c1a'},
+{id:'zooTycoonCard',cat:'simulation',genre:'SIMULATION',emoji:'🦁',art:'ZOO TYCOON',title:'Zoo Tycoon',desc:'Build habitats and keep animals happy',href:'zoo-tycoon/',c1:'#14532d',c2:'#ff8c1a'},
 {id:'zombieArcadeCard',cat:'action',genre:'ACTION',emoji:'🧟',art:'ZOMBIE ARCADE',title:'Zombie Arcade',desc:'Defend the arcade from zombie bots',href:'zombie-arcade/',c1:'#102a12',c2:'#c6ff4d'},
-{id:'trainTycoonCard',cat:'arcade',genre:'ARCADE',emoji:'🚂',art:'TRAIN TYCOON',title:'Train Tycoon',desc:'Build routes and deliver cargo by rail',href:'train-tycoon/',c1:'#3a1c00',c2:'#53b5f9'},
-{id:'volcanoEscapeCard',cat:'arcade',genre:'ARCADE',emoji:'🌋',art:'VOLCANO ESCAPE',title:'Volcano Escape',desc:'Climb out before the lava catches you',href:'volcano-escape/',c1:'#2e0700',c2:'#ff8c1a'},
+{id:'trainTycoonCard',cat:'simulation',genre:'SIMULATION',emoji:'🚂',art:'TRAIN TYCOON',title:'Train Tycoon',desc:'Build routes and deliver cargo by rail',href:'train-tycoon/',c1:'#3a1c00',c2:'#53b5f9'},
+{id:'volcanoEscapeCard',cat:'action',genre:'ACTION',emoji:'🌋',art:'VOLCANO ESCAPE',title:'Volcano Escape',desc:'Climb out before the lava catches you',href:'volcano-escape/',c1:'#2e0700',c2:'#ff8c1a'},
 {id:'candyFactoryCard',cat:'arcade',genre:'ARCADE',emoji:'🍬',art:'CANDY FACTORY',title:'Candy Factory',desc:'Match candies and run the sweet factory',href:'candy-factory/',c1:'#33102e',c2:'#ff7ad9'},
 {id:'circusStarCard',cat:'arcade',genre:'ARCADE',emoji:'🎪',art:'CIRCUS STAR',title:'Circus Star',desc:'Trapeze, tightrope and big-top tricks',href:'circus-star/',c1:'#2a0a2e',c2:'#ffd23f'},
 {id:'deepSpaceStationCard',cat:'action',genre:'ACTION',emoji:'🛰️',art:'DEEP SPACE STATION',title:'Deep Space Station',desc:'Repair the station and defend from asteroids',href:'deep-space-station/',c1:'#050520',c2:'#7ef0d8'},
@@ -450,10 +450,10 @@ var games=[
 {id:'oceanRacerCard',cat:'racing',genre:'RACING',emoji:'🚤',art:'OCEAN RACER',title:'Ocean Racer',desc:'Offshore powerboat racing over waves',href:'ocean-racer/',c1:'#04263b',c2:'#37c8ff'},
 {id:'hauntedMansionCard',cat:'horror',genre:'HORROR',emoji:'👻',art:'HAUNTED MANSION',title:'Haunted Mansion',desc:'Catch ghosts and solve mansion puzzles',href:'haunted-mansion/',c1:'#12071f',c2:'#9d6bff'},
 {id:'robotFactoryCard',cat:'arcade',genre:'ARCADE',emoji:'🤖',art:'ROBOT FACTORY',title:'Robot Factory',desc:'Assemble, program and ship robots',href:'robot-factory/',c1:'#0b1d2a',c2:'#53f5c8'},
-{id:'wildWestDuelCard',cat:'arcade',genre:'ARCADE',emoji:'🤠',art:'WILD WEST DUEL',title:'Wild West Duel',desc:'Quick-draw duels in a western town',href:'wild-west-duel/',c1:'#2e1803',c2:'#ffb347'},
+{id:'wildWestDuelCard',cat:'action',genre:'ACTION',emoji:'🤠',art:'WILD WEST DUEL',title:'Wild West Duel',desc:'Quick-draw duels in a western town',href:'wild-west-duel/',c1:'#2e1803',c2:'#ffb347'},
 {id:'iceHockey3dCard',cat:'sports',genre:'SPORTS',emoji:'🏒',art:'ICE HOCKEY 3D',title:'Ice Hockey 3D',desc:'Shoot, pass and check on the ice',href:'ice-hockey-3d/',c1:'#06263f',c2:'#bfe9ff'},
 {id:'dragonFlightCard',cat:'action',genre:'ACTION',emoji:'🐉',art:'DRAGON FLIGHT',title:'Dragon Flight',desc:'Ride a dragon through sky quests',href:'dragon-flight/',c1:'#170b2e',c2:'#ff7ad9'},
-{id:'miningTycoonCard',cat:'arcade',genre:'ARCADE',emoji:'⛏️',art:'MINING TYCOON',title:'Mining Tycoon',desc:'Dig ore, find gems and build your mine',href:'mining-tycoon/',c1:'#1d1206',c2:'#ffd23f'},
+{id:'miningTycoonCard',cat:'simulation',genre:'SIMULATION',emoji:'⛏️',art:'MINING TYCOON',title:'Mining Tycoon',desc:'Dig ore, find gems and build your mine',href:'mining-tycoon/',c1:'#1d1206',c2:'#ffd23f'},
 {id:'superheroAcademyCard',cat:'action',genre:'ACTION',emoji:'🦸',art:'SUPERHERO ACADEMY',title:'Superhero Academy',desc:'Train powers and save the campus',href:'superhero-academy/',c1:'#071638',c2:'#ff5a7a'},
 {id:'bowlingAlley3dCard',cat:'sports',genre:'SPORTS',emoji:'🎳',art:'BOWLING ALLEY 3D',title:'Bowling Alley 3D',desc:'Strikes, spares and tournament bowling',href:'bowling-alley-3d/',c1:'#160b2e',c2:'#ffcf3f'},
 {id:'poolBilliards3dCard',cat:'sports',genre:'SPORTS',emoji:'🎱',art:'POOL BILLIARDS 3D',title:'Pool Billiards 3D',desc:'Aim, spin and clear the table',href:'pool-billiards-3d/',c1:'#04291c',c2:'#37e08b'},
@@ -473,8 +473,8 @@ var games=[
 {id:'airHockey3dCard',cat:'sports',genre:'SPORTS',emoji:'🥅',art:'AIR HOCKEY 3D',title:'Air Hockey 3D',desc:'Defend your goal and strike fast',href:'air-hockey-3d/',c1:'#04263b',c2:'#37e0ff'},
 {id:'laserTagArenaCard',cat:'action',genre:'ACTION',emoji:'⚡',art:'LASER TAG ARENA',title:'Laser Tag Arena',desc:'Tag rivals in a neon arena',href:'laser-tag-arena/',c1:'#12002e',c2:'#ff2e88'},
 {id:'towerCraneBuilderCard',cat:'arcade',genre:'ARCADE',emoji:'🏗️',art:'TOWER CRANE BUILDER',title:'Tower Crane Builder',desc:'Lift, swing and stack the tower',href:'tower-crane-builder/',c1:'#201204',c2:'#ffb03a'},
-{id:'aquariumKeeperCard',cat:'arcade',genre:'ARCADE',emoji:'🐠',art:'AQUARIUM KEEPER',title:'Aquarium Keeper',desc:'Feed fish and grow your aquarium',href:'aquarium-keeper/',c1:'#032b3b',c2:'#37c8ff'},
-{id:'bakeryTycoonCard',cat:'arcade',genre:'ARCADE',emoji:'🧁',art:'BAKERY TYCOON',title:'Bakery Tycoon',desc:'Bake, sell and upgrade your bakery',href:'bakery-tycoon/',c1:'#2e0a1e',c2:'#ff9ecb'},
+{id:'aquariumKeeperCard',cat:'simulation',genre:'SIMULATION',emoji:'🐠',art:'AQUARIUM KEEPER',title:'Aquarium Keeper',desc:'Feed fish and grow your aquarium',href:'aquarium-keeper/',c1:'#032b3b',c2:'#37c8ff'},
+{id:'bakeryTycoonCard',cat:'simulation',genre:'SIMULATION',emoji:'🧁',art:'BAKERY TYCOON',title:'Bakery Tycoon',desc:'Bake, sell and upgrade your bakery',href:'bakery-tycoon/',c1:'#2e0a1e',c2:'#ff9ecb'},
 {id:'curlingClashCard',cat:'sports',genre:'SPORTS',emoji:'🥌',art:'CURLING CLASH',title:'Curling Clash',desc:'Slide, sweep and land in the house',href:'curling-clash/',c1:'#06263f',c2:'#bfe9ff'},
 {id:'bobsledRushCard',cat:'sports',genre:'SPORTS',emoji:'🛷',art:'BOBSLED RUSH',title:'Bobsled Rush',desc:'Race the icy track at full speed',href:'bobsled-rush/',c1:'#04263b',c2:'#37c8ff'},
 {id:'iceSkatingStarCard',cat:'sports',genre:'SPORTS',emoji:'⛸️',art:'ICE SKATING STAR',title:'Ice Skating Star',desc:'Spins, jumps and a star routine',href:'ice-skating-star/',c1:'#160b2e',c2:'#ff9ecb'},
@@ -483,8 +483,8 @@ var games=[
 {id:'rowingRegattaCard',cat:'sports',genre:'SPORTS',emoji:'🚣',art:'ROWING REGATTA',title:'Rowing Regatta',desc:'Stroke in rhythm and win the race',href:'rowing-regatta/',c1:'#032b3b',c2:'#39d5ff'},
 {id:'cornholeClashCard',cat:'sports',genre:'SPORTS',emoji:'🌽',art:'CORNHOLE CLASH',title:'Cornhole Clash',desc:'Toss bags and sink the hole',href:'cornhole-clash/',c1:'#14532d',c2:'#ffd23f'},
 {id:'snowmobileRushCard',cat:'racing',genre:'RACING',emoji:'❄️',art:'SNOWMOBILE RUSH',title:'Snowmobile Rush',desc:'Blast through snowy trails and jumps',href:'snowmobile-rush/',c1:'#06263f',c2:'#7ef0ff'},
-{id:'garbageTruckHeroCard',cat:'arcade',genre:'ARCADE',emoji:'🚛',art:'GARBAGE TRUCK HERO',title:'Garbage Truck Hero',desc:'Collect bins and clean the city',href:'garbage-truck-hero/',c1:'#102a12',c2:'#37e08b'},
-{id:'petHotelCard',cat:'arcade',genre:'ARCADE',emoji:'🐾',art:'PET HOTEL',title:'Pet Hotel',desc:'Care for pets and run the hotel',href:'pet-hotel/',c1:'#2e0a1e',c2:'#ffb3d9'}
+{id:'garbageTruckHeroCard',cat:'simulation',genre:'SIMULATION',emoji:'🚛',art:'GARBAGE TRUCK HERO',title:'Garbage Truck Hero',desc:'Collect bins and clean the city',href:'garbage-truck-hero/',c1:'#102a12',c2:'#37e08b'},
+{id:'petHotelCard',cat:'simulation',genre:'SIMULATION',emoji:'🐾',art:'PET HOTEL',title:'Pet Hotel',desc:'Care for pets and run the hotel',href:'pet-hotel/',c1:'#2e0a1e',c2:'#ffb3d9'}
 ];
 var newCards=[];
 games.forEach(function(g){
