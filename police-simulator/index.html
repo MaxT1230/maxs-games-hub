@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <!-- max-app-mode v1 -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -28,12 +28,16 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
 })();
 </script>
 <!-- /max-app-mode v1 -->
-
+<meta name="theme-color" content="#0a1830">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Police Sim">
 <link rel="icon" href="data:,">
 <title>Police Simulator</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%;overflow:hidden;background:linear-gradient(180deg,#3d7ac2 0%,#a8c6e4 55%,#5a6a72 100%);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+  html,body{height:100%;overflow:hidden;background:linear-gradient(180deg,#3d7ac2 0%,#a8c6e4 55%,#5a6a72 100%);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none}
   #game{position:fixed;inset:0;background:linear-gradient(180deg,#3d7ac2 0%,#a8c6e4 55%,#5a6a72 100%)}
   canvas{display:block}
   .hud{position:fixed;z-index:5;pointer-events:none}
@@ -58,13 +62,13 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   #toast{top:21%;left:50%;transform:translateX(-50%);width:94vw;text-align:center;font-size:clamp(20px,5vw,34px);font-weight:900;text-shadow:0 2px 14px rgba(0,0,0,.7);opacity:0;transition:opacity .25s;white-space:nowrap;z-index:7}
   #toast small{display:block;font-size:14px;font-weight:700;color:#ffe28a;white-space:normal;line-height:1.35}
   #crosshair{top:50%;left:50%;transform:translate(-50%,-50%);font-size:26px;font-weight:300;color:rgba(255,255,255,.92);text-shadow:0 0 6px #000;display:none;z-index:6}
-  #speedBox{right:12px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 126px);text-align:right}
+  #speedBox{right:12px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 142px);text-align:right}
   #speed{font-size:42px;font-weight:900;line-height:.95;font-variant-numeric:tabular-nums;text-shadow:0 2px 10px rgba(0,0,0,.65)}
   #speed small{font-size:13px;color:#8fc1ff;font-weight:800}
   #healthWrap{width:108px;height:7px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden;margin:5px 0 0 auto}
   #healthBar{height:100%;width:100%;background:#37d67a}
   #healthLbl{font-size:10px;letter-spacing:.1em;color:#cfe2ff;font-weight:700;margin-top:3px}
-  #weaponBox{left:50%;transform:translateX(-50%);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 86px);text-align:center;display:none}
+  #weaponBox{left:50%;transform:translateX(-50%);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 92px);text-align:center;display:none}
   #weaponName{font-size:16px;font-weight:900;letter-spacing:.08em}
   #weaponAmmo{font-size:12px;color:#ffe28a;font-weight:800}
   .controls{position:fixed;z-index:6;display:flex;gap:10px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px)}
@@ -72,23 +76,23 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   #pedals{right:12px;align-items:flex-end}
   .btn{pointer-events:auto;border:1px solid rgba(150,195,255,.5);background:rgba(10,22,44,.7);color:#fff;border-radius:16px;font-weight:900;backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none;font-family:inherit;text-align:center}
   .btn:active,.btn.on{background:rgba(47,123,255,.88)}
-  .steerBtn{width:74px;height:74px;font-size:34px}
-  .pedal{width:72px;height:96px;font-size:14px;letter-spacing:.06em}
-  #btnGas{height:112px;background:rgba(16,90,50,.72)}
+  .steerBtn{width:84px;height:84px;font-size:36px}
+  .pedal{width:80px;height:104px;font-size:15px;letter-spacing:.06em}
+  #btnGas{height:124px;background:rgba(16,90,50,.72)}
   #btnGas:active{background:rgba(30,170,90,.92)}
   #btnBrake{background:rgba(110,26,26,.72)}
   #btnBrake:active{background:rgba(210,50,50,.92)}
-  #actions{right:12px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 210px);flex-direction:column;align-items:flex-end;gap:8px}
-  .actBtn{min-width:104px;height:50px;padding:0 14px;font-size:14px;letter-spacing:.05em}
+  #actions{right:12px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 236px);flex-direction:column;align-items:flex-end;gap:8px}
+  .actBtn{min-width:118px;height:56px;padding:0 14px;font-size:15px;letter-spacing:.05em}
   #btnSiren.on{background:linear-gradient(90deg,rgba(220,40,40,.92),rgba(40,90,255,.92))}
   #btnAction{display:none;background:rgba(190,140,0,.94);border-color:#ffe28a;font-size:16px}
   #btnAction.show{display:flex;animation:pulse .7s infinite alternate}
   @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.07)}}
   #tools{left:50%;transform:translateX(-50%);gap:10px}
-  .toolBtn{min-width:104px;height:58px;padding:0 12px;font-size:14px;letter-spacing:.04em}
+  .toolBtn{min-width:116px;height:64px;padding:0 12px;font-size:15px;letter-spacing:.04em}
   #btnTool2.fire{background:rgba(150,30,30,.78);border-color:rgba(255,150,150,.7);font-size:17px}
-  #sysBtns{left:12px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 100px)}
-  .sysBtn{width:48px;height:48px;font-size:19px;border-radius:12px}
+  #sysBtns{left:12px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 106px)}
+  .sysBtn{width:54px;height:54px;font-size:21px;border-radius:14px}
   #arrow{top:calc(env(safe-area-inset-top,0px) + 100px);left:50%;transform:translateX(-50%);font-size:30px;color:#ff4747;text-shadow:0 0 12px rgba(255,60,60,.85);display:none}
   #choice{left:50%;transform:translateX(-50%);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 150px);display:none;gap:8px;z-index:8;pointer-events:auto}
   #choice button{height:52px;padding:0 18px;font-size:15px}
@@ -132,22 +136,22 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
     #callTitle{font-size:13px} #callSub{font-size:11px}
     #rankBox{min-width:80px} #points{font-size:16px} #arrests{font-size:10px}
     #clockBox{min-width:60px} #clock{font-size:16px}
-    .steerBtn{width:66px;height:66px}
-    .pedal{width:64px;height:86px} #btnGas{height:102px}
+    .steerBtn{width:76px;height:76px}
+    .pedal{width:72px;height:96px} #btnGas{height:112px}
     #speed{font-size:31px}
-    .toolBtn{width:64px;min-width:64px;height:52px;font-size:10px;padding:0 2px}
+    .toolBtn{width:72px;min-width:72px;height:56px;font-size:11px;padding:0 2px}
     #tools{gap:6px}
     #rankBox{max-width:124px}
     #callBox{min-width:0}
     #healthWrap,#boostWrap{width:82px}
     #healthLbl{font-size:9px}
-    #tools{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 120px);gap:8px}
-    #sysBtns{flex-direction:column;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 92px);gap:8px}
-    .sysBtn{width:44px;height:44px;font-size:17px}
-    .actBtn{min-width:92px;height:46px;font-size:12px}
-    #actions{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 196px)}
-    #speedBox{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 122px)}
-    #weaponBox{left:43%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 180px)}
+    #tools{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 132px);gap:8px}
+    #sysBtns{flex-direction:column;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 100px);gap:8px}
+    .sysBtn{width:50px;height:50px;font-size:19px}
+    .actBtn{min-width:104px;height:52px;font-size:13px}
+    #actions{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 214px)}
+    #speedBox{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 138px)}
+    #weaponBox{left:43%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 198px)}
   }
   #loading{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(180deg,#3d7ac2,#a8c6e4 60%,#5a6a72);text-align:center;padding:20px}
   #loading .spin{width:54px;height:54px;border-radius:50%;border:6px solid rgba(255,255,255,.35);border-top-color:#d92b2b;border-right-color:#2f7bff;animation:spin .8s linear infinite}
@@ -166,7 +170,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   .upBtn{border:1px solid rgba(150,195,255,.45);background:rgba(20,36,66,.8);color:#fff;border-radius:10px;padding:8px;font-family:inherit;font-weight:800;font-size:12px;cursor:pointer;text-align:left}
   .upBtn small{display:block;color:#ffe28a;font-weight:700;margin-top:2px}
   .saveRow{display:flex;gap:7px;margin-top:9px}
-  .saveRow input{flex:1;min-width:0;height:40px;border-radius:10px;border:1px solid rgba(150,195,255,.45);background:rgba(5,12,26,.8);color:#fff;padding:0 10px;font-size:12px}
+  .saveRow input{flex:1;min-width:0;height:40px;border-radius:10px;border:1px solid rgba(150,195,255,.45);background:rgba(5,12,26,.8);color:#fff;padding:0 10px;font-size:12px;-webkit-user-select:text;user-select:text}
   .saveRow button{height:40px;padding:0 12px;border-radius:10px;border:1px solid rgba(150,195,255,.5);background:rgba(47,123,255,.75);color:#fff;font-weight:900;font-family:inherit;cursor:pointer}
   #saveNote{font-size:11px;color:#a9c6f5;margin-top:7px;line-height:1.4}
   #btnContinue{display:none;margin-bottom:10px;background:linear-gradient(90deg,#1e9e5a,#2f7bff)}
@@ -182,7 +186,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   @media (max-height:560px) and (min-width:560px){
     .card{max-width:640px}.upRow{grid-template-columns:repeat(4,1fr)}
   }
-  @media (max-width:420px){ .toolBtn{width:64px;min-width:64px} #streetLbl{display:none} }
+  @media (max-width:420px){ .toolBtn{width:68px;min-width:68px} #streetLbl{display:none} }
   @media (max-width:640px){
     .card{padding:14px 14px 12px}
     .badge{width:38px;height:38px;margin-bottom:4px}
@@ -221,6 +225,8 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   <button class="btn sysBtn" id="btnMap" aria-label="Map">🗺</button>
   <button class="btn sysBtn" id="btnPause" aria-label="Pause">⏸</button>
   <button class="btn sysBtn" id="btnAux" aria-label="Horn or run">📣</button>
+  <button class="btn sysBtn" id="btnSound" aria-label="Sound on or off">🔊</button>
+  <button class="btn sysBtn" id="btnFull" aria-label="Fullscreen">⛶</button>
 </div>
 <div class="controls" id="actions">
   <button class="btn actBtn" id="btnAction">✋ ARREST</button>
@@ -271,8 +277,8 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
       <h3>🔧 GARAGE <span id="wallet">0 pts banked</span></h3>
       <div class="paintRow"><span>PAINT</span><span id="paintRow"></span></div>
       <div class="upRow" id="upRow"></div>
-      <div class="saveRow"><input id="saveCode" placeholder="Save code (if autosave is blocked)" aria-label="Save code"><button id="btnCopyCode">COPY</button><button id="btnLoadCode">LOAD</button></div>
-      <div id="saveNote">Copy your save code to keep garage, banked pts and your shift after a refresh — paste it back and tap LOAD. Sounds are synthesized in-game — no recorded samples.</div>
+      <div class="saveRow"><input id="saveCode" placeholder="Save code backup" aria-label="Save code"><button id="btnCopyCode">COPY</button><button id="btnLoadCode">LOAD</button></div>
+      <div id="saveNote">Autosave is on — garage, banked pts, settings and your shift restore after a refresh. COPY keeps a save-code backup. Sounds are synthesized in-game — no recorded samples.</div>
     </div>
     <button class="bigBtn" id="btnContinue">↩ CONTINUE SHIFT</button>
     <button class="bigBtn" id="btnStart">▶ START SHIFT</button>
@@ -2728,12 +2734,12 @@ var muzzleLight=new THREE.PointLight(0xffb84d,0,20,1.8);scene.add(muzzleLight);
 var AC=null,master=null,engineOsc=null,engineOsc2=null,engineGain=null,engineFilter=null;
 var sirenOsc=null,sirenOsc2=null,sirenLFO=null,sirenGain=null,noiseBuf=null,screechGain=null,ambGain=null,boostGain=null,heliGain=null,windGain=null,windFilter=null,exhaustGain=null,exhaustFilter=null;
 function initAudio(){
-  if(AC){if(AC.state==="suspended")AC.resume();return;}
+  if(AC){if(AC.state!=="running"){var rp=AC.resume();if(rp&&rp.catch)rp.catch(function(){});}return;}
   try{
     AC=new (window.AudioContext||window.webkitAudioContext)();
     var comp=AC.createDynamicsCompressor();
     comp.threshold.value=-18;comp.ratio.value=6;comp.connect(AC.destination);
-    master=AC.createGain();master.gain.value=.9;master.connect(comp);
+    master=AC.createGain();master.gain.value=(typeof SAVE!=="undefined"&&SAVE&&SAVE.settings&&SAVE.settings.muted)?0:.9;master.connect(comp);
     var len=AC.sampleRate*2;noiseBuf=AC.createBuffer(1,len,AC.sampleRate);
     var nd=noiseBuf.getChannelData(0);
     for(var i=0;i<len;i++)nd[i]=Math.random()*2-1;
@@ -2788,6 +2794,14 @@ function initAudio(){
     exh.connect(exhaustFilter);exhaustFilter.connect(exhaustGain);exhaustGain.connect(master);exh.start();
   }catch(e){AC=null;}
 }
+function applyMasterGain(){
+  if(!master||!AC)return;
+  var muted=typeof SAVE!=="undefined"&&SAVE&&SAVE.settings&&SAVE.settings.muted;
+  var paused=typeof G!=="undefined"&&G&&G.paused;
+  master.gain.cancelScheduledValues(AC.currentTime);
+  master.gain.setTargetAtTime(muted||paused?0:.9,AC.currentTime,.03);
+}
+function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
 function beep(freq,dur,type,vol,when,slideTo){
   if(!AC)return;var t=AC.currentTime+(when||0);
   var o=AC.createOscillator(),g=AC.createGain();
@@ -2851,6 +2865,9 @@ var G={playing:false,paused:false,siren:0,cam:0,points:0,arrests:0,tickets:0,war
   slowT:0,k9Cd:0,playerSmokeT:0,warnedFire:false,objDone:{}};
 var RANKS=[[0,"OFFICER"],[600,"SERGEANT"],[1500,"LIEUTENANT"],[2800,"CAPTAIN"],[4500,"CHIEF"]];
 var held={gas:false,brake:false,left:false,right:false,fire:false,boost:false};
+var touchHeld={gas:false,brake:false,left:false,right:false,fire:false,boost:false};
+var padHeld={gas:false,brake:false,left:false,right:false,fire:false,boost:false};
+function syncHeld(){for(var k in held)held[k]=!!(touchHeld[k]||padHeld[k]);}
 var keys={};
 var suspect=null,backup=null,spikeStrips=[],k9=null;
 var WEAPONS=[
@@ -3009,7 +3026,7 @@ function doArrest(){
     (suspect.phase==="footFlee"&&suspect.stunT>0));
   if(!ok||G.mode!=="foot")return;
   if(dist2d(officer.x,officer.z,suspect.fx,suspect.fz)>4.2)return;
-  G.arrests++;cuffSound();chime();G.slowT=.5;styleAction(0);
+  G.arrests++;cuffSound();chime();buzz([20,30,20]);G.slowT=.5;styleAction(0);
   var bonus=Math.random()<.3?75:0;
   if(suspect.type.hostage&&suspect.hostageRisk<45)bonus+=200;
   if(suspect.type.ambulance&&suspect.health>suspect.maxHealth*.5)bonus+=175;
@@ -3269,8 +3286,8 @@ function stopSuspect(why){
 /* ---------- input ---------- */
 function bindHold(id,key){
   var el=$(id);
-  var on=function(e){e.preventDefault();held[key]=true;el.classList.add("on");initAudio();};
-  var off=function(e){e.preventDefault();held[key]=false;el.classList.remove("on");};
+  var on=function(e){e.preventDefault();touchHeld[key]=true;syncHeld();el.classList.add("on");initAudio();};
+  var off=function(e){e.preventDefault();touchHeld[key]=false;syncHeld();el.classList.remove("on");};
   el.addEventListener("pointerdown",on);
   el.addEventListener("pointerup",off);
   el.addEventListener("pointercancel",off);
@@ -3287,7 +3304,7 @@ function cycleSiren(){
     sirenOsc.frequency.value=G.siren===2?920:780;
     if(sirenOsc2)sirenOsc2.frequency.value=(G.siren===2?920:780)*2.01;
     sirenLFO.frequency.value=G.siren===2?3.4:.45;
-    sirenGain.gain.linearRampToValueAtTime(G.siren?0.042:0,AC.currentTime+0.15);
+    sirenGain.gain.cancelScheduledValues(AC.currentTime);sirenGain.gain.setValueAtTime(sirenGain.gain.value,AC.currentTime);sirenGain.gain.linearRampToValueAtTime(G.siren?0.042:0,AC.currentTime+0.15);
   }
   if(G.siren===0){
     player.car.userData.redMat.emissiveIntensity=.15;
@@ -3310,11 +3327,11 @@ $("btnTool1").addEventListener("click",function(){
   var el=$("btnTool2");
   el.addEventListener("pointerdown",function(e){
     e.preventDefault();initAudio();
-    if(G.mode==="foot"){held.fire=true;fireWeapon();}
+    if(G.mode==="foot"){touchHeld.fire=true;syncHeld();fireWeapon();}
     else callBackup();
   });
   ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
-    el.addEventListener(ev,function(){held.fire=false;});
+    el.addEventListener(ev,function(){touchHeld.fire=false;syncHeld();});
   });
   el.addEventListener("contextmenu",function(e){e.preventDefault();});
 })();
@@ -3322,10 +3339,10 @@ $("btnTool1").addEventListener("click",function(){
   var el=$("btnTool3");
   el.addEventListener("pointerdown",function(e){
     e.preventDefault();initAudio();
-    if(G.mode==="foot")deployK9();else{held.boost=true;el.classList.add("on");}
+    if(G.mode==="foot")deployK9();else{touchHeld.boost=true;syncHeld();el.classList.add("on");}
   });
   ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
-    el.addEventListener(ev,function(){held.boost=false;el.classList.remove("on");});
+    el.addEventListener(ev,function(){touchHeld.boost=false;syncHeld();el.classList.remove("on");});
   });
   el.addEventListener("contextmenu",function(e){e.preventDefault();});
 })();
@@ -3346,8 +3363,18 @@ function resetCar(){
 $("btnPause").addEventListener("click",function(){
   if(!G.playing)return;G.paused=!G.paused;
   $("btnPause").textContent=G.paused?"▶":"⏸";
-  if(G.paused)toast("⏸ PAUSED","Tap ▶ to keep patrolling");
+  applyMasterGain();
+  if(G.paused){snapshotShift();toast("⏸ PAUSED","Tap ▶ to keep patrolling");}
 });
+$("btnSound").addEventListener("click",function(){
+  initAudio();
+  SAVE.settings.muted=!SAVE.settings.muted;
+  saveGame();applyMasterGain();
+  $("btnSound").textContent=SAVE.settings.muted?"🔇":"🔊";
+  if(!SAVE.settings.muted)beep(880,.12,"sine",.1);
+  if(G.playing)toast(SAVE.settings.muted?"🔇 Sound off":"🔊 Sound on","");
+});
+$("btnFull").addEventListener("click",function(){initAudio();toggleFullscreen();});
 $("btnMap").addEventListener("click",function(){drawBigMap();$("fullMap").style.display="flex";});
 $("mapWrap").addEventListener("click",function(){drawBigMap();$("fullMap").style.display="flex";});
 $("btnCloseMap").addEventListener("click",function(){$("fullMap").style.display="none";});
@@ -3397,6 +3424,43 @@ addEventListener("keydown",function(e){
   if(k==="h")hornSound();
 });
 addEventListener("keyup",function(e){keys[e.key.toLowerCase()]=false;});
+/* gamepad: stick/d-pad steer, RT/LT pedals, A action, B siren, X spikes/weapon,
+   Y backup/fire, LB boost/K9, RB horn/run, select cam, start pause */
+var padPrev=[],padWas=false;
+function pollGamepad(){
+  var gp=null;
+  try{var gps=navigator.getGamepads?navigator.getGamepads():[];
+    for(var i=0;i<gps.length;i++)if(gps[i]&&gps[i].connected){gp=gps[i];break;}}catch(e){}
+  if(!gp){
+    if(padWas){padWas=false;padPrev=[];for(var k in padHeld)padHeld[k]=false;syncHeld();}
+    return;
+  }
+  padWas=true;
+  function btn(i){return !!(gp.buttons[i]&&gp.buttons[i].pressed);}
+  function edge(i){var b=btn(i),was=!!padPrev[i];padPrev[i]=b;return b&&!was;}
+  if(!G.playing){
+    for(var k2 in padHeld)padHeld[k2]=false;syncHeld();
+    for(var j=0;j<gp.buttons.length;j++)padPrev[j]=btn(j);
+    return;
+  }
+  var ax=gp.axes[0]||0,ay=gp.axes[1]||0;
+  padHeld.left=ax<-.35||btn(14);padHeld.right=ax>.35||btn(15);
+  padHeld.gas=btn(7)||ay<-.55;padHeld.brake=btn(6)||ay>.55;
+  padHeld.boost=btn(4)&&G.mode==="car";
+  padHeld.fire=btn(3)&&G.mode==="foot";
+  syncHeld();
+  var eA=edge(0),eB=edge(1),eX=edge(2),eY=edge(3),eLB=edge(4),eRB=edge(5),eSel=edge(8),eStart=edge(9);
+  [6,7,14,15].forEach(function(i){padPrev[i]=btn(i);});
+  if(eStart){$("btnPause").click();return;}
+  if(G.paused)return;
+  if(eA){initAudio();contextAction();}
+  if(eB){initAudio();cycleSiren();}
+  if(eX){initAudio();if(G.mode==="foot")cycleWeapon();else deploySpikes();}
+  if(eY&&G.mode!=="foot"){initAudio();callBackup();}
+  if(eLB&&G.mode==="foot"){initAudio();deployK9();}
+  if(eRB){initAudio();if(G.mode==="foot"){officer.run=!officer.run;refreshToolLabels();}else hornSound();}
+  if(eSel)$("btnCam").click();
+}
 
 /* ---------- maps ---------- */
 var mm=$("minimap").getContext("2d");
@@ -3745,7 +3809,7 @@ function updatePlayerCar(dt){
         player.suspVy-=Math.min(2.4,impact*.09);
         if(impact>5.5&&player.crashCd<=0){
           player.crashCd=.38;
-          crashSound(impact>15);
+          crashSound(impact>15);buzz(impact>15?[35,40,60]:25);
           G.shake=Math.min(.8,impact/38);
           player.health=Math.max(5,player.health-impact*.8*(100/player.maxHealth));
           var cxp=player.x-hit.nx*2.2,czp=player.z-hit.nz*2.2;
@@ -3818,7 +3882,7 @@ function updatePlayerCar(dt){
       var tang=(res.ovx-tfx*t.speed)*-res.nz+(res.ovz-tfz*t.speed)*res.nx;
       t.spinVel=(t.spinVel||0)+clamp(tang*.05,-1.4,1.4);
       if(res.impact>5&&player.crashCd<=0){
-        player.crashCd=.38;crashSound(res.impact>14);
+        player.crashCd=.38;crashSound(res.impact>14);buzz(res.impact>14?[35,40,60]:25);
         G.shake=Math.max(G.shake,Math.min(.7,res.impact/30));
         player.health=Math.max(5,player.health-res.impact*.32*(100/player.maxHealth));
         burst(t.x,.85,t.z,16,0xffc94d,3.4,3.6,.55,8);
@@ -3841,7 +3905,7 @@ function updatePlayerCar(dt){
       var tang2=(res.ovx)*-res.nz+(res.ovz)*res.nx;
       pk.spinVel+=clamp(tang2*.045,-1.5,1.5);
       if(res.impact>5&&player.crashCd<=0){
-        player.crashCd=.38;crashSound(res.impact>14);
+        player.crashCd=.38;crashSound(res.impact>14);buzz(res.impact>14?[35,40,60]:25);
         G.shake=Math.max(G.shake,Math.min(.7,res.impact/30));
         player.health=Math.max(5,player.health-res.impact*.3*(100/player.maxHealth));
         burst(pk.x,.85,pk.z,16,0xffc94d,3.4,3.6,.55,8);
@@ -3870,7 +3934,7 @@ function updatePlayerCar(dt){
           clamp((res2.ovx*-sfz+res2.ovz*sfx)*.055,-2.1,2.1)*(rearHit?1.7:1);
         suspect.speed*=.62;
         if(player.crashCd<=0){
-          player.crashCd=.38;crashSound(res2.impact>14);
+          player.crashCd=.38;crashSound(res2.impact>14);buzz(res2.impact>14?[35,40,60]:25);
           G.shake=Math.max(G.shake,.45);
           player.health=Math.max(5,player.health-res2.impact*.18*(100/player.maxHealth));
           burst(suspect.x,.85,suspect.z,22,0xffc94d,4,4.2,.6,8);
@@ -3936,10 +4000,10 @@ function updatePlayerCar(dt){
     engineOsc.frequency.value=lerp(engineOsc.frequency.value,freq,dt*7);
     engineOsc2.frequency.value=engineOsc.frequency.value/2;
     engineFilter.frequency.value=330+rpm*900+(gas?260:0);
-    engineGain.gain.value=0.03+rpm*0.04+(gas?.012:0);
-    if(windGain){windGain.gain.value=clamp(Math.abs(player.speed)/46,0,1)*.055;
+    engineGain.gain.value=lerp(engineGain.gain.value,0.03+rpm*0.04+(gas?.012:0),dt*8);
+    if(windGain){windGain.gain.value=lerp(windGain.gain.value,clamp(Math.abs(player.speed)/46,0,1)*.055,dt*6);
       windFilter.frequency.value=480+Math.abs(player.speed)*22;}
-    if(exhaustGain){exhaustGain.gain.value=.018+rpm*.05+(gas?.02:0);
+    if(exhaustGain){exhaustGain.gain.value=lerp(exhaustGain.gain.value,.018+rpm*.05+(gas?.02:0),dt*6);
       exhaustFilter.frequency.value=190+rpm*520;}
   }
 }
@@ -3992,7 +4056,7 @@ function updateOfficer(dt){
      Math.abs(officer.speed)>5.5&&dist2d(officer.x,officer.z,suspect.fx,suspect.fz)<1.7){
     stunSuspect(5,"Tackled!");
     addPoints(40,"🏃 Tackle takedown");styleAction(0);G.slowT=.4;
-    crashSound(false);G.shake=Math.max(G.shake,.25);
+    crashSound(false);buzz(30);G.shake=Math.max(G.shake,.25);
     burst(suspect.fx,1,suspect.fz,14,0xcbbfa5,2.4,2.6,.6,6);
   }
 }
@@ -4778,11 +4842,95 @@ var VEHICLES={
   suv:{top:36.5,accel:17,health:150,grip:.92,steer:.88,color:0x171b21,opts:{police:true,suv:true,driver:"officer"}},
   sports:{top:47,accel:26,health:75,grip:1.12,steer:1.14,color:0xd92b2b,opts:{police:true,sports:true,driver:"officer"}}
 };
-var SAVE={wallet:0,veh:"interceptor",paint:null,up:{engine:0,armor:0,grip:0,boost:0},best:0,shifts:0,snap:null};
-/* this embed cannot keep browser storage, so progress travels in a save code */
+var SAVE={wallet:0,veh:"interceptor",paint:null,up:{engine:0,armor:0,grip:0,boost:0},best:0,shifts:0,snap:null,settings:{muted:false}};
+/* autosave on this device (garage, banked pts, settings, mid-shift snapshot);
+   the MAXPD1 save code stays as a portable backup */
+var SAVE_KEY="max-police-simulator-save-v1";
 var storageOK=false;
-function saveGame(){}
-function loadGame(){}
+function sanitizeSave(d){
+  if(!d||typeof d!=="object")return null;
+  var out={wallet:Math.max(0,d.wallet|0),veh:VEHICLES[d.veh]?d.veh:"interceptor",
+    paint:(typeof d.paint==="number"&&isFinite(d.paint))?d.paint:null,
+    up:{engine:0,armor:0,grip:0,boost:0},
+    best:Math.max(0,d.best|0),shifts:Math.max(0,d.shifts|0),snap:null,
+    settings:{muted:!!(d.settings&&d.settings.muted)}};
+  if(d.up)["engine","armor","grip","boost"].forEach(function(k){out.up[k]=clamp(d.up[k]|0,0,3);});
+  if(d.snap&&typeof d.snap==="object"&&isFinite(d.snap.x)&&isFinite(d.snap.z)){
+    var q=d.snap;
+    out.snap={points:Math.max(0,q.points|0),arrests:Math.max(0,q.arrests|0),
+      tickets:Math.max(0,q.tickets|0),warnings:Math.max(0,q.warnings|0),
+      shift:isFinite(q.shift)?clamp(q.shift,0,300):300,endless:!!q.endless,
+      spikes:clamp(q.spikes==null?3:q.spikes|0,0,3),
+      boost:isFinite(q.boost)?clamp(q.boost,0,100):100,
+      nearMiss:Math.max(0,q.nearMiss|0),topSpeed:Math.max(0,q.topSpeed|0),
+      bestCombo:clamp(q.bestCombo|0||1,1,5),comboMult:clamp(q.comboMult|0||1,1,5),
+      objDone:{arr:!!(q.objDone&&q.objDone.arr),tick:!!(q.objDone&&q.objDone.tick),near:!!(q.objDone&&q.objDone.near)},
+      x:clamp(q.x,-380,380),z:clamp(q.z,-380,380),h:isFinite(q.h)?q.h:0,
+      health:isFinite(q.health)?q.health:null,
+      dayT:isFinite(q.dayT)?clamp(q.dayT,0,1):.6};
+  }
+  return out;
+}
+function saveGame(){
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));storageOK=true;}
+  catch(e){storageOK=false;}
+}
+function loadGame(){
+  try{
+    localStorage.setItem(SAVE_KEY+".probe","1");
+    localStorage.removeItem(SAVE_KEY+".probe");
+    storageOK=true;
+    var raw=localStorage.getItem(SAVE_KEY);
+    if(!raw)return;
+    var d=sanitizeSave(JSON.parse(raw));
+    if(d)SAVE=d;
+  }catch(e){storageOK=false;}
+}
+loadGame();
+/* ---------- app mode: fullscreen, wake lock, no zoom/bounce ---------- */
+var wakeLock=null;
+function requestWakeLock(){
+  try{
+    if(navigator.wakeLock&&!wakeLock)
+      navigator.wakeLock.request("screen").then(function(w){
+        wakeLock=w;
+        w.addEventListener("release",function(){wakeLock=null;});
+      }).catch(function(){});
+  }catch(e){}
+}
+function releaseWakeLock(){
+  try{if(wakeLock)wakeLock.release();}catch(e){}
+  wakeLock=null;
+}
+function toggleFullscreen(){
+  try{
+    if(document.fullscreenElement){if(document.exitFullscreen)document.exitFullscreen();}
+    else if(document.documentElement.requestFullscreen){
+      var fp=document.documentElement.requestFullscreen();
+      if(fp&&fp.catch)fp.catch(function(){});
+    }
+  }catch(e){}
+}
+function tryFullscreen(){
+  try{
+    if(window.matchMedia&&matchMedia("(pointer:coarse)").matches&&
+       !document.fullscreenElement&&document.documentElement.requestFullscreen){
+      var fp=document.documentElement.requestFullscreen();
+      if(fp&&fp.catch)fp.catch(function(){});
+    }
+  }catch(e){}
+}
+document.addEventListener("gesturestart",function(e){e.preventDefault();});
+document.addEventListener("dblclick",function(e){e.preventDefault();});
+document.addEventListener("contextmenu",function(e){
+  if(!(e.target&&e.target.tagName==="INPUT"))e.preventDefault();
+});
+document.addEventListener("touchmove",function(e){
+  var t=e.target;
+  if(t&&typeof t.closest==="function"&&(t.closest(".card")||t.tagName==="INPUT"))return;
+  e.preventDefault();
+},{passive:false});
+document.addEventListener("pointerdown",function(){initAudio();},true);
 function effVeh(){
   var v=VEHICLES[player.veh],u=SAVE.up;
   return{top:v.top+u.engine*2.4,accel:v.accel+u.engine*2.2,health:v.health+u.armor*20,
@@ -4801,7 +4949,7 @@ function setVehicle(key){
   });
 }
 document.querySelectorAll(".vehBtn").forEach(function(b){
-  b.addEventListener("click",function(){initAudio();beep(990,.07,"square",.06);setVehicle(b.getAttribute("data-veh"));});
+  b.addEventListener("click",function(){initAudio();beep(990,.07,"square",.06);setVehicle(b.getAttribute("data-veh"));saveGame();});
 });
 
 /* garage UI + save code */
@@ -4811,7 +4959,7 @@ var UPGRADES=[["engine","🚀 ENGINE","+speed & accel"],["armor","🛡 ARMOR","+
   ["grip","🛞 GRIP TIRES","+cornering"],["boost","🔥 BOOST","+boost tank"]];
 var UP_COST=[300,650,1100];
 function renderGarage(){
-  $("wallet").textContent=SAVE.wallet.toLocaleString()+" pts banked"+(SAVE.best?" · best "+SAVE.best.toLocaleString():"");
+  $("wallet").textContent=SAVE.wallet.toLocaleString()+" pts banked"+(SAVE.best?" · best "+SAVE.best.toLocaleString():"")+(SAVE.shifts?" · "+SAVE.shifts+(SAVE.shifts===1?" shift":" shifts"):"");
   var pr=$("paintRow");pr.innerHTML="";
   PAINTS.forEach(function(pn){
     var b=document.createElement("button");
@@ -4843,7 +4991,10 @@ function renderGarage(){
   });
   $("btnContinue").style.display=SAVE.snap?"block":"none";
   if(SAVE.snap)$("btnContinue").textContent="↩ CONTINUE SHIFT ("+SAVE.snap.points+" pts · "+SAVE.snap.arrests+" arrests)";
-  if(!storageOK&&!SAVE.snap)$("saveNote").textContent="Tap COPY before refreshing to keep your save code — LOAD restores garage, pts and shift. Sounds are synthesized, no recorded samples.";
+  $("btnSound").textContent=SAVE.settings.muted?"🔇":"🔊";
+  if(!SAVE.snap)$("saveNote").textContent=storageOK?
+    "Autosave is on — garage, banked pts, settings and your shift restore after a refresh. COPY keeps a save-code backup. Sounds are synthesized, no recorded samples.":
+    "Tap COPY before refreshing to keep your save code — LOAD restores garage, pts and shift. Sounds are synthesized, no recorded samples.";
 }
 function makeSaveCode(){
   try{return "MAXPD1-"+btoa(unescape(encodeURIComponent(JSON.stringify(SAVE))));}catch(e){return "";}
@@ -4859,11 +5010,9 @@ $("btnCopyCode").addEventListener("click",function(){
 $("btnLoadCode").addEventListener("click",function(){
   try{
     var raw=$("saveCode").value.trim().replace(/^MAXPD1-/,"");
-    var d=JSON.parse(decodeURIComponent(escape(atob(raw))));
-    if(!d||!d.up||!VEHICLES[d.veh])throw new Error("bad");
-    ["engine","armor","grip","boost"].forEach(function(k){d.up[k]=clamp(d.up[k]|0,0,3);});
-    d.wallet=Math.max(0,d.wallet|0);
-    SAVE=d;saveGame();setVehicle(SAVE.veh);renderGarage();chime();
+    var d=sanitizeSave(JSON.parse(decodeURIComponent(escape(atob(raw)))));
+    if(!d)throw new Error("bad");
+    SAVE=d;saveGame();setVehicle(SAVE.veh);renderGarage();applyMasterGain();chime();
     $("saveNote").textContent="Save loaded! Garage, paint and banked pts restored.";
   }catch(e){
     $("saveNote").textContent="That save code didn't work — check you pasted the whole MAXPD1- code.";
@@ -4874,11 +5023,26 @@ function snapshotShift(){
   if(!G.playing)return;
   SAVE.snap={points:G.points,arrests:G.arrests,tickets:G.tickets,warnings:G.warnings,
     shift:G.shift,endless:G.endless,spikes:G.spikes,boost:G.boost,nearMiss:G.nearMiss,
-    topSpeed:G.topSpeed,bestCombo:G.bestCombo,x:player.x,z:player.z,h:player.h,
+    topSpeed:G.topSpeed,bestCombo:G.bestCombo,comboMult:G.comboMult,
+    objDone:{arr:!!G.objDone.arr,tick:!!G.objDone.tick,near:!!G.objDone.near},
+    x:player.x,z:player.z,h:player.h,
     health:player.health,dayT:G.dayT};
   saveGame();
 }
-document.addEventListener("visibilitychange",function(){if(document.hidden)snapshotShift();});
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){
+    snapshotShift();
+    if(G.playing&&!G.paused){
+      G.paused=true;$("btnPause").textContent="▶";applyMasterGain();
+    }
+  }else{
+    if(G.playing){
+      requestWakeLock();
+      if(G.paused)toast("⏸ PAUSED","Tap ▶ to keep patrolling");
+    }
+    if(AC&&AC.state!=="running"){var rp=AC.resume();if(rp&&rp.catch)rp.catch(function(){});}
+  }
+});
 addEventListener("pagehide",snapshotShift);
 $("btnContinue").addEventListener("click",function(){
   var snap=SAVE.snap;if(!snap)return;
@@ -4886,13 +5050,15 @@ $("btnContinue").addEventListener("click",function(){
   G.points=snap.points;G.arrests=snap.arrests;G.tickets=snap.tickets;G.warnings=snap.warnings||0;
   G.shift=snap.shift;G.endless=!!snap.endless;G.spikes=snap.spikes;G.boost=snap.boost;
   G.nearMiss=snap.nearMiss||0;G.topSpeed=snap.topSpeed||0;G.bestCombo=snap.bestCombo||1;
+  G.comboMult=snap.comboMult||1;G.bestCombo=Math.max(G.bestCombo,G.comboMult);
+  G.objDone=snap.objDone||{};
   G.dayT=snap.dayT==null?.6:snap.dayT;
   player.x=snap.x;player.z=snap.z;player.h=snap.h;
   player.health=clamp(snap.health||player.maxHealth,5,player.maxHealth);
   player.car.position.set(player.x,0,player.z);player.car.rotation.y=player.h;
   camPos.set(player.x-Math.sin(player.h)*12,5.5,player.z-Math.cos(player.h)*12);
   toast("↩ SHIFT RESTORED","Welcome back, Officer — dispatch is sending a call");
-  refreshToolLabels();
+  refreshToolLabels();snapshotShift();
 });
 setVehicle(SAVE.veh in VEHICLES?SAVE.veh:"interceptor");
 renderGarage();
@@ -4918,24 +5084,33 @@ function startShift(){
   $("btnPause").textContent="⏸";
   setCall("📻 Dispatch","First call coming in… patrol the city, Officer.");
   toast("🚔 SHIFT STARTED","🎯 Objectives: 3 arrests · 2 tickets · 5 near-misses (+250 each)");
-  radio();refreshToolLabels();
+  radio();refreshToolLabels();applyMasterGain();
+  snapshotShift();requestWakeLock();tryFullscreen();
 }
 function endShift(){
   G.playing=false;
   document.body.classList.remove("playing");
+  var newBest=false;
   if(!G.walletPaid){
-    G.walletPaid=true;SAVE.wallet+=G.points;SAVE.best=Math.max(SAVE.best,G.points);
+    G.walletPaid=true;newBest=G.points>SAVE.best&&G.points>0;
+    SAVE.wallet+=G.points;SAVE.best=Math.max(SAVE.best,G.points);
     SAVE.shifts++;SAVE.snap=null;saveGame();renderGarage();
   }
+  releaseWakeLock();
   if(sirenGain)sirenGain.gain.value=0;
   if(engineGain)engineGain.gain.value=0;
   if(screechGain)screechGain.gain.value=0;
+  if(boostGain)boostGain.gain.value=0;
+  if(windGain)windGain.gain.value=0;
+  if(exhaustGain)exhaustGain.gain.value=0;
+  if(heliGain)heliGain.gain.value=0;
   $("endPts").textContent=G.points.toLocaleString();
   $("endArr").textContent=G.arrests;
   $("endTick").textContent=G.tickets;
   $("endRank").textContent="Final rank: "+rankName()+" — "+
     (G.arrests>=4?"the city sleeps safe tonight. 🌃":"good shift, Officer. 🌃")+
-    " Banked "+G.points.toLocaleString()+" pts for the garage ("+SAVE.wallet.toLocaleString()+" total).";
+    " Banked "+G.points.toLocaleString()+" pts for the garage ("+SAVE.wallet.toLocaleString()+" total)."+
+    (newBest?" 🏆 NEW BEST!":"");
   $("endNear").textContent=G.nearMiss;
   $("endCombo").textContent="×"+G.bestCombo;
   $("endTop").textContent=G.topSpeed;
@@ -4955,7 +5130,7 @@ $("btnKeep").addEventListener("click",function(){
   G.endless=true;G.playing=true;G.walletPaid=false;document.body.classList.add("playing");$("endScreen").style.display="none";
   if(G.siren&&sirenGain)sirenGain.gain.value=0.042;
   toast("🚔 ENDLESS PATROL","No timer — keep the city safe");
-  refreshToolLabels();
+  refreshToolLabels();snapshotShift();requestWakeLock();
 });
 function updateContextBtn(){
   var btn=$("btnAction");
@@ -4982,6 +5157,7 @@ function frame(now){
     var rawDt=Math.min(0.05,(now-last)/1000);last=now;
     var dt=rawDt;
     if(G.slowT>0){G.slowT-=rawDt;dt=rawDt*.34;}
+    pollGamepad();
     if(!G.paused){
       elapsed+=dt;
       weaponCd=Math.max(0,weaponCd-dt);
