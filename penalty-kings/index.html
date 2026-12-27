@@ -2,33 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<!-- max-app-mode v1 -->
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#07070c">
-<style id="max-app-mode-css">
-html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-canvas,button,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-input,textarea,select{font-size:max(16px,1em)!important}
-button,[role="button"],input[type="button"],input[type="submit"]{min-height:48px!important;min-width:48px!important;box-sizing:border-box}
-</style>
-<script id="max-app-mode-js">
-(function(){if(window.__maxAppMode)return;window.__maxAppMode=1;
-var lastTap=0,fsTried=false;
-['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
-document.addEventListener('dblclick',function(e){if(!e.target.closest('input,textarea,select'))e.preventDefault();},{passive:false});
-document.addEventListener('touchend',function(e){var now=Date.now();var t=e.target;
-var interactive=t.closest&&t.closest('input,textarea,select,button,a,[role="button"],canvas');
-if(!interactive&&now-lastTap<350&&e.cancelable)e.preventDefault();lastTap=now;},{passive:false});
-document.addEventListener('click',function(e){if(fsTried)return;var b=e.target.closest&&e.target.closest('button,a,[role="button"]');
-if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))return;fsTried=true;
-try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
-})();
-</script>
-<!-- /max-app-mode v1 -->
-
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>Penalty Kings</title>
@@ -51,7 +25,8 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
     --radius:14px;
   }
   *{ box-sizing:border-box; }
-  html,body{ height:100%; }
+  html,body{ height:100%; overscroll-behavior:none; }
+  body{ touch-action:manipulation; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   body{
     margin:0;
     background:
@@ -159,7 +134,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   .btnrow{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
   .btn{
     appearance:none; border:0; cursor:pointer; border-radius:12px;
-    padding:12px 22px; min-height:48px;
+    padding:14px 24px; min-height:58px;
     font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:19px; letter-spacing:1px; text-transform:uppercase;
     background:#173d27; color:var(--ink); border:1px solid #2b5c3d;
     transition:transform .08s ease, background .15s ease, filter .15s ease;
@@ -204,8 +179,8 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   .actionrow{ display:flex; gap:10px; flex-wrap:wrap; }
   .bigbtn{
     flex:1 1 200px; appearance:none; border:0; cursor:pointer; border-radius:14px;
-    min-height:58px; padding:12px 18px;
-    font-family:"Barlow Condensed",sans-serif; font-weight:800; font-size:24px; letter-spacing:2px; text-transform:uppercase;
+    min-height:74px; padding:14px 18px; font-size:28px;
+    font-family:"Barlow Condensed",sans-serif; font-weight:800; letter-spacing:2px; text-transform:uppercase;
     background:linear-gradient(180deg,#ffd34d,#f5a623); color:#241a00;
     box-shadow:0 8px 24px rgba(245,166,35,.3);
     transition:transform .08s ease, filter .15s ease, opacity .15s ease;
@@ -214,7 +189,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   .bigbtn:active{ transform:scale(.98); }
   .bigbtn:disabled{ opacity:.35; cursor:default; box-shadow:none; }
   .sidebtn{
-    flex:0 0 auto; appearance:none; cursor:pointer; border-radius:14px; min-height:58px; padding:10px 16px;
+    flex:0 0 auto; appearance:none; cursor:pointer; border-radius:14px; min-height:74px; min-width:76px; padding:12px 18px;
     background:#123620; color:var(--ink); border:1px solid var(--line);
     font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:16px; letter-spacing:1px; text-transform:uppercase;
     display:inline-flex; align-items:center; gap:8px;
@@ -251,10 +226,41 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
     .crown{ width:40px; height:40px; }
     .btn{ padding:10px 16px; font-size:17px; min-height:44px; }
   }
+  .settings{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:var(--radius); padding:10px 14px; }
+  .settings label{ font-family:"Barlow Condensed",sans-serif; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:var(--gold); font-size:15px; display:flex; align-items:center; gap:10px; flex:1 1 220px; }
+  .settings input[type=range]{ flex:1; min-height:44px; accent-color:var(--gold); }
+  .settings input[type=text]{ flex:1 1 150px; min-height:52px; border-radius:10px; border:1px solid var(--line); background:#08170e; color:var(--ink); padding:10px 12px; font-size:14px; min-width:0; }
+  .setbtn{ min-height:52px; padding:10px 16px; border-radius:10px; border:1px solid var(--line); background:#123620; color:var(--ink); font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:16px; letter-spacing:1px; text-transform:uppercase; cursor:pointer; }
+  .setbtn[aria-pressed="true"]{ border-color:var(--gold); color:var(--gold2); }
+  .career{ font-size:13.5px; color:var(--gold2); font-weight:600; }
   @media (prefers-reduced-motion: reduce){
     .banner{ transition:none; }
   }
 </style>
+<!-- max-app-mode v1 -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#07070c">
+<style id="max-app-mode-css">
+html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+canvas,button,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input,textarea,select{font-size:max(16px,1em)!important}
+button,[role="button"],input[type="button"],input[type="submit"]{min-height:48px!important;min-width:48px!important;box-sizing:border-box}
+</style>
+<script id="max-app-mode-js">
+(function(){if(window.__maxAppMode)return;window.__maxAppMode=1;
+var lastTap=0,fsTried=false;
+['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
+document.addEventListener('dblclick',function(e){if(!e.target.closest('input,textarea,select'))e.preventDefault();},{passive:false});
+document.addEventListener('touchend',function(e){var now=Date.now();var t=e.target;
+var interactive=t.closest&&t.closest('input,textarea,select,button,a,[role="button"],canvas');
+if(!interactive&&now-lastTap<350&&e.cancelable)e.preventDefault();lastTap=now;},{passive:false});
+document.addEventListener('click',function(e){if(fsTried)return;var b=e.target.closest&&e.target.closest('button,a,[role="button"]');
+if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))return;fsTried=true;
+try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
+})();
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -303,11 +309,19 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
       <h1>Penalty <span class="gold">Kings</span></h1>
       <p class="desc">Five kicks each. You shoot, then you guard the net. Beat the Jax Juniors, Brooklyn FC and the MetLife Legends to lift the crown — under the lights, with the whole stadium watching Max Tempelman.</p>
       <div class="bracket" id="menuBracket"></div>
+      <div class="career" id="menuStats"></div>
       <div class="btnrow">
+        <button class="btn primary" id="btnContinue" style="display:none">Continue</button>
         <button class="btn primary" id="btnTournament">Play Tournament</button>
         <button class="btn" id="btnQuick">Quick Match</button>
       </div>
-      <p class="small">Shoot: move to aim, tap to start the run-up, tap again to set power. Guard: tap where to dive the instant they shoot.</p>
+      <p class="small">Shoot: drag to aim, release to start the run-up, tap again to strike. Guard: tap where to dive the instant they shoot — one committed dive, so read the lean.</p>
+    </div>
+
+    <div class="overlay hidden" id="pauseOverlay">
+      <h2>Paused</h2>
+      <p>Take a breath. The shootout is frozen exactly where you left it.</p>
+      <div class="btnrow"><button class="btn primary" id="btnResume">Resume</button></div>
     </div>
 
     <!-- Between matches / results -->
@@ -344,19 +358,31 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
         <svg id="soundIconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>
         <span>Sound</span>
       </button>
+      <button class="sidebtn" id="btnPause" aria-label="Pause">
+        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        <span>Pause</span>
+      </button>
       <button class="sidebtn" id="btnRestart">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
         <span>Restart</span>
       </button>
     </div>
-    <div class="commentary">
+    <div class="settings" aria-label="Settings and save">
+      <label>Volume <input type="range" id="volSlider" min="0" max="100" value="80" aria-label="Volume"></label>
+      <button class="setbtn" id="btnVibrate" aria-pressed="true">Vibrate: On</button>
+      <button class="setbtn" id="btnFullscreen">Fullscreen</button>
+      <button class="setbtn" id="btnCopyCode">Copy Save Code</button>
+      <input type="text" id="codeInput" placeholder="Paste save code" aria-label="Save code">
+      <button class="setbtn" id="btnLoadCode">Load Code</button>
+    </div>
+    <div class="commentary" aria-live="polite">
       <svg class="mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
       <span id="commentary">Welcome to Penalty Kings. Pick a mode and let's take some penalties.</span>
     </div>
     <div class="howto">
       <div class="grid">
-        <div><b>Shooting —</b> Move mouse / finger to place the target. Tap the pitch (or SHOOT, or Space) to start the power bar, tap again to strike. Green zone = accurate. Red zone = power, but it can fly over the bar. Wind pushes the ball — check the flag.</div>
-        <div><b>Goalkeeping —</b> You're in net. The instant the shot comes, tap or click where Max should dive — or slam an arrow key / WASD for a corner. Read the shooter's run-up: at higher levels they fake. Central shots are saved by standing your ground.</div>
+        <div><b>Shooting —</b> Drag mouse / finger to place the target, release (or tap SHOOT / Space) to start the power bar, tap again to strike. Arrow keys nudge the target. Corners are harder for the keeper — top bins earn Perfect Placement. Green zone = accurate. Red zone = power, but it can fly over the bar. Wind pushes the ball — check the flag.</div>
+        <div><b>Goalkeeping —</b> You're in net. The instant the shot comes, tap or click where Max should dive — or slam an arrow key / WASD for a corner. The shooter leans toward their side during the run-up, but at higher levels that lean can be a fake. Diving early commits you; central shots are saved by standing your ground.</div>
         <div><b>The shootout —</b> Best of 5 kicks each, decided early if it can't be caught. Level after 5? Sudden death — first pair that splits, wins.</div>
         <div><b>The crown —</b> Win the Quarter-Final, Semi-Final and Final in Tournament mode to become Penalty King. Quick Match is a one-off shootout at Semi-Final difficulty.</div>
       </div>
@@ -393,23 +419,110 @@ var el = {
   menuBracket: $('menuBracket'), endBracket: $('endBracket')
 };
 
+/* ---------- autosave: settings, career, mid-shootout snapshot ---------- */
+var SAVE_KEY = 'penaltyKingsSaveV1';
+var settings = { sound:true, volume:.8, vibrate:true };
+var career = { goals:0, shots:0, saves:0, faced:0, titles:0, wins:0, matches:0, bestStreak:0 };
+var savedMatch = null;
+function loadSave(){
+  try{
+    var raw = localStorage.getItem(SAVE_KEY); if(!raw) return;
+    var d = JSON.parse(raw);
+    if(d.settings) settings = Object.assign(settings, d.settings);
+    if(d.career) career = Object.assign(career, d.career);
+    if(d.match && d.match.oppIdx != null) savedMatch = d.match;
+  }catch(e){}
+}
+function persist(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({ settings:settings, career:career, match:savedMatch })); }catch(e){}
+}
+function snapshotMatch(){
+  if(G.mode !== 'match'){ return; }
+  savedMatch = { tournament:G.tournament, roundIdx:G.roundIdx, oppIdx:G.roundIdx,
+    youScore:G.youScore, oppScore:G.oppScore, youKicks:G.youKicks.slice(), oppKicks:G.oppKicks.slice(),
+    kickNum:G.kickNum, suddenDeath:G.suddenDeath, wind:G.wind, turn:turn };
+  persist(); refreshContinue();
+}
+function refreshContinue(){
+  var b = $('btnContinue'); if(!b) return;
+  if(savedMatch && G.mode === 'menu'){
+    var o = OPPONENTS[savedMatch.roundIdx] || OPPONENTS[0];
+    b.style.display = '';
+    b.textContent = 'Continue ' + savedMatch.youScore + '–' + savedMatch.oppScore + ' vs ' + o.team;
+  } else b.style.display = 'none';
+  var ms = $('menuStats');
+  if(ms){
+    var conv = career.shots ? Math.round(career.goals / career.shots * 100) : 0;
+    var sv = career.faced ? Math.round(career.saves / career.faced * 100) : 0;
+    ms.textContent = career.matches
+      ? 'Career: ' + career.titles + ' crown' + (career.titles===1?'':'s') + ' · ' + career.wins + '/' + career.matches + ' shootouts won · ' + career.goals + ' goals (' + conv + '%) · ' + career.saves + ' saves (' + sv + '%) · best streak ' + career.bestStreak
+      : 'Your career stats and shootout progress save automatically on this device.';
+  }
+}
+loadSave();
+
+/* ---------- haptics / wake lock ---------- */
+function buzz(pat){ if(settings.vibrate && navigator.vibrate){ try{ navigator.vibrate(pat); }catch(e){} } }
+var wakeLock = null;
+function keepAwake(){
+  try{
+    if(navigator.wakeLock && !wakeLock){
+      navigator.wakeLock.request('screen').then(function(w){ wakeLock = w;
+        w.addEventListener('release', function(){ wakeLock = null; }); }).catch(function(){});
+    }
+  }catch(e){}
+}
+document.addEventListener('visibilitychange', function(){ if(!document.hidden && G.mode === 'match') keepAwake(); });
+var reducedMotion = false;
+try{ reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+
 /* ---------- audio (synthesised, no files) ---------- */
-var AC = null, soundOn = true;
+var AC = null, soundOn = settings.sound, masterGain = null, crowdGain = null;
 function audio(){
-  if(!AC){ try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ AC = null; } }
+  if(!AC){
+    try{
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = AC.createGain(); masterGain.gain.value = settings.volume;
+      var comp = AC.createDynamicsCompressor();
+      masterGain.connect(comp); comp.connect(AC.destination);
+      startCrowdBed();
+    }catch(e){ AC = null; }
+  }
   if(AC && AC.state === 'suspended'){ AC.resume(); }
   return AC;
 }
-function tone(freq, dur, type, vol, slideTo){
+function out(pan){
+  if(pan && AC.createStereoPanner){ var p = AC.createStereoPanner(); p.pan.value = Math.max(-.85, Math.min(.85, pan)); p.connect(masterGain); return p; }
+  return masterGain;
+}
+function startCrowdBed(){
+  try{
+    var len = AC.sampleRate * 2, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0), last = 0;
+    for(var i=0;i<len;i++){ var w = Math.random()*2-1; last = (last + .02*w) / 1.02; d[i] = last * 3.2; }
+    var src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
+    var f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 650; f.Q.value = .45;
+    crowdGain = AC.createGain(); crowdGain.gain.value = soundOn ? .05 : 0;
+    src.connect(f); f.connect(crowdGain); crowdGain.connect(masterGain); src.start();
+  }catch(e){}
+}
+function crowdSwell(big){
+  if(!crowdGain || !AC) return;
+  var t = AC.currentTime;
+  crowdGain.gain.cancelScheduledValues(t);
+  crowdGain.gain.setValueAtTime(crowdGain.gain.value, t);
+  crowdGain.gain.linearRampToValueAtTime(soundOn ? (big ? .34 : .2) : 0, t + .18);
+  crowdGain.gain.exponentialRampToValueAtTime(soundOn ? .05 : .0001, t + (big ? 2.4 : 1.4));
+}
+function tone(freq, dur, type, vol, slideTo, pan){
   if(!soundOn) return; var ac = audio(); if(!ac) return;
   var o = ac.createOscillator(), g = ac.createGain();
   o.type = type || 'sine'; o.frequency.setValueAtTime(freq, ac.currentTime);
   if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, ac.currentTime + dur);
   g.gain.setValueAtTime(vol || .18, ac.currentTime);
   g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + dur);
-  o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
+  o.connect(g); g.connect(out(pan)); o.start(); o.stop(ac.currentTime + dur);
 }
-function noiseBurst(dur, vol, freq){
+function noiseBurst(dur, vol, freq, pan){
   if(!soundOn) return; var ac = audio(); if(!ac) return;
   var len = Math.floor(ac.sampleRate * dur);
   var buf = ac.createBuffer(1, len, ac.sampleRate);
@@ -418,14 +531,21 @@ function noiseBurst(dur, vol, freq){
   var src = ac.createBufferSource(); src.buffer = buf;
   var f = ac.createBiquadFilter(); f.type='bandpass'; f.frequency.value = freq || 900; f.Q.value = .6;
   var g = ac.createGain(); g.gain.value = vol || .3;
-  src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
+  src.connect(f); f.connect(g); g.connect(out(pan)); src.start();
 }
-function sfxKick(){ tone(120, .14, 'sine', .5, 45); noiseBurst(.08, .18, 500); }
+function sfxKick(pan){ tone(120, .16, 'sine', .55, 42, pan); noiseBurst(.09, .2, 480, pan); tone(72,.22,'triangle',.3,38,pan); }
+function sfxNet(pan){ noiseBurst(.32,.34,2600,pan); noiseBurst(.2,.18,1500,pan); }
+function sfxGlove(pan){ tone(150,.18,'sine',.45,70,pan); noiseBurst(.16,.3,650,pan); }
+function sfxClick(){ tone(660,.06,'triangle',.12,880); }
+function sfxTick(hi){ tone(hi?1180:820,.045,'square',.045); }
+function sfxOrgan(){
+  [261.6,329.6,392,523.3].forEach(function(f,i){ setTimeout(function(){ tone(f,.9,'triangle',.055); tone(f*2,.7,'sine',.02); }, i*170); });
+}
 function sfxWhistle(){ tone(2350, .35, 'square', .07); setTimeout(function(){ tone(2350,.3,'square',.07); }, 120); }
-function sfxCheer(big){ noiseBurst(big?1.4:.8, big?.5:.32, 1000); noiseBurst(.9,.2,1400); }
+function sfxCheer(big){ noiseBurst(big?1.4:.8, big?.42:.28, 1000); noiseBurst(.9,.18,1400); crowdSwell(big); }
 function sfxGroan(){ tone(220,.5,'sawtooth',.06,140); noiseBurst(.7,.22,500); }
-function sfxPost(){ tone(1400,.4,'square',.12,900); }
-function sfxSave(){ noiseBurst(.35,.4,700); tone(300,.2,'triangle',.2,520); }
+function sfxPost(pan){ tone(1400,.45,'square',.11,880,pan); tone(2093,.3,'sine',.07,1500,pan); noiseBurst(.12,.14,3000,pan); }
+function sfxSave(pan){ sfxGlove(pan); tone(300,.22,'triangle',.18,540,pan); }
 
 /* ---------- helpers ---------- */
 function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
@@ -462,7 +582,8 @@ var G = {
   phase:'idle',          // aim | power | shot | savePhase | keepWait | keepShot | pause | done
   timer:0,
   wind:0,
-  stats:{ goals:0, shots:0, saves:0, faced:0, titles:0 }
+  stats:{ goals:0, shots:0, saves:0, faced:0, titles:0 },
+  streak:0, paused:false, lastWon:false, endToken:0
 };
 
 var aim = { x:480, y:240 };
@@ -473,6 +594,10 @@ var keeper = { x:GOAL.cx, y:GOAL.ground, diveX:GOAL.cx, diveY:GOAL.ground, t:1, 
 var myKeeper = { x:480, y:452, diveX:480, diveY:452, t:1, active:false };
 var particles = [];
 var confetti = [];
+var trail = [];
+var ripples = [];
+var oppPlan = null;
+var lastOrgan = 0, lastPowerZone = -1;
 var crowdJump = 0;
 var shake = 0;
 var runupT = 0;
@@ -560,6 +685,9 @@ function startMatch(tournament, roundIdx){
   G.mode = 'match';
   el.menu.classList.add('hidden');
   el.end.classList.add('hidden');
+  $('pauseOverlay').classList.add('hidden'); G.paused = false;
+  G.streak = 0; confetti = []; trail = []; ripples = [];
+  keepAwake();
   newWind();
   updateHUD();
   say(tournament
@@ -580,24 +708,41 @@ function startPlayerKick(){
   /* reticle sway grows with tournament round */
   aim.x = GOAL.cx + rand(-60, 60); aim.y = 240 + rand(-30, 30);
   setAction('SHOOT', true);
+  setMeter(0);
   el.meterLabel.textContent = 'Power';
   el.meterVal.textContent = 'Aim, then tap to start the run-up';
   updateHUD();
   if(G.suddenDeath || (G.kickNum === 5 && G.youScore === G.oppScore)) say(pick(LINES.pressure));
+  snapshotMatch();
 }
 
+function planOppShot(){
+  var opp = G.opp, gx, gy, r = Math.random();
+  if(r < .62){ gx = (Math.random() < .5 ? -1 : 1) * rand(.55, .95); }
+  else if(r < .82){ gx = rand(-.4, .4); }
+  else { gx = (Math.random() < .5 ? -1 : 1) * rand(.9, 1.05); }
+  gy = Math.random() < .55 ? rand(.55, .95) : rand(.05, .5);
+  var offTarget = Math.random() > (.68 + opp.shooterSkill * .3);
+  if(offTarget){ gx *= rand(1.08, 1.3); if(Math.random() < .4) gy = rand(1.05, 1.25); }
+  var fake = Math.random() < opp.fake;
+  var lean = (gx < -.15 ? -1 : gx > .15 ? 1 : 0);
+  if(fake && lean !== 0) lean = -lean;
+  return { gx:gx, gy:gy, offTarget:offTarget, lean:lean, fake:fake };
+}
 function startKeeperKick(){
   turn = 'opp';
   G.phase = 'keepWait';
   G.timer = 0;
   kshot = null;
-  myKeeper.x = 480; myKeeper.y = 452; myKeeper.diveX = 480; myKeeper.diveY = 452; myKeeper.t = 1; myKeeper.active = false;
+  oppPlan = planOppShot();
+  myKeeper.x = 480; myKeeper.y = 430; myKeeper.diveX = 480; myKeeper.diveY = 430; myKeeper.t = 1; myKeeper.active = false; myKeeper.dives = 0; myKeeper.dur = .16;
   setAction('GET READY…', false);
   el.meterLabel.textContent = 'Your net';
   el.meterVal.textContent = 'Watch the run-up — tap to dive when they strike';
   setMeter(0);
   updateHUD();
-  say(G.opp.team + " step up. Max is on his line — read it, react, dive.");
+  say(G.opp.team + " step up. Max is on his line — read the lean, react, dive.");
+  snapshotMatch();
 }
 
 /* Decide if the shootout is mathematically over */
@@ -639,6 +784,10 @@ function afterKick(){
 function endMatch(won){
   G.phase = 'done';
   G.mode = 'over';
+  G.lastWon = won;
+  career.matches++; if(won) career.wins++;
+  savedMatch = null; persist(); refreshContinue();
+  buzz(won ? [40,60,40,60,120] : [90,60,90]);
   setAction('—', false);
   sfxWhistle();
   if(won) sfxCheer(true);
@@ -647,9 +796,9 @@ function endMatch(won){
   renderBracket(el.endBracket);
   if(G.tournament){
     if(won && G.roundIdx === 2){
-      G.stats.titles++;
+      G.stats.titles++; career.titles++; persist();
       el.endTitle.innerHTML = 'PENALTY KING!';
-      el.endText.textContent = "Max beats the MetLife Legends " + finalScore + " and lifts the crown! Three keepers beaten, one legend made. Tournament stats: " + G.stats.goals + " goals scored, " + G.stats.saves + " saves made.";
+      el.endText.textContent = "Max beats the MetLife Legends " + finalScore + " and lifts the crown! Three keepers beaten, one legend made. Tournament stats: " + G.stats.goals + " goals scored, " + G.stats.saves + " saves made. Career crowns: " + career.titles + ".";
       el.btnNext.textContent = 'Play Again';
       spawnConfetti();
     } else if(won){
@@ -663,10 +812,11 @@ function endMatch(won){
     }
   } else {
     el.endTitle.textContent = won ? 'You win the shootout!' : 'You lose the shootout';
-    el.endText.textContent = (won ? "Max takes it " : G.opp.team + " take it ") + finalScore + ". " + G.stats.goals + " career goals, " + G.stats.saves + " career saves this session.";
+    el.endText.textContent = (won ? "Max takes it " : G.opp.team + " take it ") + finalScore + ". Career: " + career.goals + " goals, " + career.saves + " saves, " + career.titles + " crowns.";
     el.btnNext.textContent = 'Rematch';
   }
-  setTimeout(function(){ el.end.classList.remove('hidden'); }, 900);
+  var tok = ++G.endToken;
+  setTimeout(function(){ if(tok === G.endToken && G.mode === 'over') el.end.classList.remove('hidden'); }, 900);
   say(won ? "FULL TIME — Max wins the shootout " + finalScore + "!" : "Full time. It ends " + finalScore + ".");
 }
 
@@ -674,7 +824,7 @@ function endMatch(won){
 function beginPower(){
   if(G.phase !== 'aim') return;
   G.phase = 'power';
-  power.active = true; power.val = 0; power.dir = 1;
+  power.active = true; power.val = 0; power.dir = 1; lastPowerZone = -1;
   el.meterVal.textContent = 'Tap again to strike!';
   setAction('STRIKE!', true);
   say("Run-up started… pick your moment.");
@@ -685,12 +835,13 @@ function strike(){
   power.active = false;
   power.locked = power.val;
   var p = power.val;
-  G.stats.shots++;
+  G.stats.shots++; career.shots++; persist();
+  trail = [];
   /* error grows with power, explodes in the red zone */
   var err = p <= 78 ? (p/78) * 14 : 14 + (p - 78) * 1.5;
   if(p > 96) err += 60;
   var swayAmp = 4 + G.roundIdx * 3;
-  var tx = aim.x + rand(-err, err) + Math.sin(performance.now()/90) * swayAmp * (p/100) + G.wind * (p/55);
+  var tx = aim.x + rand(-err, err) + Math.sin(performance.now()/90) * (3 + G.roundIdx * 2) * (p/100) + G.wind * (p/55);
   var ty = aim.y + rand(-err, err) * .8 - (p > 88 ? (p - 88) * 4.2 : 0);
   /* keeper AI: reads the aim with probability, else guesses a zone */
   var opp = G.opp;
@@ -712,7 +863,7 @@ function strike(){
   keeper.diveX = kx; keeper.diveY = ky; keeper.t = 0;
   G.phase = 'shot';
   setAction('…', false);
-  sfxKick();
+  sfxKick((tx - 480) / 480); buzz(25);
 }
 
 function resolveShot(){
@@ -726,28 +877,37 @@ function resolveShot(){
     result = (Math.abs(s.tx - GOAL.x0) < 22 || Math.abs(s.tx - GOAL.x1) < 22 || Math.abs(s.ty - GOAL.top) < 20) && s.ty < GOAL.ground + 30 ? 'post' : 'miss';
   } else {
     var glove = dist(s.tx, s.ty, s.kx, s.ky);
-    var reach = G.opp.keeperReach * (0.75 + s.power/220);
+    var reach = G.opp.keeperReach * (1.18 - s.power/260);
     if(glove < reach) result = 'saved';
     else if(nearPost && Math.random() < .28) result = 'post';
     else result = 'goal';
   }
+  var pan = (s.tx - 480) / 480;
   if(result === 'goal'){
-    G.youScore++; G.youKicks.push('goal'); G.stats.goals++;
-    showBanner('GOAL!', 'goal'); sfxCheer(true); crowdJump = 1; burst(s.tx, s.ty, '#2fd35f');
-    say(pick(LINES.goal));
+    G.youScore++; G.youKicks.push('goal'); G.stats.goals++; career.goals++;
+    G.streak++; if(G.streak > career.bestStreak) career.bestStreak = G.streak;
+    persist();
+    var cornerDist = Math.min(dist(s.tx,s.ty,GOAL.x0+18,GOAL.top+18), dist(s.tx,s.ty,GOAL.x1-18,GOAL.top+18),
+                              dist(s.tx,s.ty,GOAL.x0+18,GOAL.ground-14), dist(s.tx,s.ty,GOAL.x1-18,GOAL.ground-14));
+    var perfect = cornerDist < 52;
+    showBanner(perfect ? 'PERFECT PLACEMENT!' : 'GOAL!', 'goal'); sfxNet(pan); sfxCheer(true); crowdJump = 1;
+    burst(s.tx, s.ty, '#2fd35f'); ripples.push({ x:s.tx, y:s.ty, r:8, life:1 });
+    buzz([30,40,70]);
+    say(perfect ? 'PERFECT PLACEMENT! Right in the corner — no keeper on Earth saves that.' + (G.streak>1 ? ' Streak: '+G.streak+' in a row!' : '')
+                : pick(LINES.goal) + (G.streak>1 ? ' That is '+G.streak+' in a row!' : ''));
   } else if(result === 'saved'){
-    G.youKicks.push('no');
-    showBanner('SAVED', 'bad'); sfxGroan(); shake = 6; burst(s.tx, s.ty, '#ff5252');
+    G.youKicks.push('no'); G.streak = 0;
+    showBanner('SAVED', 'bad'); sfxGlove(pan); sfxGroan(); shake = reducedMotion?0:6; burst(s.tx, s.ty, '#ff5252'); buzz(70);
     say(pick(LINES.savedShot));
     s.deflect = { x:s.tx + (s.tx < GOAL.cx ? -90 : 90), y:s.ty - 60 };
   } else if(result === 'post'){
-    G.youKicks.push('no');
-    showBanner('OFF THE POST!', 'bad'); sfxPost(); sfxGroan(); shake = 8;
+    G.youKicks.push('no'); G.streak = 0;
+    showBanner('OFF THE POST!', 'bad'); sfxPost(pan); sfxGroan(); shake = reducedMotion?0:8; buzz([50,40,50]);
     say(pick(LINES.post));
     s.deflect = { x:s.tx + (s.tx < GOAL.cx ? -120 : 120), y:s.ty + 40 };
   } else {
-    G.youKicks.push('no');
-    showBanner('MISSED', 'bad'); sfxGroan();
+    G.youKicks.push('no'); G.streak = 0;
+    showBanner('MISSED', 'bad'); sfxGroan(); buzz(60);
     say(pick(LINES.miss));
   }
   updateHUD();
@@ -757,48 +917,44 @@ function resolveShot(){
 /* ---------- keeping (opponent shoots) ---------- */
 function oppStrike(){
   var opp = G.opp;
-  G.stats.faced++;
-  /* shooter picks a target: corners favoured, skill = placement + on-target rate */
-  var gx, gy;
-  var r = Math.random();
-  if(r < .62){ gx = (Math.random() < .5 ? -1 : 1) * rand(.55, .95); }
-  else if(r < .82){ gx = rand(-.4, .4); }
-  else { gx = (Math.random() < .5 ? -1 : 1) * rand(.9, 1.05); }
-  gy = Math.random() < .55 ? rand(.55, .95) : rand(.05, .5);
-  /* fake: at higher levels the visible lean lies */
-  var onTargetChance = .68 + opp.shooterSkill * .3;
-  var offTarget = Math.random() > onTargetChance;
-  if(offTarget){ gx *= rand(1.08, 1.3); if(Math.random() < .4) gy = rand(1.05, 1.25); }
+  G.stats.faced++; career.faced++; persist();
+  trail = [];
+  if(!oppPlan) oppPlan = planOppShot();
+  var gx = oppPlan.gx + G.wind * .012, gy = oppPlan.gy;
   var fx = GOAL.cx + gx * 430;
   var fy = 330 - gy * 265;
   kshot = { t:0, dur: .62 - opp.shooterSkill * .14, sx:BALL_START.x, sy:452,
-            tx:fx, ty:fy, gx:gx, gy:gy, offTarget:offTarget, resolved:false };
+            tx:fx, ty:fy, gx:gx, gy:gy, offTarget:oppPlan.offTarget, resolved:false };
   G.phase = 'keepShot';
-  sfxKick();
+  sfxKick((fx - 480) / 480); buzz(20);
   say("Here it comes — DIVE!");
 }
 
 function resolveKeep(){
   var s = kshot; if(!s || s.resolved) return; s.resolved = true;
   var gloveX = myKeeper.active ? myKeeper.diveX : 480;
-  var gloveY = myKeeper.active ? myKeeper.diveY : 452;
-  var d = dist(s.tx, s.ty, gloveX, gloveY);
-  var saved = !s.offTarget && d < 105;
+  var gloveY = myKeeper.active ? myKeeper.diveY : 430;
+  var dxn = (s.tx - gloveX) / 118, dyn = (s.ty - gloveY) / 132;
+  var d = Math.sqrt(dxn*dxn + dyn*dyn);
+  var standingSave = !myKeeper.active && Math.abs(s.gx) < .3 && s.gy < .55;
+  var saved = !s.offTarget && (d < 1 || standingSave);
+  var pan = (s.tx - 480) / 480;
   if(s.offTarget){
     G.oppKicks.push('no');
     showBanner(Math.abs(s.gx) > 1.02 ? 'WIDE!' : 'OVER THE BAR!', 'goal');
-    sfxCheer(false);
+    sfxCheer(false); buzz([25,40,25]);
     say(pick(LINES.oppMiss));
     s.deflect = { x:s.tx + (s.tx < 480 ? -80 : 80), y:s.ty - 40 };
   } else if(saved){
-    G.oppKicks.push('no'); G.stats.saves++;
-    showBanner('SAVED!', 'goal'); sfxSave(); sfxCheer(true); crowdJump = 1; shake = 5;
+    G.oppKicks.push('no'); G.stats.saves++; career.saves++; persist();
+    showBanner(d < .45 ? 'WHAT A SAVE!' : 'SAVED!', 'goal'); sfxSave(pan); sfxCheer(true); crowdJump = 1; shake = reducedMotion?0:5; buzz([30,40,80]);
     burst(s.tx, s.ty, '#79c7ff');
     say(pick(LINES.save));
     s.deflect = { x:s.tx + (gloveX < s.tx ? 130 : -130), y:s.ty - 90 };
   } else {
     G.oppScore++; G.oppKicks.push('goal');
-    showBanner('CONCEDED', 'bad'); sfxGroan(); shake = 4;
+    showBanner('CONCEDED', 'bad'); sfxNet(pan); sfxGroan(); shake = reducedMotion?0:4; buzz(80);
+    ripples.push({ x:s.tx, y:s.ty, r:8, life:1 });
     say(pick(LINES.conceded));
   }
   updateHUD();
@@ -934,8 +1090,8 @@ function drawKeeperFigure(x, y, angle, color, name){
   }
 }
 
-function drawShooterFigure(x, y, scale, color, runup){
-  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+function drawShooterFigure(x, y, scale, color, runup, lean){
+  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale); if(lean) ctx.rotate(lean * .16);
   var legSwing = runup ? Math.sin(runup * 22) * 10 : 0;
   ctx.strokeStyle = '#14231a'; ctx.lineWidth = 6; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(0,-24); ctx.lineTo(-8 + legSwing, 0); ctx.moveTo(0,-24); ctx.lineTo(9 - legSwing, 0); ctx.stroke();
@@ -1007,11 +1163,23 @@ function drawGloves(){
 }
 
 /* ---------- main render ---------- */
+function fitCanvas(){
+  var r = canvas.getBoundingClientRect();
+  var scale = Math.min(2, window.devicePixelRatio || 1) * (r.width / W || 1);
+  canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale);
+}
+window.addEventListener('resize', fitCanvas);
 var lastTime = 0;
 function frame(now){
   requestAnimationFrame(frame);
   var dt = Math.min(.05, (now - lastTime) / 1000 || 0); lastTime = now;
+  if(G.paused) dt = 0;
+  ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
   ctx.save();
+  if(!reducedMotion && ((shot && !shot.resolved) || (kshot && !kshot.resolved))){
+    var zt = 1.035;
+    ctx.translate(W/2, H/2); ctx.scale(zt, zt); ctx.translate(-W/2, -H/2);
+  }
   if(shake > 0){ ctx.translate(rand(-shake, shake), rand(-shake, shake)); shake *= .86; if(shake < .3) shake = 0; }
   crowdJump *= .985;
 
@@ -1050,6 +1218,7 @@ function frame(now){
         by = lerp(shot.sy, shot.ty, easeOut(t)) - Math.sin(t * 3.14) * 14;
         br = lerp(BALL_START.r, 11, easeOut(t));
       }
+      if(!shot.resolved){ trail.push({x:bx,y:by,r:br}); if(trail.length > 14) trail.shift(); }
       drawBall(bx, by, br, t * 5);
     } else {
       drawBall(BALL_START.x, BALL_START.y, BALL_START.r, 0);
@@ -1058,7 +1227,13 @@ function frame(now){
   } else {
     /* defending: shooter faces us, small at the spot, ball flies at camera */
     var runup = G.phase === 'keepWait';
-    drawShooterFigure(480, 452, .92, '#37474f', runup ? now/1000 : 0);
+    var leanAmt = (runup && oppPlan) ? oppPlan.lean * Math.min(1, G.timer / .8) : 0;
+    drawShooterFigure(480 + leanAmt * 14, 452, .92, '#37474f', runup ? now/1000 : 0, leanAmt);
+    if(runup && oppPlan && oppPlan.lean !== 0){
+      ctx.fillStyle = 'rgba(255,197,49,.9)';
+      ctx.font = '800 22px "Barlow Condensed", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(oppPlan.lean < 0 ? '◀' : '▶', 480 + oppPlan.lean * 46, 368);
+    }
     if(kshot){
       var kt2 = clamp(kshot.t, 0, 1);
       var bx2, by2, br2;
@@ -1070,6 +1245,7 @@ function frame(now){
         by2 = lerp(kshot.sy, kshot.ty, e);
         br2 = lerp(15, 46, e);
       }
+      if(!kshot.resolved){ trail.push({x:bx2,y:by2,r:br2}); if(trail.length > 14) trail.shift(); }
       drawBall(bx2, by2, br2, kt2 * 7);
     } else {
       drawBall(BALL_START.x, 452, 15, 0);
@@ -1078,9 +1254,26 @@ function frame(now){
     if(G.phase === 'keepWait'){
       ctx.fillStyle = 'rgba(255,255,255,.92)';
       ctx.font = '700 17px "Barlow Condensed", sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('WATCH THE RUN-UP…', 480, 90);
+      ctx.fillText('WATCH THE LEAN…', 480, 90);
     }
   }
+
+  /* ball trail */
+  trail.forEach(function(tp, i){
+    ctx.globalAlpha = (i / Math.max(1, trail.length)) * .35;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(tp.x, tp.y, tp.r * .55, 0, 6.3); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  /* net ripples */
+  ripples = ripples.filter(function(r){ return r.life > 0; });
+  ripples.forEach(function(r){
+    r.r += 2.6; r.life -= .022;
+    ctx.strokeStyle = 'rgba(255,255,255,' + Math.max(0, r.life * .7) + ')';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(r.x, r.y, r.r, r.r * .72, 0, 0, 6.3); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(r.x, r.y, r.r * .6, r.r * .43, 0, 0, 6.3); ctx.stroke();
+  });
 
   /* particles */
   particles = particles.filter(function(p){ return p.life > 0; });
@@ -1104,11 +1297,14 @@ function frame(now){
   }
   ctx.restore();
 
+  if(G.mode === 'menu' && AC && soundOn && now - lastOrgan > 5200){ lastOrgan = now; sfxOrgan(); }
   /* ---------- update ---------- */
   if(G.phase === 'power' && power.active){
     power.val += power.dir * dt * 95;
     if(power.val >= 100){ power.val = 100; power.dir = -1; }
     if(power.val <= 0){ power.val = 0; power.dir = 1; }
+    var zone = power.val < 42 ? 0 : power.val <= 78 ? 1 : power.val <= 92 ? 2 : 3;
+    if(zone !== lastPowerZone){ lastPowerZone = zone; sfxTick(zone >= 2); if(zone === 3) buzz(15); }
     setMeter(power.val);
   }
   if(G.phase === 'shot' && shot){
@@ -1123,14 +1319,14 @@ function frame(now){
     var wait = 1.5 - G.roundIdx * .25;
     if(G.timer >= wait) oppStrike();
   }
+  if((G.phase === 'keepShot' || G.phase === 'keepWait') && myKeeper.t < 1){
+    myKeeper.t = Math.min(1, myKeeper.t + dt / (myKeeper.dur || .16));
+    var e2 = easeOut(myKeeper.t);
+    myKeeper.x = lerp(myKeeper.sx != null ? myKeeper.sx : 480, myKeeper.diveX, e2);
+    myKeeper.y = lerp(myKeeper.sy != null ? myKeeper.sy : 430, myKeeper.diveY, e2);
+  }
   if(G.phase === 'keepShot' && kshot){
     kshot.t += dt / kshot.dur;
-    if(myKeeper.t < 1){
-      myKeeper.t = Math.min(1, myKeeper.t + dt / .16);
-      var e2 = easeOut(myKeeper.t);
-      myKeeper.x = lerp(myKeeper.sx || 480, myKeeper.diveX, e2);
-      myKeeper.y = lerp(myKeeper.sy || 452, myKeeper.diveY, e2);
-    }
     if(kshot.t >= 1 && !kshot.resolved) resolveKeep();
   }
   if(G.phase === 'pause'){
@@ -1173,14 +1369,17 @@ canvas.addEventListener('pointermove', function(e){
     aim.y = clamp(p.y, GOAL.top - 80, GOAL.ground + 30);
   }
 });
+var aimingDrag = false;
 canvas.addEventListener('pointerdown', function(e){
   e.preventDefault();
-  audio();
+  audio(); keepAwake();
   var p = canvasPos(e);
+  if(G.paused) return;
   if(G.phase === 'aim'){
+    aimingDrag = true;
     aim.x = clamp(p.x, GOAL.x0 - 90, GOAL.x1 + 90);
     aim.y = clamp(p.y, GOAL.top - 80, GOAL.ground + 30);
-    beginPower();
+    el.meterVal.textContent = 'Release to start the run-up';
   } else if(G.phase === 'power'){
     strike();
   } else if(G.phase === 'keepShot' && kshot && kshot.t < 1.05){
@@ -1190,12 +1389,23 @@ canvas.addEventListener('pointerdown', function(e){
     diveTo(p.x, p.y, true);
   }
 });
+canvas.addEventListener('pointerup', function(e){
+  if(aimingDrag && G.phase === 'aim' && !G.paused){ aimingDrag = false; beginPower(); }
+  aimingDrag = false;
+});
+canvas.addEventListener('pointercancel', function(){ aimingDrag = false; });
+document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
+document.addEventListener('dblclick', function(e){ e.preventDefault(); });
 function diveTo(x, y, early){
+  if(myKeeper.dives >= 2){ say('Committed! No third dive — Max is already flying.'); return; }
+  myKeeper.dives = (myKeeper.dives || 0) + 1;
+  myKeeper.dur = myKeeper.dives === 1 ? .16 : .3;
+  buzz(18);
   myKeeper.sx = myKeeper.x; myKeeper.sy = myKeeper.y;
   myKeeper.diveX = clamp(x, 40, W - 40);
   myKeeper.diveY = clamp(y, 60, H - 30);
   myKeeper.t = 0; myKeeper.active = true;
-  if(early){ myKeeper.diveX = lerp(480, myKeeper.diveX, .45); myKeeper.diveY = lerp(452, myKeeper.diveY, .45); }
+  if(early){ myKeeper.diveX = lerp(480, myKeeper.diveX, .45); myKeeper.diveY = lerp(430, myKeeper.diveY, .45); say('Early dive — committed! A second correction will be slower.'); }
 }
 el.btnAction.addEventListener('click', function(){
   audio();
@@ -1203,6 +1413,19 @@ el.btnAction.addEventListener('click', function(){
   else if(G.phase === 'power') strike();
 });
 document.addEventListener('keydown', function(e){
+  if(e.code === 'Escape' || e.code === 'KeyP'){ togglePause(); return; }
+  if(G.paused) return;
+  if((G.phase === 'aim' || G.phase === 'power') && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS'].indexOf(e.code) >= 0){
+    e.preventDefault();
+    var step = e.shiftKey ? 42 : 18;
+    if(e.code === 'ArrowLeft' || e.code === 'KeyA') aim.x -= step;
+    if(e.code === 'ArrowRight' || e.code === 'KeyD') aim.x += step;
+    if(e.code === 'ArrowUp' || e.code === 'KeyW') aim.y -= step;
+    if(e.code === 'ArrowDown' || e.code === 'KeyS') aim.y += step;
+    aim.x = clamp(aim.x, GOAL.x0 - 90, GOAL.x1 + 90);
+    aim.y = clamp(aim.y, GOAL.top - 80, GOAL.ground + 30);
+    return;
+  }
   if(e.repeat) return;
   if(e.code === 'Space'){ e.preventDefault(); audio();
     if(G.phase === 'aim') beginPower(); else if(G.phase === 'power') strike();
@@ -1211,16 +1434,16 @@ document.addEventListener('keydown', function(e){
     var zones = {
       KeyQ:[190,120], KeyW:[480,110], KeyE:[770,120],
       KeyA:[170,300], KeyS:[480,300], KeyD:[790,300],
-      KeyZ:[190,470], KeyX:[480,452], KeyC:[770,470],
-      ArrowLeft:[190,300], ArrowRight:[770,300], ArrowUp:[480,110], ArrowDown:[480,452]
+      KeyZ:[190,470], KeyX:[480,430], KeyC:[770,470],
+      ArrowLeft:[190,300], ArrowRight:[770,300], ArrowUp:[480,110], ArrowDown:[480,430]
     };
     if(zones[e.code]){ e.preventDefault(); diveTo(zones[e.code][0], zones[e.code][1], G.phase === 'keepWait'); }
   }
 });
 
 /* ---------- buttons ---------- */
-$('btnTournament').addEventListener('click', function(){ audio(); startMatch(true, 0); });
-$('btnQuick').addEventListener('click', function(){ audio(); startMatch(false, 1); });
+$('btnTournament').addEventListener('click', function(){ audio(); sfxClick(); startMatch(true, 0); });
+$('btnQuick').addEventListener('click', function(){ audio(); sfxClick(); startMatch(false, 1); });
 $('btnMenu').addEventListener('click', function(){
   G.mode = 'menu'; G.phase = 'idle'; turn = 'you'; shot = null; kshot = null; confetti = [];
   el.end.classList.add('hidden');
@@ -1231,15 +1454,14 @@ $('btnMenu').addEventListener('click', function(){
   el.meterVal.textContent = 'Pick a mode to play';
   setMeter(0);
   say("Back at the menu. Tournament for the crown, Quick Match for a one-off.");
-  updateHUD();
+  updateHUD(); refreshContinue();
 });
 el.btnNext.addEventListener('click', function(){
   audio();
   el.end.classList.add('hidden');
   confetti = [];
   if(G.tournament){
-    var wonLast = el.btnNext.textContent !== 'Retry Tournament';
-    if(el.btnNext.textContent === 'Next Round') startMatch(true, G.roundIdx + 1);
+    if(G.lastWon && G.roundIdx < 2) startMatch(true, G.roundIdx + 1);
     else startMatch(true, 0);
   } else {
     startMatch(false, 1);
@@ -1249,11 +1471,82 @@ $('btnRestart').addEventListener('click', function(){
   audio();
   if(G.mode === 'match' || G.mode === 'over') startMatch(G.tournament, G.tournament ? G.roundIdx : 1);
 });
-$('btnSound').addEventListener('click', function(){
-  soundOn = !soundOn;
+function syncSoundUI(){
   $('soundIconOn').style.display = soundOn ? '' : 'none';
   $('soundIconOff').style.display = soundOn ? 'none' : '';
-  if(soundOn) audio();
+  $('volSlider').value = Math.round(settings.volume * 100);
+  var vb = $('btnVibrate');
+  vb.textContent = 'Vibrate: ' + (settings.vibrate ? 'On' : 'Off');
+  vb.setAttribute('aria-pressed', settings.vibrate ? 'true' : 'false');
+}
+$('btnSound').addEventListener('click', function(){
+  soundOn = !soundOn; settings.sound = soundOn; persist(); syncSoundUI();
+  if(crowdGain) crowdGain.gain.value = soundOn ? .05 : 0;
+  if(soundOn){ audio(); sfxClick(); }
+});
+$('volSlider').addEventListener('input', function(){
+  settings.volume = this.value / 100;
+  if(masterGain) masterGain.gain.value = settings.volume;
+  if(settings.volume > 0 && !soundOn){ soundOn = true; settings.sound = true; }
+  persist(); syncSoundUI();
+});
+$('btnVibrate').addEventListener('click', function(){
+  settings.vibrate = !settings.vibrate; persist(); syncSoundUI(); buzz(30); sfxClick();
+});
+$('btnFullscreen').addEventListener('click', function(){
+  audio(); sfxClick();
+  try{
+    if(document.fullscreenElement) document.exitFullscreen();
+    else if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  }catch(e){}
+});
+function togglePause(){
+  if(G.mode !== 'match') return;
+  G.paused = !G.paused;
+  $('pauseOverlay').classList.toggle('hidden', !G.paused);
+  if(!G.paused){ audio(); keepAwake(); }
+}
+$('btnPause').addEventListener('click', function(){ audio(); sfxClick(); togglePause(); });
+$('btnResume').addEventListener('click', function(){ sfxClick(); togglePause(); });
+
+/* save code backup */
+$('btnCopyCode').addEventListener('click', function(){
+  audio(); sfxClick();
+  var code = btoa(unescape(encodeURIComponent(JSON.stringify({ settings:settings, career:career, match:savedMatch }))));
+  $('codeInput').value = code;
+  function done(){ say('Save code copied — paste it anywhere to restore your career and shootout.'); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(done).catch(function(){ $('codeInput').select(); say('Save code is in the box — copy it to back up your progress.'); });
+  } else { $('codeInput').select(); say('Save code is in the box — copy it to back up your progress.'); }
+});
+$('btnLoadCode').addEventListener('click', function(){
+  audio();
+  try{
+    var d = JSON.parse(decodeURIComponent(escape(atob($('codeInput').value.trim()))));
+    if(!d || typeof d !== 'object') throw new Error('bad');
+    if(d.settings) settings = Object.assign(settings, d.settings);
+    if(d.career) career = Object.assign(career, d.career);
+    savedMatch = (d.match && d.match.oppIdx != null) ? d.match : null;
+    soundOn = settings.sound;
+    if(masterGain) masterGain.gain.value = settings.volume;
+    persist(); syncSoundUI(); refreshContinue(); sfxClick();
+    say(savedMatch ? 'Save code loaded — hit Continue on the menu to resume your shootout.' : 'Save code loaded — career and settings restored.');
+    if(G.mode !== 'menu'){ G.mode = 'menu'; G.phase = 'idle'; turn = 'you'; el.end.classList.add('hidden'); el.menu.classList.remove('hidden'); updateHUD(); refreshContinue(); }
+  }catch(e){ say('That save code did not work — check it and try again.'); buzz([60,40,60]); }
+});
+$('btnContinue').addEventListener('click', function(){
+  if(!savedMatch) return;
+  audio(); sfxClick(); keepAwake();
+  var m = savedMatch;
+  G.tournament = !!m.tournament; G.roundIdx = m.roundIdx || 0; G.opp = OPPONENTS[G.roundIdx];
+  G.youScore = m.youScore; G.oppScore = m.oppScore;
+  G.youKicks = m.youKicks.slice(); G.oppKicks = m.oppKicks.slice();
+  G.kickNum = m.kickNum; G.suddenDeath = !!m.suddenDeath; G.wind = m.wind || 0;
+  G.mode = 'match'; G.streak = 0; confetti = [];
+  el.menu.classList.add('hidden'); el.end.classList.add('hidden');
+  say('Welcome back — shootout resumed at ' + G.youScore + '–' + G.oppScore + ' vs ' + G.opp.team + '.');
+  sfxWhistle();
+  if(m.turn === 'opp') startKeeperKick(); else startPlayerKick();
 });
 
 /* ---------- init ---------- */
@@ -1261,6 +1554,10 @@ G.opp = OPPONENTS[0];
 renderBracket(el.menuBracket);
 updateHUD();
 setMeter(0);
+fitCanvas();
+syncSoundUI();
+refreshContinue();
+if(savedMatch) say('Welcome back — your shootout vs ' + (OPPONENTS[savedMatch.roundIdx]||OPPONENTS[0]).team + ' is saved at ' + savedMatch.youScore + '–' + savedMatch.oppScore + '. Hit Continue to resume.');
 })();
 </script>
 </body>
