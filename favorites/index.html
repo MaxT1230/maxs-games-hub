@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Max's Favorites — Max's Games Hub</title>
+<meta name="description" content="Max's personal top 10 favorite games from Max's Games Hub.">
+<meta name="theme-color" content="#080a18">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#f4f6ff;background:radial-gradient(900px 500px at 15% -5%,rgba(255,46,77,.28),transparent 60%),radial-gradient(900px 500px at 90% 0%,rgba(76,201,255,.22),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(255,210,63,.14),transparent 60%),#080a18;min-height:100vh}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 16px 56px}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:999px;color:#fff;text-decoration:none;font-weight:800;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(12px)}
+.back:active{transform:scale(.97)}
+.hero{text-align:center;padding:34px 8px 10px}
+.hero .pill{display:inline-block;padding:6px 14px;border-radius:999px;background:linear-gradient(135deg,#ff2e4d,#ff8a3d);font-weight:900;font-size:13px;letter-spacing:.06em;box-shadow:0 10px 26px rgba(255,60,70,.35)}
+.hero h1{margin:16px 0 8px;font-size:clamp(38px,8vw,68px);letter-spacing:-.03em;line-height:1.02;background:linear-gradient(90deg,#fff,#ffd23f 55%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0 auto;max-width:560px;color:#c6cbe0;line-height:1.55;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:30px}
+.card{position:relative;display:block;color:inherit;text-decoration:none;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03)),#101225;border:1px solid rgba(255,46,77,.38);box-shadow:0 20px 44px rgba(0,0,0,.45);transition:transform .15s ease,box-shadow .15s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 26px 54px rgba(0,0,0,.55),0 0 34px rgba(255,60,70,.18)}
+.card:active{transform:scale(.98)}
+.card:focus-visible,.back:focus-visible{outline:3px solid #8fd0ff;outline-offset:2px}
+.rank{position:absolute;left:10px;top:10px;z-index:2;background:linear-gradient(135deg,#ff2e4d,#ff8a3d);color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:950;letter-spacing:.06em;box-shadow:0 8px 20px rgba(255,60,70,.4)}
+.art{height:150px;overflow:hidden}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.emojiArt{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;text-align:center}
+.emojiArt span{font-size:46px;line-height:1}
+.emojiArt strong{font-size:17px;font-weight:900;letter-spacing:.04em;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.55)}
+.body{padding:16px}
+.genre{font-size:11px;font-weight:900;letter-spacing:.12em;color:#8fd0ff}
+.body h3{margin:7px 0 6px;font-size:21px;letter-spacing:-.01em}
+.body p{margin:0 0 14px;color:#c6cbe0;line-height:1.45;font-size:14.5px;min-height:42px}
+.play{display:inline-block;padding:10px 20px;border-radius:999px;background:linear-gradient(135deg,#ff2e4d,#ff8a3d);color:#fff;font-weight:950;font-size:14px;letter-spacing:.05em}
+.foot{text-align:center;margin-top:38px;color:#9aa3c0;line-height:1.6}
+.foot a{color:#ffd23f;font-weight:800}
+@media(max-width:720px){
+  .grid{grid-template-columns:1fr 1fr;gap:11px}
+  .art{height:104px}
+  .emojiArt span{font-size:34px}
+  .emojiArt strong{font-size:12.5px}
+  .body{padding:12px}
+  .body h3{font-size:16.5px}
+  .body p{font-size:13px;min-height:56px}
+  .play{padding:9px 16px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← Back to Max's Games Hub</a>
+  <header class="hero">
+    <span class="pill">🔥 10 FAVORITES</span>
+    <h1>Max's Favorites</h1>
+    <p>Max's personal top 10 games, ranked #1 to #10. These also appear on the main hub with all 104 games.</p>
+  </header>
+  <main class="grid">
+    <a class="card" href="https://maxt1230.github.io/racing-sim-gp/" target="_blank" rel="noopener" data-title="Racing Sim GP">
+      <span class="rank">#1</span>
+      <div class="art"><img src="https://qcqsbxqfpxciyxgjlxmj.supabase.co/storage/v1/object/public/games/racing-sim-gp-logo.webp" alt="Racing Sim GP" loading="lazy"></div>
+      <div class="body"><span class="genre">RACING</span><h3>Racing Sim GP</h3><p>14 modes, 70 tracks, cockpit cam and Max&#x27;s #11 — the full Formula game.</p><span class="play">▶ PLAY</span></div>
+    </a>
+    <a class="card" href="https://maxt1230.itch.io/scaled-america-road-trip" target="_blank" rel="noopener" data-title="Scaled America Road Trip">
+      <span class="rank">#2</span>
+      <div class="art"><img src="https://qcqsbxqfpxciyxgjlxmj.supabase.co/storage/v1/object/public/games/scaled-america-icon.jpg" alt="Scaled America Road Trip" loading="lazy"></div>
+      <div class="body"><span class="genre">SIMULATION • FEATURED</span><h3>Scaled America Road Trip</h3><p>Drive a NYC taxi across all of scaled America — 635 real places, fares, Canada &amp; Mexico, walk mode and more.</p><span class="play">▶ PLAY</span></div>
+    </a>
+    <a class="card" href="https://sites.google.com/view/maxbreak/game" target="_blank" rel="noopener" data-title="MAX BREAK">
+      <span class="rank">#3</span>
+      <div class="art"><div class="emojiArt" style="background:linear-gradient(135deg,#241a4d,#53b5f9)"><span>🧱</span><strong>MAX BREAK</strong></div></div>
+      <div class="body"><span class="genre">ARCADE</span><h3>MAX BREAK</h3><p>The original brick-breaker starring Max — power-ups, boss levels, 7 worlds and a level editor.</p><span class="play">▶ PLAY</span></div>
+    </a>
+    <a class="card" href="https://maxt1230.github.io/maxs-games-hub/max-kart-3d/" target="_blank" rel="noopener" data-title="Max Kart 3D">
+      <span class="rank">#4</span>
+      <div class="art"><div class="emojiArt" style="background:linear-gradient(135deg,#1b2a6b,#ffd23f)"><span>🏎️</span><strong>MAX KART 3D</strong></div></div>
+      <div class="body"><span class="genre">RACING</span><h3>Max Kart 3D</h3><p>3D kart racing — drift for boost, grab items and win the Grand Prix.</p><span class="play">▶ PLAY</span></div>
+    </a>
+    <a class="card" href="https://maxt1230.github.io/maxs-games-hub/max-hoops-3d/" target="_blank" rel="noopener" data-title="Max Hoops 3D">
+      <span class="rank">#5</span>
+      <div class="art"><div class="emojiArt" style="background:linear-gradient(135deg,#3a1c00,#ff8c1a)"><span>🏀</span><strong>MAX HOOPS 3D</strong></div></div>
+      <div class="body"><span class="genre">SPORTS</span><h3>Max Hoops 3D</h3><p>1v1, dunk contest, shooting challenge and tournament</p><span class="play">▶ PLAY</span></div>
+    </a>
+    <a class="card" href="https://maxt1230.github.io/maxs-games-hub/max-mini-battle-royale/" target="_blank" rel="noopener" data-title="Max Mini Battle Royale">
+      <span class="rank">#6</span>
+      <div class="art"><div class="emojiArt" style="background:linear-gradient(135deg,#07331f,#2ecc71)"><span>🏝️</span><strong>MAX MINI BATTLE ROYALE</strong></div></div>
+      <div class="body"><span class="genre">ACTION</span><h3>Max Mini Battle Royale</h3><p>Drop in, loot, build and be the last one standing</p><span class="play">▶ PLAY</span></div>
+    </a>
+    <a class="card" href="https://maxt1230.github.io/maxs-games-hub/rooftop-runner-nyc/" target="_blank" rel="noopener" data-title="Rooftop Runner NYC">
+      <span class="rank">#7</span>
+      <div class="art"><div class="emojiArt" style="background:linear-gradient(135deg,#0b2a4a,#ff8c1a)"><span>🏃</span><strong>ROOFTOP RUNNER NYC</strong></div></div>
+      <div class="body"><span class="genre">ACTION</span><h3>Rooftop Runner NYC</h3><p>Sprint NYC rooftops, wall-run and zipline</p><span class="play">▶ PLAY</span></div>
+    </a>
+    <a class="card" href="https://maxt1230.github.io/maxs-games-hub/home-run-derby-nyc/" target="_blank" rel="noopener" data-title="Home Run Derby NYC">
+      <span class="rank">#8</span>
+      <div class="art"><div class="emojiArt" style="background:linear-gradient(135deg,#14532d,#ffd23f)"><span>⚾</span><strong>HOME RUN DERBY NYC</strong></div></div>
+      <div class="body"><span class="genre">SPORTS</span><h3>Home Run Derby NYC</h3><p>Crush home runs over the NYC skyline</p><span class="play">▶ PLAY</span></div>
+    </a>
+    <a class="card" href="https://maxt1230.github.io/maxs-games-hub/alien-invasion/" target="_blank" rel="noopener" data-title="Alien Invasion">
+      <span class="rank">#9</span>
+      <div class="art"><div class="emojiArt" style="background:linear-gradient(135deg,#12002e,#7ef0d8)"><span>👽</span><strong>ALIEN INVASION</strong></div></div>
+      <div class="body"><span class="genre">ACTION</span><h3>Alien Invasion</h3><p>Jet defense vs saucer waves and the mothership</p><span class="play">▶ PLAY</span></div>
+    </a>
+    <a class="card" href="https://maxt1230.github.io/maxs-games-hub/wild-west-duel/" target="_blank" rel="noopener" data-title="Wild West Duel">
+      <span class="rank">#10</span>
+      <div class="art"><div class="emojiArt" style="background:linear-gradient(135deg,#2e1803,#ffb347)"><span>🤠</span><strong>WILD WEST DUEL</strong></div></div>
+      <div class="body"><span class="genre">ACTION</span><h3>Wild West Duel</h3><p>Quick-draw duels in a western town</p><span class="play">▶ PLAY</span></div>
+    </a>
+  </main>
+  <p class="foot">Want more? <a href="../">Browse all 104 games on Max's Games Hub →</a></p>
+</div>
+<script>
+(function(){
+  document.querySelectorAll('.card[data-title]').forEach(function(card){
+    card.addEventListener('click',function(){
+      try{
+        var key='mgh_recently_played_v1';
+        var titles=JSON.parse(localStorage.getItem(key)||'[]');
+        if(!Array.isArray(titles))titles=[];
+        var title=card.getAttribute('data-title');
+        titles=titles.filter(function(t){return t!==title;});
+        titles.unshift(title);
+        localStorage.setItem(key,JSON.stringify(titles.slice(0,8)));
+      }catch(e){}
+    });
+  });
+})();
+</script>
+</body>
+</html>
