@@ -3,32 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<!-- max-app-mode v1 -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#07070c">
-<style id="max-app-mode-css">
-html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-canvas,button,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-input,textarea,select{font-size:max(16px,1em)!important}
-button,[role="button"],input[type="button"],input[type="submit"]{min-height:48px!important;min-width:48px!important;box-sizing:border-box}
-</style>
-<script id="max-app-mode-js">
-(function(){if(window.__maxAppMode)return;window.__maxAppMode=1;
-var lastTap=0,fsTried=false;
-['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
-document.addEventListener('dblclick',function(e){if(!e.target.closest('input,textarea,select'))e.preventDefault();},{passive:false});
-document.addEventListener('touchend',function(e){var now=Date.now();var t=e.target;
-var interactive=t.closest&&t.closest('input,textarea,select,button,a,[role="button"],canvas');
-if(!interactive&&now-lastTap<350&&e.cancelable)e.preventDefault();lastTap=now;},{passive:false});
-document.addEventListener('click',function(e){if(fsTried)return;var b=e.target.closest&&e.target.closest('button,a,[role="button"]');
-if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))return;fsTried=true;
-try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
-})();
-</script>
-<!-- /max-app-mode v1 -->
-
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>Max Trivia</title>
@@ -42,7 +19,9 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   --ink:#fff;--muted:#b9c8f2;--yellow:#ffd21f;--orange:#ff7a1a;
   --blue:#2f7bff;--cyan:#2ee6ff;--green:#22c55e;--red:#ef4444;--line:rgba(255,255,255,.16);--panelSoft:rgba(7,18,46,.62);
 }
-html,body{margin:0;min-height:100%}
+html,body{margin:0;min-height:100%;overscroll-behavior-y:none}
+html{touch-action:manipulation}
+button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 body{
   font-family:"Archivo",system-ui,sans-serif;color:var(--ink);background:var(--bg);
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
@@ -90,7 +69,7 @@ h1 .y{color:var(--yellow)}
 }
 .seg button{
   flex:1;border:none;border-radius:13px;background:transparent;color:var(--muted);
-  font-weight:900;font-size:14.5px;padding:10px 4px;line-height:1.25;
+  font-weight:900;font-size:15px;padding:14px 4px;line-height:1.25;min-height:60px;
 }
 .seg button small{display:block;font-weight:700;font-size:11.5px;opacity:.85}
 .seg button.on{background:linear-gradient(180deg,#ffe14d,var(--yellow) 60%,#f5b800);color:#231a00;box-shadow:0 4px 14px rgba(0,0,0,.35)}
@@ -163,7 +142,7 @@ h1 .y{color:var(--yellow)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:640px;margin:0 auto 18px}
 .chip{
   border:2px solid var(--line);border-radius:99px;background:var(--panelSoft);color:var(--muted);
-  font-weight:900;font-size:14.5px;padding:11px 18px;
+  font-weight:900;font-size:15.5px;padding:14px 20px;min-height:56px;
 }
 .chip.on{background:linear-gradient(180deg,#ffe14d,var(--yellow) 60%,#f5b800);color:#231a00;border-color:var(--yellow)}
 .setupwrap{max-width:640px;margin:0 auto;text-align:center;padding-top:14px}
@@ -217,8 +196,8 @@ h1 .y{color:var(--yellow)}
 @media(min-width:640px){.answers{grid-template-columns:1fr 1fr}}
 .ans{
   display:flex;align-items:center;gap:12px;text-align:left;width:100%;
-  border:2px solid var(--line);border-radius:16px;padding:14px 14px;min-height:60px;
-  background:rgba(255,255,255,.06);color:#fff;font-size:17px;font-weight:800;line-height:1.3;
+  border:2px solid var(--line);border-radius:16px;padding:16px 15px;min-height:70px;
+  background:rgba(255,255,255,.06);color:#fff;font-size:18px;font-weight:800;line-height:1.3;
   transition:transform .1s,border-color .1s,background .1s;
 }
 .ans:hover:not(:disabled){border-color:var(--cyan);transform:translateY(-2px)}
@@ -241,7 +220,7 @@ h1 .y{color:var(--yellow)}
 .feedback .pts{color:var(--yellow);font-weight:900}
 .lifelines{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .life{
-  flex:1;min-width:104px;border:1.5px solid var(--line);border-radius:14px;padding:10px 8px;
+  flex:1;min-width:104px;border:1.5px solid var(--line);border-radius:14px;padding:15px 8px;min-height:64px;
   background:var(--panelSoft);color:#fff;font-weight:900;font-size:14px;
 }
 .life small{display:block;color:var(--muted);font-weight:700;font-size:11.5px;margin-top:2px}
@@ -386,7 +365,69 @@ body[data-theme="champion"]{--bg:#1a0505;--bg2:#330a0a;--panel:#471111;--panel2:
 .voicenote{text-align:center;color:var(--muted);font-weight:700;font-size:13.5px;line-height:1.5;margin-top:9px;max-width:560px;margin-left:auto;margin-right:auto}
 .soundrow{gap:9px;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- continue / pause / settings / stats ---------- */
+.continuecard{
+  max-width:640px;margin:0 auto 18px;border:2px solid var(--cyan);border-radius:20px;
+  padding:16px 18px;background:linear-gradient(120deg,rgba(46,230,255,.2),rgba(47,123,255,.14) 55%,var(--panel));
+}
+.continuecard .ctitle{font-family:"Bungee","Archivo",system-ui,sans-serif;font-size:20px;color:var(--cyan);line-height:1.15}
+.continuecard .cdesc{font-weight:800;color:#fff;line-height:1.5;margin:5px 0 4px;font-size:15.5px}
+.continuecard .bigbtn{margin-top:12px}
+.continuecard .ghostbtn{margin-top:9px;padding:11px}
+.quiztools{display:flex;gap:8px;margin-bottom:10px}
+.quiztools button{
+  flex:1;border:1.5px solid var(--line);border-radius:14px;background:var(--panelSoft);
+  color:#fff;font-weight:900;font-size:15px;padding:13px 8px;min-height:54px;
+}
+.quiztools button:hover{border-color:var(--yellow)}
+.pauseoverlay{
+  position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;
+  background:rgba(2,6,20,.82);backdrop-filter:blur(4px);
+}
+.pausebox{width:100%;max-width:420px;text-align:center;border:2px solid var(--line);border-radius:24px;
+  padding:26px 22px;background:linear-gradient(180deg,var(--panel2),var(--panel));box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.pausebox .picon{font-size:52px;line-height:1}
+.pausebox h2{font-family:"Bungee","Archivo",system-ui,sans-serif;font-size:34px;margin:8px 0 6px;color:var(--yellow)}
+.pausebox p{color:var(--muted);font-weight:700;line-height:1.55;margin:0 0 6px}
+.statsgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:640px;margin:0 auto}
+.statsgrid .cell{border:1.5px solid var(--line);border-radius:16px;background:var(--panelSoft);padding:12px 6px;text-align:center;min-width:0}
+.statsgrid .lab{font-size:10px;font-weight:900;letter-spacing:.1em;color:var(--muted)}
+.statsgrid .val{font-size:22px;font-weight:900;line-height:1.2;white-space:nowrap}
+@media(max-width:430px){.statsgrid{grid-template-columns:1fr 1fr}}
+.volrow{display:flex;align-items:center;gap:12px;justify-content:center;max-width:520px;margin:14px auto 0;
+  border:1.5px solid var(--line);border-radius:99px;background:var(--panelSoft);padding:10px 18px;font-weight:900;font-size:14px}
+.volrow input[type=range]{flex:1;min-width:0;height:36px;accent-color:var(--yellow)}
+.savecodewrap{margin-top:6px;text-align:left}
+.savecodewrap .ghostbtn{margin-top:9px}
+.scorepop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.scorepop{animation:none}}
 </style>
+<!-- max-app-mode v1 -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#07070c">
+<style id="max-app-mode-css">
+html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+canvas,button,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input,textarea,select{font-size:max(16px,1em)!important}
+button,[role="button"],input[type="button"],input[type="submit"]{min-height:48px!important;min-width:48px!important;box-sizing:border-box}
+</style>
+<script id="max-app-mode-js">
+(function(){if(window.__maxAppMode)return;window.__maxAppMode=1;
+var lastTap=0,fsTried=false;
+['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
+document.addEventListener('dblclick',function(e){if(!e.target.closest('input,textarea,select'))e.preventDefault();},{passive:false});
+document.addEventListener('touchend',function(e){var now=Date.now();var t=e.target;
+var interactive=t.closest&&t.closest('input,textarea,select,button,a,[role="button"],canvas');
+if(!interactive&&now-lastTap<350&&e.cancelable)e.preventDefault();lastTap=now;},{passive:false});
+document.addEventListener('click',function(e){if(fsTried)return;var b=e.target.closest&&e.target.closest('button,a,[role="button"]');
+if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))return;fsTried=true;
+try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
+})();
+</script>
 </head>
 <body>
 <canvas id="confetti"></canvas>
@@ -417,6 +458,20 @@ body[data-theme="champion"]{--bg:#1a0505;--bg2:#330a0a;--panel:#471111;--panel2:
       <p class="picklabel">PROFILE FRAME</p>
       <div class="swatches" id="frameswatches"></div>
       <div class="badgenote" id="profilenote"></div>
+      <div class="savecodewrap">
+        <p class="picklabel" style="margin-top:16px">SAVE-CODE BACKUP</p>
+        <textarea class="codebox" id="savecode" rows="2" placeholder="Your save code appears here — or paste one to load it" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+        <button class="ghostbtn" id="savecopybtn">Copy my save code</button>
+        <button class="ghostbtn" id="saveloadbtn">Load pasted save code</button>
+        <div class="errline" id="savecode-note" role="alert"></div>
+      </div>
+    </div>
+
+    <div class="continuecard hidden" id="continuecard">
+      <div class="ctitle">▶ CONTINUE YOUR RUN</div>
+      <div class="cdesc" id="continuedesc"></div>
+      <button class="bigbtn" id="continuebtn">CONTINUE →</button>
+      <button class="ghostbtn" id="discardbtn">Discard saved run</button>
     </div>
 
     <button class="daily" id="dailybtn">
@@ -499,6 +554,14 @@ body[data-theme="champion"]{--bg:#1a0505;--bg2:#330a0a;--panel:#471111;--panel2:
       </button>
     </div>
 
+    <h2 class="sec" style="max-width:640px;margin-left:auto;margin-right:auto">📊 YOUR STATS</h2>
+    <div class="statsgrid">
+      <div class="cell"><div class="lab">RUNS FINISHED</div><div class="val" id="stat-runs">0</div></div>
+      <div class="cell"><div class="lab">ACCURACY</div><div class="val" id="stat-acc">—</div></div>
+      <div class="cell"><div class="lab">QUESTIONS</div><div class="val" id="stat-qs">0</div></div>
+      <div class="cell"><div class="lab">BEST STREAK</div><div class="val" id="stat-streak">0</div></div>
+    </div>
+
     <h2 class="sec" style="max-width:640px;margin-left:auto;margin-right:auto">🏅 BADGES <span id="badgecount" style="color:var(--yellow)"></span></h2>
     <div class="badges" id="badgeshelf"></div>
     <div class="badgenote" id="badgenote"></div>
@@ -509,18 +572,31 @@ body[data-theme="champion"]{--bg:#1a0505;--bg2:#330a0a;--panel:#471111;--panel2:
       Category runs end with an optional <b>👑 Boss Final</b>: wager points on one hard question — win and gain the wager, miss and lose it.
       (Boss Final stays out of Daily, Battle, Lightning, Picture, Sound, Challenge and Tournament so those stay fair.)
       Finish a run to get a <b>Challenge code</b> a friend can paste to play your exact questions and beat your score — code-based, no account needed.
-      The <b>Daily Challenge</b> is the same 10 questions for everyone today. Keyboard works too: press <b>1–4</b> or <b>A–D</b>.
+      The <b>Daily Challenge</b> is the same 10 questions for everyone today. Keyboard works too: press <b>1–4</b> or <b>A–D</b>, <b>P</b> pauses.
+      Your run <b>autosaves every question</b> — refresh or close the page and hit <b>CONTINUE</b> on the menu to pick up exactly where you left off.
+      Back up XP, badges and stats anytime with a <b>save code</b> in 🎨 Customize.
     </div>
     <div class="bestline" id="bestline"></div>
     <div class="soundrow">
       <button class="soundbtn" id="soundbtn">Sound: ON</button>
       <button class="soundbtn" id="voicebtn">🎙️ Voice host: OFF</button>
+      <button class="soundbtn" id="vibbtn">📳 Vibration: ON</button>
+      <button class="soundbtn" id="fsbtn">⛶ Fullscreen</button>
+    </div>
+    <div class="volrow">
+      <label for="volslider">🔊 Volume</label>
+      <input type="range" id="volslider" min="0" max="100" step="1" value="80">
+      <span id="volpct">80%</span>
     </div>
     <div class="voicenote" id="voicenote"></div>
   </section>
 
   <!-- QUIZ -->
   <section id="quiz" class="hidden">
+    <div class="quiztools">
+      <button id="pausebtn">⏸ PAUSE</button>
+      <button id="quizfsbtn">⛶ FULLSCREEN</button>
+    </div>
     <div class="hud">
       <div class="cell"><div class="lab" id="hud-lab1">SCORE</div><div class="val" id="hud-score">0</div></div>
       <div class="cell"><div class="lab" id="hud-lab2">STREAK</div><div class="val streak" id="hud-streak">—</div></div>
@@ -619,6 +695,7 @@ body[data-theme="champion"]{--bg:#1a0505;--bg2:#330a0a;--panel:#471111;--panel2:
         <div class="chips" id="wagerchips"></div>
         <button class="ghostbtn" id="boss-skip">Skip the Boss — keep my score</button>
       </div>
+      <div class="quiztools"><button id="bosspausebtn">⏸ PAUSE</button></div>
       <div id="bossqwrap" class="hidden" style="text-align:left">
         <div class="bosstimer" id="bosstimer">20</div>
         <div class="qcard">
@@ -674,6 +751,16 @@ body[data-theme="champion"]{--bg:#1a0505;--bg2:#330a0a;--panel:#471111;--panel2:
     <button class="ghostbtn" id="menubtn">Back to menu</button>
   </section>
 
+  <div class="pauseoverlay hidden" id="pauseoverlay" role="dialog" aria-label="Paused">
+    <div class="pausebox">
+      <div class="picon" aria-hidden="true">⏸️</div>
+      <h2>PAUSED</h2>
+      <p id="pausesub">Timer frozen. Your run is autosaved — even if you close the page, CONTINUE will be waiting on the menu.</p>
+      <button class="bigbtn" id="resumebtn">▶ RESUME</button>
+      <button class="ghostbtn" id="pausequitbtn">Quit run</button>
+    </div>
+  </div>
+
 </main>
 
 <script>
@@ -687,13 +774,13 @@ var BANK = [
  {g:"games",c:"GAMES HUB",d:2,q:"Flappy Max joined the hub as which card?",ch:["The 5th","The 9th","The 12th","The 13th"],a:2,
   f:"Flappy Max is the hub's 12th card."},
  {g:"games",c:"GAMES HUB",d:2,q:"Which of these is a bonus “Even More Games :)” game, not one of the official 12?",ch:["Flappy Max","Flight Simulator","MAX BREAK","Five Nights at Max's"],a:1,
-  f:"Flight Simulator is a bonus game, along with FIFA 11v11, Subway Train Simulator, Max Kart 3D, Racing Sim GP, Space Exploration and Police Simulator."},
+  f:"Flight Simulator is a bonus game — the “Even More Games :)” section has grown to dozens of games beyond the official 12."},
  {g:"games",c:"GAMES HUB",d:3,q:"On Max's Games hub, what do account points reward?",ch:["In-game high scores","Hub actions, not in-game scores","Watching videos","Nothing — there are no points"],a:1,
   f:"Hub points are for hub actions only — in-game scores stay in the games."},
  {g:"games",c:"GAMES HUB",d:2,q:"What can a Max's Games hub account save for you?",ch:["Points and favorite games","Your homework","Free Robux","Nothing at all"],a:0,
   f:"Hub accounts save your points and favorites — you log in each visit and your stuff is still there."},
- {g:"games",c:"GAMES HUB",d:3,q:"Max picked a 13th game idea but stopped the build. What was it?",ch:["Max Snake","Whack-a-Bot","Max Pinball, with his face as the ball","Max Juggles"],a:2,
-  f:"Max Pinball — a full pinball table with Max's face as the ball. Still on the idea list for later."},
+ {g:"games",c:"GAMES HUB",d:3,q:"Which of these is a real game on Max's hub?",ch:["Max Snake","Whack-a-Bot","Max Pinball","Max Juggles"],a:2,
+  f:"Max Pinball is real — one of the many “Even More Games :)” on the hub, which now holds over 100 games."},
  {g:"games",c:"GAMES HUB",d:3,q:"Which game did Max describe as “not a game yet”?",ch:["The 5v5 soccer game","Flappy Max","Max Kart 3D","Space Exploration"],a:0,
   f:"The 5v5 soccer game — in Max's words, it's “not a game yet.”"},
  {g:"games",c:"MAX BREAK",d:1,q:"What kind of game is MAX BREAK?",ch:["A racing game","A brick-breaker with a paddle","A farming game","A card game"],a:1,
@@ -712,14 +799,14 @@ var BANK = [
   f:"@max_111403 → #11. Max confirmed: “11 is good.”"},
  {g:"games",c:"RACING SIM GP",d:3,q:"What funny label did Max keep in Racing Sim GP because it makes him laugh?",ch:["Max Turbo","Max Velocity","Max Overdrive","Max Legend"],a:1,
   f:"“Max Velocity” stays in the game because Max finds it funny."},
- {g:"games",c:"RACING SIM GP",d:3,q:"Which song plays in Racing Sim GP?",ch:["“Start That Fire”","“Night Drive”","“Final Lap”","“Sunset Run”"],a:0,
-  f:"“Start That Fire” by EWN & Whogaux — full volume in the menu, 75% in races."},
- {g:"games",c:"RACING SIM GP",d:3,q:"How big is Racing Sim GP's grid and calendar?",ch:["10 cars, 8 circuits","16 cars, 12 circuits","20 cars, 18 circuits","24 cars, 24 circuits"],a:2,
-  f:"20 cars across 18 circuits, with Q1–Q3 qualifying, weather, and a race engineer."},
+ {g:"games",c:"RACING SIM GP",d:3,q:"Who is Racing Sim GP's main sponsor?",ch:["Tempo Clothing","Velocity Shoes","Turbo Energy","Sunset Motors"],a:0,
+  f:"Tempo Clothing sponsors the game — there's even a TEMPO CUP championship."},
+ {g:"games",c:"RACING SIM GP",d:3,q:"How big is Racing Sim GP now?",ch:["4 modes, 18 tracks","14 modes, 70 tracks","8 modes, 40 tracks","20 modes, 100 tracks"],a:1,
+  f:"14 modes and 70 tracks — Formula, NASCAR ovals, Rally, Kart, Trucks and more, with weather and a race engineer."},
  {g:"games",c:"RACING SIM GP",d:2,q:"What speed unit does Racing Sim GP use by default?",ch:["KM/H","MPH","Knots","Light-years"],a:1,
   f:"MPH by default — with live rear-view mirrors and a race engineer on the radio."},
- {g:"games",c:"RACING SIM GP",d:3,q:"How do you keep your Racing Sim GP progress?",ch:["It autosaves to the cloud","Save codes","Screenshot your score","You can't — it resets"],a:1,
-  f:"Save codes for now — no autosave yet, so don't lose your code!"},
+ {g:"games",c:"RACING SIM GP",d:3,q:"How do you keep your Racing Sim GP progress?",ch:["It autosaves to the cloud","Device autosave plus save codes","Screenshot your score","You can't — it resets"],a:1,
+  f:"It autosaves on your device, with save codes as backup."},
  {g:"games",c:"RACING SIM GP",d:2,q:"What does the Racing Sim GP logo look like?",ch:["A red #1 on black","A blue #11 at sunset","A gold trophy","A checkered flag"],a:1,
   f:"The blue #11 sunset logo — it shows on the start screen and the hub card."},
  {g:"games",c:"SCALED AMERICA",d:2,q:"Scaled America Road Trip is featured on the hub — but what's its official status?",ch:["It's one of the official 12","It's featured, but not one of the official 12","It's the 13th official game","It replaced Flappy Max"],a:1,
@@ -1079,29 +1166,75 @@ var MODES = {
 var state = null;
 var selectedMode = "full";
 var battleCat = "mixed", battleLen = 10;
-var soundOn = true, audioCtx = null, bestScore = 0;
+var soundOn = true, audioCtx = null, masterGain = null, bestScore = 0;
 
 /* ---------- storage (graceful: session-only if refused) ---------- */
 var storeOK = false;
 var save = { badges:{}, daily:{lastDate:null, streak:0, best:0, lastScore:0, lastCorrect:0}, best:0,
-             xp:0, theme:"classic", frame:"starter", voice:false, name:"", champion:false };
+             xp:0, theme:"classic", frame:"starter", voice:false, name:"", champion:false,
+             sound:true, vibrate:true, volume:0.8,
+             stats:{runs:0, questions:0, correct:0, bestStreak:0, perfects:0},
+             prefs:{mode:"full", bcat:"mixed", blen:10}, tourney:null, run:null };
+function numOr(v, d, lo, hi){ v = (typeof v==="number" && isFinite(v)) ? v : d;
+  return Math.max(lo, Math.min(hi, v)); }
+function sanitizeSave(parsed){
+  var out = { badges:{}, daily:{lastDate:null, streak:0, best:0, lastScore:0, lastCorrect:0}, best:0,
+    xp:0, theme:"classic", frame:"starter", voice:false, name:"", champion:false,
+    sound:true, vibrate:true, volume:0.8,
+    stats:{runs:0, questions:0, correct:0, bestStreak:0, perfects:0},
+    prefs:{mode:"full", bcat:"mixed", blen:10}, tourney:null, run:null };
+  if(!parsed || typeof parsed!=="object") return out;
+  if(parsed.badges && typeof parsed.badges==="object")
+    Object.keys(parsed.badges).forEach(function(k){
+      if(typeof parsed.badges[k]==="string") out.badges[k] = parsed.badges[k].slice(0,24); });
+  if(parsed.daily && typeof parsed.daily==="object"){
+    var d = parsed.daily;
+    out.daily.lastDate = (typeof d.lastDate==="string" && /^\d{4}-\d{2}-\d{2}$/.test(d.lastDate)) ? d.lastDate : null;
+    out.daily.streak = Math.floor(numOr(d.streak,0,0,10000));
+    out.daily.best = Math.floor(numOr(d.best,0,0,10000));
+    out.daily.lastScore = Math.floor(numOr(d.lastScore,0,0,1e9));
+    out.daily.lastCorrect = Math.floor(numOr(d.lastCorrect,0,0,1000));
+  }
+  out.best = Math.floor(numOr(parsed.best,0,0,1e9));
+  out.xp = Math.floor(numOr(parsed.xp,0,0,1e9));
+  if(typeof parsed.theme==="string") out.theme = parsed.theme.slice(0,24);
+  if(typeof parsed.frame==="string") out.frame = parsed.frame.slice(0,24);
+  out.voice = !!parsed.voice;
+  if(typeof parsed.name==="string") out.name = parsed.name.slice(0,16);
+  out.champion = !!parsed.champion;
+  if(typeof parsed.sound==="boolean") out.sound = parsed.sound;
+  if(typeof parsed.vibrate==="boolean") out.vibrate = parsed.vibrate;
+  out.volume = numOr(parsed.volume,0.8,0,1);
+  if(parsed.stats && typeof parsed.stats==="object"){
+    out.stats.runs = Math.floor(numOr(parsed.stats.runs,0,0,1e7));
+    out.stats.questions = Math.floor(numOr(parsed.stats.questions,0,0,1e8));
+    out.stats.correct = Math.floor(numOr(parsed.stats.correct,0,0,1e8));
+    out.stats.bestStreak = Math.floor(numOr(parsed.stats.bestStreak,0,0,10000));
+    out.stats.perfects = Math.floor(numOr(parsed.stats.perfects,0,0,1e7));
+  }
+  if(parsed.prefs && typeof parsed.prefs==="object"){
+    if(["quick","full","hard"].indexOf(parsed.prefs.mode)>=0) out.prefs.mode = parsed.prefs.mode;
+    if(["games","max","content","roblox","mixed"].indexOf(parsed.prefs.bcat)>=0) out.prefs.bcat = parsed.prefs.bcat;
+    if(parsed.prefs.blen===10 || parsed.prefs.blen===20) out.prefs.blen = parsed.prefs.blen;
+  }
+  if(parsed.tourney && typeof parsed.tourney==="object"){
+    var t = parsed.tourney;
+    out.tourney = { stage:Math.floor(numOr(t.stage,0,0,4)),
+      results:Array.isArray(t.results) ? t.results.slice(0,5).map(function(r){
+        return (r && typeof r==="object")
+          ? {won:!!r.won, correct:Math.floor(numOr(r.correct,0,0,4)),
+             score:Math.floor(numOr(r.score,0,0,1e9))} : null; }) : [],
+      totalScore:Math.floor(numOr(t.totalScore,0,0,1e9)),
+      totalCorrect:Math.floor(numOr(t.totalCorrect,0,0,1000)),
+      champion:!!t.champion, eliminated:!!t.eliminated };
+  }
+  if(parsed.run && typeof parsed.run==="object" && parsed.run.v===1) out.run = parsed.run;
+  return out;
+}
 (function loadSave(){
   try{
     var raw = localStorage.getItem("maxtrivia-v1");
-    if(raw){
-      var parsed = JSON.parse(raw);
-      if(parsed && typeof parsed==="object"){
-        if(parsed.badges) save.badges = parsed.badges;
-        if(parsed.daily) save.daily = parsed.daily;
-        if(parsed.best) save.best = parsed.best;
-        if(typeof parsed.xp==="number" && parsed.xp>=0) save.xp = parsed.xp;
-        if(typeof parsed.theme==="string") save.theme = parsed.theme;
-        if(typeof parsed.frame==="string") save.frame = parsed.frame;
-        if(typeof parsed.voice==="boolean") save.voice = parsed.voice;
-        if(typeof parsed.name==="string") save.name = parsed.name.slice(0,16);
-        if(parsed.champion) save.champion = true;
-      }
-    }
+    if(raw) save = sanitizeSave(JSON.parse(raw));
     localStorage.setItem("maxtrivia-v1", JSON.stringify(save)); /* probe writability */
     storeOK = true;
   }catch(e){ storeOK = false; }
@@ -1251,22 +1384,76 @@ function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random
 function poolFor(cat){ return cat==="mixed" ? BANK.slice() : BANK.filter(function(q){ return q.g===cat; }); }
 function P(){ return state.kind==="battle" ? state.players[state.turn] : state; }
 
-function beep(freq, dur, type, when){
+function ensureCtx(){
+  if(!audioCtx){
+    audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = save.volume;
+    var comp = audioCtx.createDynamicsCompressor();
+    masterGain.connect(comp); comp.connect(audioCtx.destination);
+  }
+  if(audioCtx.state==="suspended") audioCtx.resume();
+  return audioCtx;
+}
+function beep(freq, dur, type, when, vol, slideTo, pan){
   if(!soundOn) return;
   try{
-    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==="suspended") audioCtx.resume();
+    ensureCtx();
     var t = audioCtx.currentTime + (when||0);
     var o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = type||"sine"; o.frequency.value = freq;
-    g.gain.setValueAtTime(.16,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
-    o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+dur);
+    o.type = type||"sine"; o.frequency.setValueAtTime(freq, t);
+    if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30,slideTo), t+dur);
+    g.gain.setValueAtTime(vol||.16,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    var out = g;
+    if(pan && audioCtx.createStereoPanner){
+      var pn = audioCtx.createStereoPanner(); pn.pan.value = pan;
+      g.connect(pn); out = pn;
+    }
+    o.connect(g); out.connect(masterGain); o.start(t); o.stop(t+dur+.05);
   }catch(e){}
 }
-function sndGood(){ beep(660,.14,"sine",0); beep(880,.18,"sine",.1); beep(1320,.22,"sine",.2); }
-function sndBad(){ beep(220,.25,"sawtooth",0); beep(160,.3,"sawtooth",.12); }
-function sndTick(){ beep(1100,.05,"square",0); }
-function sndFanfare(){ [523,659,784,1046,784,1046].forEach(function(f,i){ beep(f,.28,"triangle",i*.14); }); }
+function noiseHit(delay, dur, vol, freq, pan){
+  if(!soundOn) return;
+  try{
+    ensureCtx();
+    var t = audioCtx.currentTime + delay;
+    var len = Math.max(1, Math.floor(audioCtx.sampleRate*dur));
+    var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    var data = buf.getChannelData(0);
+    for(var i=0;i<len;i++) data[i] = (Math.random()*2-1) * (1 - i/len);
+    var src = audioCtx.createBufferSource(); src.buffer = buf;
+    var f = audioCtx.createBiquadFilter(); f.type="bandpass"; f.frequency.value = freq||1600; f.Q.value = .8;
+    var g = audioCtx.createGain();
+    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    var out = g;
+    if(pan && audioCtx.createStereoPanner){
+      var pn = audioCtx.createStereoPanner(); pn.pan.value = pan;
+      g.connect(pn); out = pn;
+    }
+    src.connect(f); f.connect(g); out.connect(masterGain);
+    src.start(t); src.stop(t+dur+.05);
+  }catch(e){}
+}
+function buzz(pattern){
+  try{ if(save.vibrate && navigator.vibrate) navigator.vibrate(pattern); }catch(e){}
+}
+function sndGood(streak){
+  beep(660,.14,"sine",0,.16,0,-.3); beep(880,.18,"sine",.09,.16,0,0);
+  beep(1320,.24,"sine",.18,.15,0,.3); beep(1760,.3,"triangle",.27,.1,0,.15);
+  noiseHit(.02,.18,.05,4200,.2);
+  if(streak>=3){ noiseHit(0,.45,.1,900,0); beep(523,.4,"sawtooth",0,.05,1046,0); }
+}
+function sndBad(){
+  beep(220,.28,"sawtooth",0,.13,150,-.2); beep(155,.38,"sawtooth",.13,.13,98,.2);
+  beep(70,.35,"sine",0,.18,45,0); noiseHit(0,.2,.06,500,0);
+}
+function sndTick(urgent){ beep(urgent?1500:1100,.05,"square",0,urgent?.1:.07); }
+function sndLife(){ [990,1320,1760].forEach(function(f,i){ beep(f,.16,"triangle",i*.08,.13,0,(i-1)*.4); }); }
+function sndFanfare(){
+  [523,659,784,1046,784,1046,1318].forEach(function(f,i){ beep(f,.3,"triangle",i*.14,.16,0,(i%2? .35 : -.35)); });
+  [262,330,392,523].forEach(function(f,i){ beep(f,.5,"sine",i*.14,.09,0,0); });
+  noiseHit(.55,.5,.06,5200,0); noiseHit(.8,.6,.05,6400,.3);
+}
 
 function show(id){
   ["start","quiz","results","battle-setup","handoff","challenge-setup","boss","tourney"].forEach(function(s){
@@ -1275,7 +1462,7 @@ function show(id){
   window.scrollTo(0,0);
 }
 function renderStart(){
-  renderDaily(); renderBadges(); renderProfile();
+  renderDaily(); renderBadges(); renderProfile(); renderStats(); renderContinue();
   $("bestline").textContent = bestScore>0
     ? (storeOK ? "Best score on this device: " : "Session best: ") + bestScore.toLocaleString() + " pts"
     : "";
@@ -1290,10 +1477,12 @@ function newState(kind, cat, mode, modeKey, qs){
     players:null, turn:0, dailyKey:null, choiceOrders:[], presetOrders:null,
     preBossScore:null, bossQ:null, bossResult:null, bossSkipped:false,
     challenge:null, tourneyStage:null, tourneyWon:false, tourneyRecorded:false,
-    championWin:false, xpAwarded:false, hintTimer:null
+    championWin:false, xpAwarded:false, hintTimer:null, phase:"quiz", gone:[],
+    hintShown:false, statsRecorded:false, finished:false, endAt:0
   };
 }
 function begin(){
+  requestWake();
   $("lifelines").classList.toggle("hidden", !state.mode.lifelines);
   var labels = state.kind==="battle"
     ? ["PLAYER 1","TURN","PLAYER 2","TIME"]
@@ -1351,6 +1540,7 @@ function startBattle(){
 }
 function showHandoff(){
   state.turn = state.idx % 2;
+  state.phase = "handoff";
   var p1 = state.players[0], p2 = state.players[1];
   $("handoff-title").textContent = state.idx===0
     ? "PLAYER 1, YOU'RE UP!"
@@ -1361,12 +1551,16 @@ function showHandoff(){
     " pts · Player 2: " + p2.score.toLocaleString() + " pts";
   $("handoff-btn").textContent = "I'M PLAYER " + (state.turn+1) + " — GO!";
   show("handoff");
+  checkpoint();
 }
 
 /* ---------- quiz flow ---------- */
 function renderQ(){
   var q = state.qs[state.idx];
   state.answered = false;
+  state.phase = "quiz";
+  state.gone = [];
+  state.hintShown = false;
   state.timeLeft = state.mode.time;
   state.totalTime = state.mode.time;
   if(state.kind==="battle") state.turn = state.idx % 2;
@@ -1424,7 +1618,7 @@ function renderQ(){
     b.addEventListener("click", function(){ answer(choiceIdx, b); });
     box.appendChild(b);
   });
-  updateHud(); updateLifelines(); startTimer();
+  updateHud(); updateLifelines(); startTimer(); checkpoint();
   if(q.sound){
     speak("Sound clue " + (state.idx+1) + ". Tap play, listen, and guess which of Max's games this is.");
   } else {
@@ -1463,12 +1657,17 @@ function updateLifelines(){
 
 function startTimer(){
   clearInterval(state.timer);
+  state.endAt = Date.now() + state.timeLeft*1000;
   paintTimer();
   var lastWhole = Math.ceil(state.timeLeft);
   state.timer = setInterval(function(){
-    state.timeLeft = Math.max(0, state.timeLeft - 0.1);
+    state.timeLeft = Math.max(0, (state.endAt - Date.now())/1000);
     var whole = Math.ceil(state.timeLeft);
-    if(whole !== lastWhole){ lastWhole = whole; if(whole<=5 && whole>0) sndTick(); }
+    if(whole !== lastWhole){
+      lastWhole = whole;
+      if(whole<=5 && whole>0) sndTick(whole<=3);
+      checkpoint();
+    }
     paintTimer(); updateHud();
     if(state.timeLeft<=0){ clearInterval(state.timer); timeout(); }
   },100);
@@ -1509,16 +1708,18 @@ function answer(choiceIdx, btn){
     var streakBonus = Math.min(50, (p.streak-1)*10);
     pts = (100 + speedBonus + streakBonus) * state.mode.mult;
     p.score += pts;
-    sndGood();
+    sndGood(p.streak);
+    buzz(p.streak>=3 ? [30,30,70] : 25);
     if(p.streak>=3) burst(26);
+    var hs = $("hud-score"); hs.classList.remove("scorepop"); void hs.offsetWidth; hs.classList.add("scorepop");
   } else {
     p.streak = 0;
-    sndBad();
+    sndBad(); buzz([70,40,70]);
   }
   state.log.push({q:q, picked:choiceIdx, right:right, pts:pts,
                   player: state.kind==="battle" ? state.turn : null});
   showFeedback(right, pts, false);
-  updateHud(); updateLifelines();
+  updateHud(); updateLifelines(); checkpoint();
 }
 
 function timeout(){
@@ -1532,8 +1733,9 @@ function timeout(){
   sndBad();
   state.log.push({q:q, picked:-1, right:false, pts:0,
                   player: state.kind==="battle" ? state.turn : null});
+  buzz([70,40,70]);
   showFeedback(false, 0, true);
-  updateHud(); updateLifelines();
+  updateHud(); updateLifelines(); checkpoint();
 }
 
 function nextLabel(){
@@ -1604,6 +1806,13 @@ function rankFor(pct){
 function finish(){
   clearInterval(state.timer);
   clearTimeout(state.autoTimer);
+  state.finished = true;
+  state.phase = "results";
+  save.run = null;
+  recordStats();
+  persist();
+  paused = false; $("pauseoverlay").classList.add("hidden");
+  releaseWake();
   var total = state.qs.length;
   var dailyFresh = false;
   if(state.kind==="daily") dailyFresh = recordDaily();
@@ -1812,7 +2021,7 @@ function finish(){
     rv.appendChild(d);
   });
   show("results");
-  renderDaily(); renderBadges(); renderProfile();
+  renderDaily(); renderBadges(); renderProfile(); renderStats(); renderContinue();
   speak(r[0].replace(/[^\w !?.,']/g,"") + " " +
     (state.kind==="battle"
       ? "Player 1 " + state.players[0].score + " points. Player 2 " + state.players[1].score + " points."
@@ -1821,7 +2030,7 @@ function finish(){
   var celebrate = state.kind==="battle"
     ? state.players[0].score!==state.players[1].score
     : pct>=0.6;
-  if(celebrate || freshBadges.length){ sndFanfare(); burst(140); }
+  if(celebrate || freshBadges.length){ sndFanfare(); burst(140); buzz([40,60,40,60,140]); }
   else { beep(523,.2,"triangle",0); beep(659,.25,"triangle",.15); }
 }
 
@@ -2065,11 +2274,7 @@ function updateVoiceBtn(){
 /* ================= sound clues (synthesized motifs) ================= */
 var motifNodes = [];
 function ensureAudio(){
-  try{
-    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==="suspended") audioCtx.resume();
-    return true;
-  }catch(e){ return false; }
+  try{ ensureCtx(); return true; }catch(e){ return false; }
 }
 function stopMotif(){
   motifNodes.forEach(function(n){ try{ n.stop(); }catch(e){} try{ n.disconnect(); }catch(e){} });
@@ -2083,7 +2288,7 @@ function mtone(freq, delay, dur, type, vol, slideTo){
   if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30,slideTo), t+dur);
   g.gain.setValueAtTime(vol||.14, t);
   g.gain.exponentialRampToValueAtTime(.001, t+dur);
-  o.connect(g); g.connect(audioCtx.destination);
+  o.connect(g); g.connect(masterGain);
   o.start(t); o.stop(t+dur+.05);
   motifNodes.push(o);
 }
@@ -2098,7 +2303,7 @@ function mnoise(delay, dur, vol, freq){
   var g = audioCtx.createGain();
   g.gain.setValueAtTime(vol||.12, t);
   g.gain.exponentialRampToValueAtTime(.001, t+dur);
-  src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+  src.connect(f); f.connect(g); g.connect(masterGain);
   src.start(t); src.stop(t+dur+.05);
   motifNodes.push(src);
 }
@@ -2196,8 +2401,13 @@ function decodeChallenge(code){
     if(typeof payload.cat!=="string" || !CATS[payload.cat]) payload.cat = "mixed";
     if(typeof payload.mode!=="string") payload.mode = "full";
     if(payload.orders !== undefined){
-      if(!Array.isArray(payload.orders) || payload.orders.length!==payload.qs.length)
-        payload.orders = undefined;
+      var ordersOk = Array.isArray(payload.orders) && payload.orders.length===payload.qs.length;
+      if(ordersOk){
+        for(var oi=0; oi<payload.orders.length; oi++){
+          if(!validOrder(payload.orders[oi], bank[payload.qs[oi]].ch.length)){ ordersOk = false; break; }
+        }
+      }
+      if(!ordersOk) payload.orders = undefined;
     }
     return payload;
   }catch(e){ return null; }
@@ -2236,14 +2446,26 @@ function startChallenge(payload){
   begin();
 }
 function copyToClipboard(txt, btn, doneLabel){
+  var old = btn.textContent;
   function done(){
-    var old = btn.textContent;
     btn.textContent = doneLabel || "Copied!";
     setTimeout(function(){ btn.textContent = old; }, 1800);
   }
+  function fallback(){
+    try{
+      var ta = document.createElement("textarea");
+      ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      if(ok){ done(); return; }
+    }catch(e){}
+    btn.textContent = "Copy failed — select the text manually";
+    setTimeout(function(){ btn.textContent = old; }, 2600);
+  }
   if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(done, function(){ btn.textContent = txt; });
-  } else { btn.textContent = txt; }
+    navigator.clipboard.writeText(txt).then(done, fallback);
+  } else { fallback(); }
 }
 function renderChallengePanel(){
   var panel = $("challengepanel");
@@ -2284,13 +2506,17 @@ function renderChallengePanel(){
 }
 
 /* ================= Boss Final ================= */
-var bossTimer = null, bossActive = false, bossAnswered = false, bossWager = 0, bossTimeLeft = 20;
-function openBoss(){
-  state.preBossScore = state.score;
-  var pool = poolFor(state.cat).filter(function(q){ return q.d===3 && state.qs.indexOf(q)<0; });
-  if(!pool.length) pool = BANK.filter(function(q){ return q.d===3 && state.qs.indexOf(q)<0; });
-  if(!pool.length) pool = BANK.filter(function(q){ return state.qs.indexOf(q)<0; });
-  state.bossQ = pool[Math.floor(Math.random()*pool.length)];
+var bossTimer = null, bossActive = false, bossAnswered = false, bossWager = 0, bossTimeLeft = 20, bossEndAt = 0;
+function openBoss(presetQ){
+  if(state.preBossScore===null || state.preBossScore===undefined) state.preBossScore = state.score;
+  if(presetQ){ state.bossQ = presetQ; }
+  else {
+    var pool = poolFor(state.cat).filter(function(q){ return q.d===3 && state.qs.indexOf(q)<0; });
+    if(!pool.length) pool = BANK.filter(function(q){ return q.d===3 && state.qs.indexOf(q)<0; });
+    if(!pool.length) pool = BANK.filter(function(q){ return state.qs.indexOf(q)<0; });
+    state.bossQ = pool[Math.floor(Math.random()*pool.length)];
+  }
+  state.phase = "boss-wager";
   bossActive = false; bossAnswered = false;
   $("bossqwrap").classList.add("hidden");
   $("bosswager").classList.remove("hidden");
@@ -2313,11 +2539,16 @@ function openBoss(){
     b.addEventListener("click", function(){ startBoss(w); });
     chips.appendChild(b);
   });
+  $("bosspausebtn").classList.add("hidden");
   show("boss");
+  checkpoint();
   speak("Boss Final! You have " + state.score + " points. Pick your wager, or skip the Boss and keep your score.");
 }
-function startBoss(wager){
-  bossWager = wager; bossActive = true; bossAnswered = false; bossTimeLeft = 20;
+function startBoss(wager, presetOrder, presetTime){
+  bossWager = wager; bossActive = true; bossAnswered = false;
+  bossTimeLeft = (typeof presetTime==="number" && presetTime>0) ? presetTime : 20;
+  state.phase = "boss-q";
+  $("bosspausebtn").classList.remove("hidden");
   var q = state.bossQ;
   $("bosswager").classList.add("hidden");
   $("bossqwrap").classList.remove("hidden");
@@ -2326,7 +2557,8 @@ function startBoss(wager){
   $("bosscat").textContent = q.c;
   $("bosswagerlabel").textContent = wager===0 ? "FOR GLORY" : "WAGER " + wager.toLocaleString() + " PTS";
   $("bossqtext").textContent = q.q;
-  var order = shuffle(q.ch.map(function(_,i){ return i; }));
+  var order = validOrder(presetOrder, q.ch.length)
+    ? presetOrder.slice() : shuffle(q.ch.map(function(_,i){ return i; }));
   state.bossOrder = order;
   var box = $("bossanswers"); box.innerHTML = "";
   var letters = ["A","B","C","D"];
@@ -2340,14 +2572,52 @@ function startBoss(wager){
     box.appendChild(b);
   });
   paintBossTimer();
+  startBossTimer();
+  checkpoint();
+  speak("Boss question. " + q.q + " " +
+    order.map(function(ci,pos){ return letters[pos] + ". " + q.ch[ci] + "."; }).join(" "));
+}
+function startBossTimer(){
   clearInterval(bossTimer);
+  bossEndAt = Date.now() + bossTimeLeft*1000;
+  var lastWhole = Math.ceil(bossTimeLeft);
   bossTimer = setInterval(function(){
-    bossTimeLeft = Math.max(0, bossTimeLeft - 0.1);
+    bossTimeLeft = Math.max(0, (bossEndAt - Date.now())/1000);
+    var whole = Math.ceil(bossTimeLeft);
+    if(whole !== lastWhole){
+      lastWhole = whole;
+      if(whole<=5 && whole>0) sndTick(whole<=3);
+      checkpoint();
+    }
     paintBossTimer();
     if(bossTimeLeft<=0){ clearInterval(bossTimer); answerBoss(-1); }
   },100);
-  speak("Boss question. " + q.q + " " +
-    order.map(function(ci,pos){ return letters[pos] + ". " + q.ch[ci] + "."; }).join(" "));
+}
+function paintBossResult(won, delta, picked){
+  var q = state.bossQ;
+  var btns = $("bossanswers").children;
+  for(var i=0;i<btns.length;i++){
+    var b = btns[i], ci = +b.dataset.choice;
+    b.disabled = true;
+    if(ci===q.a) b.classList.add("correct");
+    else if(ci===picked) b.classList.add("wrong");
+    else b.classList.add("dim");
+  }
+  var fb = $("bossfeedback");
+  fb.className = "feedback " + (won ? "good" : "bad");
+  fb.innerHTML = "";
+  var h = document.createElement("div"); h.className="fhead";
+  h.textContent = won ? "👑 BOSS BEATEN!" : (picked===-1 ? "⏰ TIME'S UP — BOSS WINS!" : "👑 THE BOSS WINS!");
+  var par = document.createElement("div");
+  var sp = document.createElement("span"); sp.className="pts";
+  sp.textContent = (won ? "+" : "") + delta.toLocaleString() + " pts" +
+    (won ? ". " : " · Answer: " + q.ch[q.a] + ". ");
+  par.appendChild(sp);
+  par.appendChild(document.createTextNode(q.f));
+  fb.appendChild(h); fb.appendChild(par);
+  fb.classList.remove("hidden");
+  $("bossdone").classList.remove("hidden");
+  $("bosspausebtn").classList.add("hidden");
 }
 function paintBossTimer(){
   var el = $("bosstimer");
@@ -2365,30 +2635,11 @@ function answerBoss(choiceIdx){
   state.bossResult = {wager:bossWager, won:won, delta:delta, picked:choiceIdx};
   state.log.push({q:q, picked:choiceIdx, right:won, pts:delta, player:null,
                   boss:true, wager:bossWager});
-  var btns = $("bossanswers").children;
-  for(var i=0;i<btns.length;i++){
-    var b = btns[i], ci = +b.dataset.choice;
-    b.disabled = true;
-    if(ci===q.a) b.classList.add("correct");
-    else if(ci===choiceIdx) b.classList.add("wrong");
-    else b.classList.add("dim");
-  }
-  var fb = $("bossfeedback");
-  fb.className = "feedback " + (won ? "good" : "bad");
-  fb.innerHTML = "";
-  var h = document.createElement("div"); h.className="fhead";
-  h.textContent = won ? "👑 BOSS BEATEN!" : (choiceIdx===-1 ? "⏰ TIME'S UP — BOSS WINS!" : "👑 THE BOSS WINS!");
-  var par = document.createElement("div");
-  var sp = document.createElement("span"); sp.className="pts";
-  sp.textContent = (won ? "+" : "") + delta.toLocaleString() + " pts" +
-    (won ? ". " : " · Answer: " + q.ch[q.a] + ". ");
-  par.appendChild(sp);
-  par.appendChild(document.createTextNode(q.f));
-  fb.appendChild(h); fb.appendChild(par);
-  fb.classList.remove("hidden");
-  $("bossdone").classList.remove("hidden");
+  state.phase = "boss-done";
+  paintBossResult(won, delta, choiceIdx);
   $("bossdone").focus({preventScroll:true});
-  if(won){ sndFanfare(); burst(90); } else { sndBad(); }
+  if(won){ sndFanfare(); burst(90); buzz([40,60,140]); } else { sndBad(); buzz([70,40,70]); }
+  checkpoint();
   speak(won ? "Boss beaten! Plus " + delta + " points."
             : "The Boss wins. The answer was " + q.ch[q.a] + ".");
 }
@@ -2402,9 +2653,19 @@ var TOURNEY_STAGES = [
  {name:"FINAL",        cat:"mixed",   opp:"AI Max"}
 ];
 var tourney = null;
-function startTournament(){
+function freshTourney(){
   tourney = {stage:0, results:[], totalScore:0, totalCorrect:0,
              champion:false, eliminated:false};
+  save.tourney = tourney; persist();
+}
+function startTournament(){
+  var t = save.tourney;
+  if(t && (t.champion || t.stage>0 || t.eliminated ||
+           (t.results||[]).some(function(r){ return !!r; }))){
+    tourney = t;
+  } else {
+    freshTourney();
+  }
   renderTourney();
   show("tourney");
   speak("Tournament! Win five category matches to become Max Trivia Champion. First up, the Quarterfinal against Hub Rookie.");
@@ -2462,7 +2723,7 @@ function renderTourney(){
   });
 }
 function playTourneyMatch(){
-  if(tourney.champion){ startTournament(); return; }
+  if(tourney.champion){ freshTourney(); renderTourney(); show("tourney"); return; }
   tourney.eliminated = false;
   var stg = TOURNEY_STAGES[tourney.stage];
   var qs = shuffle(poolFor(stg.cat)).slice(0,4);
@@ -2493,8 +2754,437 @@ function recordTourneyMatch(){
     tourney.eliminated = true;
     tourney.stage = state.tourneyStage;
   }
+  save.tourney = tourney; persist();
 }
 
+
+/* ================= autosave / continue / pause / stats / save codes ================= */
+var paused = false;
+function validOrder(order, n){
+  if(!Array.isArray(order) || order.length!==n) return false;
+  var seen = {};
+  for(var i=0;i<order.length;i++){
+    var v = order[i];
+    if(typeof v!=="number" || v%1!==0 || v<0 || v>=n || seen[v]) return false;
+    seen[v] = true;
+  }
+  return true;
+}
+function checkpoint(){
+  if(!state || state.finished || state.phase==="results") return;
+  try{
+    var bankId = bankIdForState();
+    var bank = bankFor(bankId);
+    var indices = state.qs.map(function(q){ return bank.indexOf(q); });
+    if(indices.indexOf(-1)>=0) return;
+    var timeLeft = state.timeLeft;
+    if(!state.answered && state.endAt) timeLeft = Math.max(0,(state.endAt-Date.now())/1000);
+    var bTime = bossTimeLeft;
+    if(bossActive && bossEndAt) bTime = Math.max(0,(bossEndAt-Date.now())/1000);
+    save.run = {
+      v:1, savedAt:Date.now(), kind:state.kind, cat:state.cat, modeKey:state.modeKey,
+      mode:{time:state.mode.time, mult:state.mode.mult, lifelines:!!state.mode.lifelines,
+            label:state.mode.label},
+      bank:bankId, qs:indices, idx:state.idx, phase:state.phase,
+      score:state.score, correct:state.correct, streak:state.streak,
+      bestStreak:state.bestStreak, answered:!!state.answered,
+      timeLeft:timeLeft, totalTime:state.totalTime,
+      life:{fifty:!!state.life.fifty, time:!!state.life.time, skip:!!state.life.skip},
+      gone:(state.gone||[]).slice(), hintShown:!!state.hintShown,
+      log:state.log.map(function(e){
+        var eb = e.boss ? BANK : bank;
+        return {i:eb.indexOf(e.q), picked:e.picked, right:!!e.right, pts:e.pts,
+                player:(e.player===undefined?null:e.player), boss:!!e.boss,
+                wager:e.wager||0};
+      }),
+      players:state.players, turn:state.turn, dailyKey:state.dailyKey,
+      choiceOrders:state.choiceOrders, presetOrders:state.presetOrders,
+      preBossScore:state.preBossScore,
+      bossQ:state.bossQ ? BANK.indexOf(state.bossQ) : -1,
+      bossResult:state.bossResult, bossSkipped:!!state.bossSkipped,
+      bossWager:bossWager, bossOrder:state.bossOrder||null, bossTimeLeft:bTime,
+      challenge:state.challenge ? {target:state.challenge.target, name:state.challenge.name,
+        payload:state.challenge.payload, catLabel:state.challenge.catLabel,
+        modeLabel:state.challenge.modeLabel} : null,
+      tourneyStage:state.tourneyStage, tourneyWon:!!state.tourneyWon,
+      championWin:!!state.championWin,
+      tourney:(state.kind==="tournament" ? tourney : save.tourney)
+    };
+    persist();
+  }catch(e){}
+}
+function restoreRun(){
+  var d = save.run;
+  function fail(){ save.run = null; persist(); renderContinue();
+    beep(220,.18,"sawtooth",0); return false; }
+  if(!d || d.v!==1) return fail();
+  var kinds = ["solo","daily","picture","lightning","battle","sound","challenge","tournament"];
+  if(kinds.indexOf(d.kind)<0 || !CATS[d.cat]) return fail();
+  if(["B","P","T","S"].indexOf(d.bank)<0) return fail();
+  var bank = bankFor(d.bank);
+  if(!Array.isArray(d.qs) || !d.qs.length || d.qs.length>25) return fail();
+  for(var i=0;i<d.qs.length;i++){
+    if(typeof d.qs[i]!=="number" || d.qs[i]%1!==0 || d.qs[i]<0 || d.qs[i]>=bank.length) return fail();
+  }
+  var idx = Math.floor(numOr(d.idx,0,0,d.qs.length-1));
+  var mode = { time:numOr(d.mode && d.mode.time,20,3,90),
+               mult:(d.mode && d.mode.mult===2) ? 2 : 1,
+               lifelines:!!(d.mode && d.mode.lifelines),
+               label:(d.mode && typeof d.mode.label==="string") ? d.mode.label.slice(0,40) : "Run" };
+  var qs = d.qs.map(function(n){ return bank[n]; });
+  state = newState(d.kind, d.cat, mode,
+    (typeof d.modeKey==="string" ? d.modeKey.slice(0,24) : d.kind), qs);
+  state.idx = idx;
+  state.score = Math.floor(numOr(d.score,0,0,1e9));
+  state.correct = Math.floor(numOr(d.correct,0,0,1000));
+  state.streak = Math.floor(numOr(d.streak,0,0,1000));
+  state.bestStreak = Math.floor(numOr(d.bestStreak,0,0,1000));
+  state.answered = !!d.answered;
+  state.life = { fifty:!(d.life && d.life.fifty===false),
+                 time:!(d.life && d.life.time===false),
+                 skip:!(d.life && d.life.skip===false) };
+  state.turn = (d.turn===1) ? 1 : 0;
+  state.dailyKey = (typeof d.dailyKey==="string") ? d.dailyKey : null;
+  if(d.kind==="battle"){
+    if(!Array.isArray(d.players) || d.players.length!==2) return fail();
+    state.players = d.players.map(function(pl){
+      pl = (pl && typeof pl==="object") ? pl : {};
+      return { score:Math.floor(numOr(pl.score,0,0,1e9)),
+               correct:Math.floor(numOr(pl.correct,0,0,1000)),
+               streak:Math.floor(numOr(pl.streak,0,0,1000)),
+               bestStreak:Math.floor(numOr(pl.bestStreak,0,0,1000)) };
+    });
+  }
+  state.log = (Array.isArray(d.log) ? d.log : []).filter(function(e){
+    return e && typeof e==="object" && typeof e.i==="number" && e.i>=0 &&
+      e.i < (e.boss ? BANK.length : bank.length);
+  }).map(function(e){
+    return { q:(e.boss ? BANK : bank)[e.i],
+             picked:(typeof e.picked==="number" ? e.picked : -1),
+             right:!!e.right, pts:numOr(e.pts,0,-1e9,1e9),
+             player:(e.player===0||e.player===1) ? e.player : null,
+             boss:!!e.boss, wager:numOr(e.wager,0,0,1e9) };
+  });
+  var choiceOrders = [];
+  for(var ci=0; ci<qs.length; ci++){
+    var co = Array.isArray(d.choiceOrders) ? d.choiceOrders[ci] : null;
+    var po = Array.isArray(d.presetOrders) ? d.presetOrders[ci] : null;
+    choiceOrders[ci] = validOrder(co, qs[ci].ch.length) ? co.slice() : undefined;
+    if(validOrder(po, qs[ci].ch.length) && !choiceOrders[ci]) choiceOrders[ci] = po.slice();
+  }
+  state.choiceOrders = choiceOrders;
+  state.presetOrders = choiceOrders;
+  state.preBossScore = (typeof d.preBossScore==="number") ? d.preBossScore : null;
+  state.bossQ = (typeof d.bossQ==="number" && d.bossQ>=0 && d.bossQ<BANK.length)
+    ? BANK[d.bossQ] : null;
+  state.bossResult = (d.bossResult && typeof d.bossResult==="object") ? d.bossResult : null;
+  state.bossSkipped = !!d.bossSkipped;
+  state.tourneyStage = (typeof d.tourneyStage==="number") ? d.tourneyStage : null;
+  state.tourneyWon = !!d.tourneyWon;
+  state.championWin = !!d.championWin;
+  if(d.kind==="challenge"){
+    if(!d.challenge || typeof d.challenge.target!=="number") return fail();
+    state.challenge = { target:Math.floor(d.challenge.target),
+      name:String(d.challenge.name||"A challenger").slice(0,16),
+      payload:d.challenge.payload,
+      catLabel:String(d.challenge.catLabel||"Challenge").slice(0,40),
+      modeLabel:String(d.challenge.modeLabel||mode.label).slice(0,40) };
+  }
+  if(d.tourney && typeof d.tourney==="object"){
+    tourney = sanitizeSave({tourney:d.tourney}).tourney;
+    save.tourney = tourney;
+  }
+  paused = false; $("pauseoverlay").classList.add("hidden");
+  requestWake();
+  beep(880,.14,"triangle",0);
+  var phase = d.phase;
+  if(phase==="boss-wager" && state.bossQ){ openBoss(state.bossQ); return true; }
+  if(phase==="boss-q" && state.bossQ){
+    openBoss(state.bossQ);
+    startBoss(numOr(d.bossWager,0,0,1e9), d.bossOrder, numOr(d.bossTimeLeft,20,1,60));
+    return true;
+  }
+  if(phase==="boss-done" && state.bossQ && state.bossResult){
+    openBoss(state.bossQ);
+    bossWager = numOr(d.bossWager,0,0,1e9);
+    bossActive = false; bossAnswered = true; bossTimeLeft = numOr(d.bossTimeLeft,0,0,60);
+    state.phase = "boss-done";
+    $("bosswager").classList.add("hidden");
+    $("bossqwrap").classList.remove("hidden");
+    $("bosscat").textContent = state.bossQ.c;
+    $("bosswagerlabel").textContent = bossWager===0 ? "FOR GLORY"
+      : "WAGER " + bossWager.toLocaleString() + " PTS";
+    $("bossqtext").textContent = state.bossQ.q;
+    var order = validOrder(d.bossOrder, state.bossQ.ch.length)
+      ? d.bossOrder : state.bossQ.ch.map(function(_,n){ return n; });
+    state.bossOrder = order;
+    var box = $("bossanswers"); box.innerHTML = "";
+    var letters = ["A","B","C","D"];
+    order.forEach(function(choiceIdx, pos){
+      var b = document.createElement("button");
+      b.className = "ans"; b.dataset.choice = choiceIdx;
+      var L = document.createElement("span"); L.className="letter"; L.textContent = letters[pos];
+      var T = document.createElement("span"); T.textContent = state.bossQ.ch[choiceIdx];
+      b.appendChild(L); b.appendChild(T);
+      box.appendChild(b);
+    });
+    paintBossTimer();
+    paintBossResult(!!state.bossResult.won, numOr(state.bossResult.delta,0,-1e9,1e9),
+                    (typeof state.bossResult.picked==="number" ? state.bossResult.picked : -1));
+    checkpoint();
+    return true;
+  }
+  /* quiz / handoff */
+  $("lifelines").classList.toggle("hidden", !state.mode.lifelines);
+  var labels = state.kind==="battle"
+    ? ["PLAYER 1","TURN","PLAYER 2","TIME"] : ["SCORE","STREAK","CORRECT","TIME"];
+  $("hud-lab1").textContent = labels[0]; $("hud-lab2").textContent = labels[1];
+  $("hud-lab3").textContent = labels[2]; $("hud-lab4").textContent = labels[3];
+  if(phase==="handoff" && state.kind==="battle"){ showHandoff(); return true; }
+  show("quiz");
+  renderQ();
+  state.timeLeft = Math.max(0.5, numOr(d.timeLeft, mode.time, 0, 120));
+  state.totalTime = Math.max(state.timeLeft, numOr(d.totalTime, mode.time, 1, 180));
+  state.gone = (Array.isArray(d.gone) ? d.gone : []).filter(function(n){
+    return typeof n==="number" && n>=0 && n<qs[idx].ch.length; });
+  var btns = $("answers").children;
+  for(var gi=0; gi<btns.length; gi++){
+    if(state.gone.indexOf(+btns[gi].dataset.choice)>=0){
+      btns[gi].classList.add("gone"); btns[gi].disabled = true;
+    }
+  }
+  if(d.hintShown && qs[idx].sound){
+    state.hintShown = true;
+    clearTimeout(state.hintTimer);
+    $("hinttext").classList.remove("hidden");
+    $("cluehint").disabled = true;
+    $("cluehint").textContent = "💡 Hint shown";
+  }
+  if(state.answered){
+    clearInterval(state.timer);
+    var last = state.log[state.log.length-1];
+    if(last && !last.boss){
+      lockAnswers(qs[idx].a, last.picked);
+      if(last.picked===-2){
+        var fb = $("feedback");
+        fb.className = "feedback bad"; fb.innerHTML = "";
+        var h = document.createElement("div"); h.className="fhead";
+        h.textContent = (state.kind==="battle" ? "PLAYER " + (state.turn+1) + " — " : "") + "SKIPPED";
+        var par = document.createElement("div");
+        var sp = document.createElement("span"); sp.className="pts";
+        sp.textContent = "Answer: " + qs[idx].ch[qs[idx].a] + ". ";
+        par.appendChild(sp); par.appendChild(document.createTextNode(qs[idx].f));
+        fb.appendChild(h); fb.appendChild(par);
+        fb.classList.remove("hidden");
+        var nb = $("nextbtn"); nb.textContent = nextLabel(); nb.classList.remove("hidden");
+      } else {
+        showFeedback(last.right, last.pts, last.picked===-1);
+        if(state.kind==="lightning"){
+          clearTimeout(state.autoTimer);
+          var nb2 = $("nextbtn"); nb2.textContent = nextLabel(); nb2.classList.remove("hidden");
+        }
+      }
+    } else {
+      state.answered = false; startTimer();
+    }
+  } else {
+    startTimer();
+  }
+  paintTimer(); updateHud(); updateLifelines(); checkpoint();
+  return true;
+}
+function runDesc(d){
+  var kindLabel = {solo:CATS[d.cat].label + " · " + (d.mode.label||"Run"),
+    daily:"Daily Challenge", picture:"Picture Round", lightning:"Lightning Round",
+    battle:"2-Player Battle · " + CATS[d.cat].label, sound:"Sound Clues",
+    challenge:"Challenge vs " + ((d.challenge && d.challenge.name) || "a friend"),
+    tournament:"Tournament match"}[d.kind] || "Run";
+  if(d.phase==="boss-wager") return kindLabel + " — Boss Final wager waiting · " +
+    Math.floor(numOr(d.score,0,0,1e9)).toLocaleString() + " pts";
+  if(d.phase==="boss-q" || d.phase==="boss-done") return kindLabel + " — Boss Final · " +
+    Math.floor(numOr(d.score,0,0,1e9)).toLocaleString() + " pts";
+  var scoreBit = d.kind==="battle" && Array.isArray(d.players)
+    ? "P1 " + Math.floor(numOr(d.players[0] && d.players[0].score,0,0,1e9)).toLocaleString() +
+      " · P2 " + Math.floor(numOr(d.players[1] && d.players[1].score,0,0,1e9)).toLocaleString() + " pts"
+    : Math.floor(numOr(d.score,0,0,1e9)).toLocaleString() + " pts";
+  return kindLabel + " — Question " + (Math.floor(numOr(d.idx,0,0,99))+1) + " of " +
+    (Array.isArray(d.qs) ? d.qs.length : "?") + " · " + scoreBit +
+    (storeOK ? " · autosaved on this device" : " · autosaved this session");
+}
+function renderContinue(){
+  var card = $("continuecard");
+  if(save.run && save.run.v===1){
+    $("continuedesc").textContent = runDesc(save.run);
+    $("continuebtn").textContent = "CONTINUE →";
+    $("discardbtn").textContent = "Discard saved run";
+    card.classList.remove("hidden");
+    return;
+  }
+  var t = save.tourney;
+  if(t && !t.champion && (t.stage>0 || t.eliminated ||
+      (t.results||[]).some(function(r){ return !!r; }))){
+    var stg = TOURNEY_STAGES[Math.min(4,t.stage)];
+    $("continuedesc").textContent = "Tournament in progress — " + stg.name + " vs " + stg.opp +
+      " (" + CATS[stg.cat].label + ") · " + t.totalScore.toLocaleString() + " tournament pts";
+    $("continuebtn").textContent = "CONTINUE TOURNAMENT →";
+    $("discardbtn").textContent = "Discard tournament";
+    card.classList.remove("hidden");
+    return;
+  }
+  card.classList.add("hidden");
+}
+function recordStats(){
+  if(state.statsRecorded) return;
+  state.statsRecorded = true;
+  var st = save.stats;
+  st.runs++;
+  st.questions += state.qs.length;
+  var corr = state.kind==="battle"
+    ? state.players[0].correct + state.players[1].correct : state.correct;
+  st.correct += corr;
+  var bs = state.kind==="battle"
+    ? Math.max(state.players[0].bestStreak, state.players[1].bestStreak)
+    : state.bestStreak;
+  st.bestStreak = Math.max(st.bestStreak, bs);
+  if(state.kind!=="battle" && state.qs.length>=8 && state.correct===state.qs.length)
+    st.perfects++;
+}
+function renderStats(){
+  var st = save.stats;
+  $("stat-runs").textContent = st.runs.toLocaleString();
+  $("stat-qs").textContent = st.questions.toLocaleString();
+  $("stat-streak").textContent = st.bestStreak.toLocaleString();
+  $("stat-acc").textContent = st.questions>0
+    ? Math.round(st.correct/st.questions*100) + "%" : "—";
+}
+/* pause / auto-pause */
+function pauseGame(){
+  if(paused) return;
+  var inQuiz = !$("quiz").classList.contains("hidden") && state && !state.finished;
+  var inBoss = !$("boss").classList.contains("hidden") && bossActive && !bossAnswered;
+  if(!inQuiz && !inBoss) return;
+  if(inQuiz && !state.answered){
+    state.timeLeft = Math.max(0,(state.endAt-Date.now())/1000);
+    clearInterval(state.timer);
+    clearTimeout(state.hintTimer);
+  }
+  if(inQuiz && state.answered) clearTimeout(state.autoTimer);
+  if(inBoss){
+    bossTimeLeft = Math.max(0,(bossEndAt-Date.now())/1000);
+    clearInterval(bossTimer);
+  }
+  stopMotif(); cancelSpeech();
+  paused = true;
+  $("pauseoverlay").classList.remove("hidden");
+  buzz(15); beep(520,.12,"triangle",0);
+  checkpoint();
+}
+function resumeGame(){
+  if(!paused) return;
+  paused = false;
+  $("pauseoverlay").classList.add("hidden");
+  beep(880,.12,"triangle",0);
+  requestWake();
+  if(!$("boss").classList.contains("hidden") && bossActive && !bossAnswered){
+    startBossTimer(); return;
+  }
+  if(!$("quiz").classList.contains("hidden") && state){
+    if(!state.answered){
+      startTimer();
+      var q = state.qs[state.idx];
+      if(q && q.sound && !state.hintShown){
+        clearTimeout(state.hintTimer);
+        var idxAt = state.idx;
+        state.hintTimer = setTimeout(function(){
+          if(state && state.idx===idxAt && !state.answered && !paused){
+            var hb = $("cluehint");
+            hb.disabled = false; hb.textContent = "💡 Show hint";
+          }
+        }, 3000);
+      }
+    } else if(state.kind==="lightning"){
+      clearTimeout(state.autoTimer);
+      state.autoTimer = setTimeout(next, 900);
+    }
+  }
+}
+/* wake lock + fullscreen (app mode) */
+var wakeLock = null;
+function requestWake(){
+  try{
+    if(navigator.wakeLock && !wakeLock){
+      navigator.wakeLock.request("screen").then(function(w){
+        wakeLock = w;
+        w.addEventListener("release", function(){ wakeLock = null; });
+      }).catch(function(){});
+    }
+  }catch(e){}
+}
+function releaseWake(){
+  try{ if(wakeLock){ wakeLock.release(); wakeLock = null; } }catch(e){}
+}
+function toggleFullscreen(){
+  try{
+    if(document.fullscreenElement){ document.exitFullscreen(); }
+    else if(document.documentElement.requestFullscreen){
+      var r = document.documentElement.requestFullscreen();
+      if(r && r.catch) r.catch(function(){});
+    }
+  }catch(e){}
+}
+document.addEventListener("fullscreenchange", function(){
+  var label = document.fullscreenElement ? "⛶ Exit fullscreen" : "⛶ Fullscreen";
+  $("fsbtn").textContent = label;
+  $("quizfsbtn").textContent = document.fullscreenElement ? "⛶ EXIT FULLSCREEN" : "⛶ FULLSCREEN";
+});
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden){
+    checkpoint();
+    if((!$("quiz").classList.contains("hidden") && state && !state.answered) ||
+       (!$("boss").classList.contains("hidden") && bossActive && !bossAnswered))
+      pauseGame();
+  } else if(!paused &&
+      ((!$("quiz").classList.contains("hidden") && state) ||
+       (!$("boss").classList.contains("hidden") && bossActive))){
+    requestWake();
+  }
+});
+window.addEventListener("pagehide", checkpoint);
+window.addEventListener("beforeunload", checkpoint);
+document.addEventListener("gesturestart", function(e){ e.preventDefault(); });
+/* save-code backup */
+function b64encode(str){
+  return btoa(unescape(encodeURIComponent(str)))
+    .replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function b64decode(b64){
+  var s = b64.replace(/-/g,"+").replace(/_/g,"/");
+  while(s.length%4) s += "=";
+  return decodeURIComponent(escape(atob(s)));
+}
+function makeSaveCode(){
+  var body = b64encode(JSON.stringify(save));
+  return "MAXTSAVE1." + body + "." + fnv(body);
+}
+function parseSaveCode(code){
+  try{
+    if(typeof code!=="string") return null;
+    var parts = code.trim().split(".");
+    if(parts.length!==3 || parts[0]!=="MAXTSAVE1") return null;
+    if(fnv(parts[1]) !== parts[2].toLowerCase()) return null;
+    var parsed = JSON.parse(b64decode(parts[1]));
+    if(!parsed || typeof parsed!=="object") return null;
+    return sanitizeSave(parsed);
+  }catch(e){ return null; }
+}
+function applySettingsUI(){
+  $("soundbtn").textContent = "Sound: " + (soundOn ? "ON" : "OFF");
+  $("vibbtn").textContent = "📳 Vibration: " + (save.vibrate ? "ON" : "OFF");
+  var pct = Math.round(save.volume*100);
+  $("volslider").value = pct;
+  $("volpct").textContent = pct + "%";
+  if(masterGain) masterGain.gain.value = save.volume;
+}
 
 /* wiring */
 document.querySelectorAll("[data-count]").forEach(function(el){
@@ -2503,6 +3193,7 @@ document.querySelectorAll("[data-count]").forEach(function(el){
 document.querySelectorAll("#modeseg button").forEach(function(b){
   b.addEventListener("click", function(){
     selectedMode = b.dataset.mode;
+    save.prefs.mode = selectedMode; persist();
     document.querySelectorAll("#modeseg button").forEach(function(x){ x.classList.toggle("on", x===b); });
     beep(660,.1,"triangle",0);
   });
@@ -2518,6 +3209,7 @@ $("battleback").addEventListener("click", function(){ renderStart(); show("start
 document.querySelectorAll("[data-bcat]").forEach(function(b){
   b.addEventListener("click", function(){
     battleCat = b.dataset.bcat;
+    save.prefs.bcat = battleCat; persist();
     document.querySelectorAll("[data-bcat]").forEach(function(x){ x.classList.toggle("on", x===b); });
     beep(660,.1,"triangle",0);
   });
@@ -2525,6 +3217,7 @@ document.querySelectorAll("[data-bcat]").forEach(function(b){
 document.querySelectorAll("[data-blen]").forEach(function(b){
   b.addEventListener("click", function(){
     battleLen = +b.dataset.blen;
+    save.prefs.blen = battleLen; persist();
     document.querySelectorAll("[data-blen]").forEach(function(x){ x.classList.toggle("on", x===b); });
     beep(660,.1,"triangle",0);
   });
@@ -2536,8 +3229,11 @@ $("handoff-btn").addEventListener("click", function(){
 });
 function quitToMenu(){
   if(state){ clearInterval(state.timer); clearTimeout(state.autoTimer); clearTimeout(state.hintTimer); }
-  clearInterval(bossTimer);
+  clearInterval(bossTimer); bossActive = false;
   stopMotif(); cancelSpeech();
+  paused = false; $("pauseoverlay").classList.add("hidden");
+  save.run = null; persist();
+  releaseWake();
   renderStart(); show("start");
 }
 $("handoff-quit").addEventListener("click", quitToMenu);
@@ -2557,16 +3253,97 @@ $("againbtn").addEventListener("click", function(){
 $("menubtn").addEventListener("click", quitToMenu);
 $("soundbtn").addEventListener("click", function(){
   soundOn = !soundOn;
-  this.textContent = "Sound: " + (soundOn ? "ON" : "OFF");
+  save.sound = soundOn; persist();
+  applySettingsUI();
   if(soundOn) beep(880,.12,"sine",0);
 });
+$("vibbtn").addEventListener("click", function(){
+  save.vibrate = !save.vibrate; persist();
+  applySettingsUI();
+  if(save.vibrate) buzz(30);
+  beep(760,.1,"triangle",0);
+});
+$("volslider").addEventListener("input", function(){
+  save.volume = (+this.value)/100;
+  $("volpct").textContent = this.value + "%";
+  if(masterGain) masterGain.gain.value = save.volume;
+});
+$("volslider").addEventListener("change", function(){
+  persist();
+  if(soundOn) beep(880,.14,"sine",0);
+});
+$("fsbtn").addEventListener("click", toggleFullscreen);
+$("quizfsbtn").addEventListener("click", toggleFullscreen);
+$("pausebtn").addEventListener("click", pauseGame);
+$("bosspausebtn").addEventListener("click", pauseGame);
+$("resumebtn").addEventListener("click", resumeGame);
+$("pausequitbtn").addEventListener("click", quitToMenu);
+$("continuebtn").addEventListener("click", function(){
+  if(save.run && save.run.v===1){ restoreRun(); return; }
+  if(save.tourney){
+    tourney = save.tourney;
+    beep(880,.14,"triangle",0);
+    renderTourney(); show("tourney");
+  }
+});
+$("discardbtn").addEventListener("click", function(){
+  if(save.run && save.run.v===1){ save.run = null; }
+  else { save.tourney = null; tourney = null; }
+  persist(); renderContinue();
+  beep(440,.12,"triangle",0);
+});
+var saveLoadArmed = null;
+$("savecopybtn").addEventListener("click", function(){
+  var code = makeSaveCode();
+  $("savecode").value = code;
+  $("savecode-note").textContent =
+    "Save code ready — it carries XP, badges, stats, Daily streak, settings" +
+    (save.run ? ", your autosaved run" : "") + " and tournament progress.";
+  copyToClipboard(code, this, "Save code copied!");
+});
+$("saveloadbtn").addEventListener("click", function(){
+  var code = $("savecode").value;
+  var loaded = parseSaveCode(code);
+  if(!loaded){
+    saveLoadArmed = null;
+    $("savecode-note").textContent =
+      "That save code doesn't check out — paste the whole code (it starts with MAXTSAVE1.) and try again.";
+    beep(220,.18,"sawtooth",0);
+    return;
+  }
+  if(saveLoadArmed !== code){
+    saveLoadArmed = code;
+    $("savecode-note").textContent =
+      "⚠️ Loading replaces everything on this device (Level " + levelFor(loaded.xp) + ", " +
+      loaded.xp.toLocaleString() + " XP, " + Object.keys(loaded.badges).length +
+      " badges). Tap Load again to confirm.";
+    beep(660,.12,"triangle",0);
+    setTimeout(function(){ if(saveLoadArmed===code) saveLoadArmed = null; }, 6000);
+    return;
+  }
+  saveLoadArmed = null;
+  save = loaded;
+  bestScore = save.best || 0;
+  soundOn = save.sound;
+  voiceOn = !!save.voice && speechAvailable();
+  tourney = save.tourney;
+  selectedMode = save.prefs.mode; battleCat = save.prefs.bcat; battleLen = save.prefs.blen;
+  applyPrefsUI(); applySettingsUI(); updateVoiceBtn();
+  persist(); renderStart();
+  $("savecode-note").textContent = "✅ Save loaded — Level " + levelFor(save.xp) + ", " +
+    save.xp.toLocaleString() + " XP. Welcome back!";
+  sndFanfare(); buzz([30,40,80]);
+});
+function applyPrefsUI(){
+  document.querySelectorAll("#modeseg button").forEach(function(x){
+    x.classList.toggle("on", x.dataset.mode===selectedMode); });
+  document.querySelectorAll("[data-bcat]").forEach(function(x){
+    x.classList.toggle("on", x.dataset.bcat===battleCat); });
+  document.querySelectorAll("[data-blen]").forEach(function(x){
+    x.classList.toggle("on", +x.dataset.blen===battleLen); });
+}
 $("copybtn").addEventListener("click", function(){
-  var txt = copyText();
-  var btn = this;
-  function done(){ btn.textContent = "Copied!"; setTimeout(function(){ btn.textContent="Copy my score"; },1800); }
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(done, function(){ btn.textContent = txt; });
-  } else { btn.textContent = txt; }
+  copyToClipboard(copyText(), this, "Copied!");
 });
 $("life-fifty").addEventListener("click", function(){
   if(!state.life.fifty || state.answered) return;
@@ -2574,19 +3351,20 @@ $("life-fifty").addEventListener("click", function(){
   if(q.ch.length<4) return;
   state.life.fifty = false;
   var wrong = shuffle(q.ch.map(function(_,i){return i;}).filter(function(i){ return i!==q.a; })).slice(0,2);
+  state.gone = wrong.slice();
   var btns = $("answers").children;
   for(var i=0;i<btns.length;i++){
     if(wrong.indexOf(+btns[i].dataset.choice) >= 0){ btns[i].classList.add("gone"); btns[i].disabled = true; }
   }
-  beep(990,.12,"sine",0);
-  updateLifelines();
+  sndLife(); buzz(20);
+  updateLifelines(); checkpoint();
 });
 $("life-time").addEventListener("click", function(){
   if(!state.life.time || state.answered) return;
   state.life.time = false;
-  state.timeLeft += 10; state.totalTime += 10;
-  paintTimer(); updateHud(); updateLifelines();
-  beep(990,.12,"sine",0);
+  state.timeLeft += 10; state.totalTime += 10; state.endAt += 10000;
+  paintTimer(); updateHud(); updateLifelines(); checkpoint();
+  sndLife(); buzz(20);
 });
 $("life-skip").addEventListener("click", function(){
   if(!state.life.skip || state.answered) return;
@@ -2599,6 +3377,7 @@ $("life-skip").addEventListener("click", function(){
   lockAnswers(q.a, -1);
   state.log.push({q:q, picked:-2, right:false, pts:0,
                   player: state.kind==="battle" ? state.turn : null});
+  buzz(30);
   var fb = $("feedback");
   fb.className = "feedback bad";
   fb.innerHTML = "";
@@ -2612,10 +3391,19 @@ $("life-skip").addEventListener("click", function(){
   var nb = $("nextbtn");
   nb.textContent = nextLabel();
   nb.classList.remove("hidden");
-  updateLifelines();
+  updateLifelines(); checkpoint();
   speak("Skipped. The answer was " + q.ch[q.a] + ".");
 });
 document.addEventListener("keydown", function(e){
+  var tag = (e.target && e.target.tagName) || "";
+  if(tag==="INPUT" || tag==="TEXTAREA" || tag==="SELECT") return;
+  if(e.key==="p" || e.key==="P" || e.key==="Escape"){
+    if(paused){ resumeGame(); }
+    else if((!$("quiz").classList.contains("hidden") && state) ||
+            (!$("boss").classList.contains("hidden") && bossActive)){ pauseGame(); }
+    return;
+  }
+  if(paused) return;
   if(!$("boss").classList.contains("hidden") && bossActive && !bossAnswered){
     var bmap = {"1":0,"2":1,"3":2,"4":3,"a":0,"b":1,"c":2,"d":3};
     var bpos = bmap[e.key.toLowerCase()];
@@ -2628,10 +3416,12 @@ document.addEventListener("keydown", function(e){
   if($("quiz").classList.contains("hidden") || !state) return;
   if(state.answered){
     if((e.key==="Enter" || e.key===" ") && !$("nextbtn").classList.contains("hidden")){
+      if(document.activeElement === $("nextbtn")) return; /* native click advances once */
       e.preventDefault(); next();
     }
     return;
   }
+  if(e.repeat) return;
   var q = state.qs[state.idx];
   if(q.tf && (e.key.toLowerCase()==="t" || e.key.toLowerCase()==="f")){
     answer(e.key.toLowerCase()==="t" ? 0 : 1, null);
@@ -2697,12 +3487,14 @@ $("clueplay").addEventListener("click", function(){
     $("cluenote").textContent =
       "🔇 Audio couldn't play in this browser, so here's the hint instead — the round is still fully playable.";
     $("hinttext").classList.remove("hidden");
+    state.hintShown = true; checkpoint();
     $("cluehint").disabled = true;
     $("cluehint").textContent = "💡 Hint shown";
   }
 });
 $("cluehint").addEventListener("click", function(){
   if(!state || state.answered) return;
+  state.hintShown = true; checkpoint();
   $("hinttext").classList.remove("hidden");
   this.disabled = true;
   this.textContent = "💡 Hint shown";
@@ -2735,6 +3527,10 @@ $("voicebtn").addEventListener("click", function(){
 
 /* init */
 PICBANK.forEach(function(q){ var im = new Image(); im.src = q.img; });
+soundOn = save.sound;
+selectedMode = save.prefs.mode; battleCat = save.prefs.bcat; battleLen = save.prefs.blen;
+tourney = save.tourney;
+applyPrefsUI(); applySettingsUI();
 voiceOn = !!save.voice && speechAvailable();
 if(save.voice && !speechAvailable())
   $("voicenote").textContent = "🎙️ Voice host isn't available in this browser, so it's off — the game plays exactly the same without it.";
