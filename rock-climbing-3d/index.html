@@ -39,20 +39,30 @@ button:active{transform:scale(.96)}
 #progWrap.on{display:block}
 #progFill{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,#ff7a1a,#ffd94d);border-radius:8px;height:0%}
 #progFlag{position:absolute;top:-26px;right:-6px;font-size:19px}
-#toast{position:absolute;left:50%;top:21%;transform:translateX(-50%) scale(.9);background:rgba(10,15,24,.85);border:2px solid #ffb02e;color:#fff;font-weight:900;font-size:19px;padding:12px 22px;border-radius:18px;opacity:0;pointer-events:none;transition:.22s;z-index:8;text-align:center;white-space:nowrap}
+#toast{position:absolute;left:50%;top:21%;transform:translateX(-50%) scale(.9);background:rgba(10,15,24,.85);border:2px solid #ffb02e;color:#fff;font-weight:900;font-size:19px;padding:12px 22px;border-radius:18px;opacity:0;pointer-events:none;transition:.22s;z-index:8;text-align:center;max-width:92vw}
+#flowPill{display:none;margin-top:7px;background:linear-gradient(90deg,#ff7a1a,#ffb02e);color:#231300;font-weight:900;font-size:13.5px;padding:6px 12px;border-radius:999px;max-width:max-content}
+#flowPill.on{display:block}
+input[type=range]{accent-color:#ff8a1e;width:150px;height:34px;vertical-align:middle;touch-action:auto}
+.overlay{touch-action:pan-y}
+button{touch-action:manipulation}
+.volrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;font-weight:900}
 #toast.show{opacity:1;transform:translateX(-50%) scale(1)}
-#hint{position:absolute;left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 118px);transform:translateX(-50%);background:rgba(10,15,24,.75);padding:9px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:5;display:none;white-space:nowrap}
+#hint{position:absolute;left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 196px);transform:translateX(-50%);background:rgba(10,15,24,.75);padding:9px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:5;display:none;white-space:nowrap}
 #hint.on{display:block}
 /* ---------- bottom controls ---------- */
 #controls{position:absolute;left:0;right:0;bottom:0;z-index:6;display:none;justify-content:space-between;align-items:flex-end;gap:10px;padding:10px 14px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px);pointer-events:none}
 #controls.on{display:flex}
-.pad{display:flex;gap:10px;pointer-events:auto}
-.bigbtn{width:76px;height:76px;border-radius:24px;background:rgba(16,24,38,.86);border:2px solid rgba(255,255,255,.35);font-size:32px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.pad{display:flex;gap:10px;pointer-events:auto;align-items:flex-end}
+.pad.col{flex-direction:column;align-items:flex-end}
+.bigbtn{width:min(20vw,88px);height:min(20vw,88px);border-radius:24px;background:rgba(16,24,38,.86);border:2px solid rgba(255,255,255,.35);font-size:34px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.4)}
 .bigbtn small{font-size:10px;letter-spacing:.14em;color:#cfe3ff;font-weight:900}
-#btnUp{background:linear-gradient(180deg,#ff8a1e,#f06400);border-color:#ffc37a;width:88px;height:88px;font-size:38px}
+#btnUp{background:linear-gradient(180deg,#ff8a1e,#f06400);border-color:#ffc37a;width:min(23vw,100px);height:min(23vw,100px);font-size:40px}
 #btnChalk{background:linear-gradient(180deg,#f4f7fb,#c9d6e8);color:#16233a;border-color:#fff}
 #btnChalk small{color:#42557a}
 #btnChalk:disabled{opacity:.45}
+#btnDyno{background:linear-gradient(180deg,#7b4dff,#5326c9);border-color:#c4aaff;width:min(20vw,88px);height:min(16vw,72px);font-size:26px}
+#btnDyno.armed{background:linear-gradient(180deg,#ffb02e,#ff7a1a);border-color:#fff;color:#231300;box-shadow:0 0 0 4px rgba(255,176,46,.45),0 8px 22px rgba(0,0,0,.45)}
+#btnDyno.armed small{color:#5a3400}
 /* ---------- overlays ---------- */
 .overlay{position:absolute;inset:0;z-index:10;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,rgba(8,12,20,.55),rgba(8,12,20,.88) 55%);padding:calc(env(safe-area-inset-top,0px) + 18px) 16px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 22px)}
 .overlay.on{display:block}
@@ -94,7 +104,7 @@ h2{font-size:20px;font-weight:900;letter-spacing:.06em;margin:20px 0 10px;color:
 .stat b{font-size:23px;display:block}
 .stat span{font-size:11px;letter-spacing:.12em;color:#9db8dd;font-weight:900}
 textarea{width:100%;min-height:92px;border-radius:16px;border:2px solid rgba(255,255,255,.3);background:#0a101c;color:#fff;font-family:monospace;font-size:12px;padding:12px;margin:10px 0}
-@media (max-width:560px){.bigbtn{width:68px;height:68px}#btnUp{width:80px;height:80px}.grid{grid-template-columns:1fr 1fr}.card{min-height:118px;padding:13px}.card h3{font-size:17px;padding-right:32px}
+@media (max-width:560px){.grid{grid-template-columns:1fr 1fr}.card{min-height:118px;padding:13px}.card h3{font-size:17px;padding-right:32px}#controls{padding-left:9px;padding-right:9px;gap:6px}.pad{gap:7px}
 #hud{padding-left:8px;padding-right:8px}.hudrow{gap:6px}.pill{padding:6px 9px;border-radius:13px}
 #routeName{font-size:13px}#timer{font-size:11.5px}#heightBig{font-size:19px}#heightBig small{font-size:11px}
 #coinPill{font-size:14px}.iconbtn{width:46px;height:46px;font-size:19px;border-radius:13px}}
@@ -141,6 +151,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
     <div id="stamLabel"><span>STAMINA</span><span id="chalkPips"></span></div>
     <div id="stamBar"><div id="stamFill"></div></div>
   </div>
+  <div id="flowPill">🔥 FLOW ×2</div>
 </div>
 <div id="progWrap"><div id="progFlag">⚑</div><div id="progFill"></div></div>
 <div id="toast"></div>
@@ -152,7 +163,8 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
     <button class="bigbtn" id="btnUp" aria-label="Climb up">▲<small>CLIMB</small></button>
     <button class="bigbtn" id="btnRight" aria-label="Climb right">▶<small>RIGHT</small></button>
   </div>
-  <div class="pad">
+  <div class="pad col">
+    <button class="bigbtn" id="btnDyno" aria-label="Dyno leap to a far hold">🚀<small>DYNO</small></button>
     <button class="bigbtn" id="btnChalk" aria-label="Use chalk">✋<small>CHALK</small></button>
   </div>
 </div>
@@ -177,7 +189,11 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
       Rest on <b>ledges</b> to recover, tap <b>CHALK</b> for a grip boost, and clip
       <b>quickdraws</b> so a fall only drops you to your last checkpoint.
       Grab gold coins for gear. Drag to look around the cliff.
+      Chain moves quickly to build a <b>FLOW</b> combo for bonus coins.
+      Tap <b>DYNO</b> then a far glowing hold to leap for it — it costs extra stamina!
+      Keys: arrows / WASD climb, Space = chalk, X = dyno.
     </div>
+    <div class="volrow"><span>♪ Volume</span><input type="range" id="volSlider" min="0" max="100" value="90" aria-label="Volume"><span id="statsLine" style="color:#cfe3ff"></span></div>
     <div class="rowbtns">
       <button class="ghost" id="btnSaveCode">💾 Save code</button>
       <button class="ghost" id="btnMute2">♪ Sound: on</button>
@@ -243,14 +259,30 @@ var UPS=[
 ];
 var UPCOST=[30,60,110,180,280];
 var SAVE_KEY="rock-climbing-3d-v1";
-function freshSave(){return{coins:0,unlocked:1,stars:{},best:{},up:{grip:0,chalk:0,shoes:0},muted:false,climb:null};}
+function freshSave(){return{coins:0,unlocked:1,stars:{},best:{},up:{grip:0,chalk:0,shoes:0},muted:false,volume:.9,climb:null,stats:{summits:0,falls:0,moves:0}};}
+function sanitize(o){
+ var d=freshSave();if(!o||typeof o!=="object")return d;
+ d.coins=Math.max(0,Math.min(999999,Math.floor(+o.coins)||0));
+ d.unlocked=Math.max(1,Math.min(ROUTES.length,Math.floor(+o.unlocked)||1));
+ if(o.stars&&typeof o.stars==="object")Object.keys(o.stars).forEach(function(k){d.stars[k]=Math.max(0,Math.min(3,Math.floor(+o.stars[k])||0));});
+ if(o.best&&typeof o.best==="object")Object.keys(o.best).forEach(function(k){var v=Math.floor(+o.best[k])||0;if(v>0)d.best[k]=v;});
+ if(o.up)["grip","chalk","shoes"].forEach(function(k){d.up[k]=Math.max(0,Math.min(5,Math.floor(+o.up[k])||0));});
+ d.muted=!!o.muted;
+ d.volume=(o.volume==null?.9:Math.max(0,Math.min(1,+o.volume||0)));
+ if(o.climb&&typeof o.climb==="object"&&o.climb.route>=0&&o.climb.route<ROUTES.length)d.climb=o.climb;
+ if(o.stats)["summits","falls","moves"].forEach(function(k){d.stats[k]=Math.max(0,Math.floor(+o.stats[k])||0);});
+ return d;
+}
 var S=freshSave();
-try{var raw=localStorage.getItem(SAVE_KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==="object")S=Object.assign(freshSave(),p);}}catch(e){}
+try{var raw=localStorage.getItem(SAVE_KEY);if(raw)S=sanitize(JSON.parse(raw));}catch(e){}
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
 function maxStam(){return 100+S.up.grip*15;}
 function reach(){return 2.4+S.up.shoes*.18;}
 function chalkPower(){return 34+S.up.chalk*9;}
 function chalkMax(){return 3+Math.ceil(S.up.chalk/2);}
+function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
+var wakeLock=null;
+function keepAwake(){try{if(navigator.wakeLock&&!wakeLock)navigator.wakeLock.request("screen").then(function(w){wakeLock=w;w.addEventListener("release",function(){wakeLock=null;});}).catch(function(){});}catch(e){}}
 
 /* ============================== audio ============================== */
 var AC=null,master=null,windGain=null;
@@ -258,7 +290,7 @@ function audio(){
  if(AC){if(AC.state==="suspended")AC.resume();return;}
  try{
   AC=new (window.AudioContext||window.webkitAudioContext)();
-  master=AC.createGain();master.gain.value=S.muted?0:.9;master.connect(AC.destination);
+  master=AC.createGain();master.gain.value=S.muted?0:S.volume;master.connect(AC.destination);
   // looping wind: filtered noise
   var len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0),last=0;
   for(var i=0;i<len;i++){var w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2;}
@@ -268,29 +300,38 @@ function audio(){
   src.connect(f);f.connect(windGain);windGain.connect(master);src.start();
  }catch(e){}
 }
-function tone(fr,dur,type,vol,slide,delay){
+function panNode(pan){
+ if(pan&&AC.createStereoPanner){var pn=AC.createStereoPanner();pn.pan.value=Math.max(-.8,Math.min(.8,pan));pn.connect(master);return pn;}
+ return master;
+}
+function tone(fr,dur,type,vol,slide,delay,pan){
  if(!AC||S.muted)return;var t=AC.currentTime+(delay||0);
  var o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(fr,t);
  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t+dur);
  g.gain.setValueAtTime(vol||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
- o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.02);
+ o.connect(g);g.connect(panNode(pan));o.start(t);o.stop(t+dur+.02);
 }
-function noise(dur,vol,freq,delay){
+function noise(dur,vol,freq,delay,pan){
  if(!AC||S.muted)return;var t=AC.currentTime+(delay||0);
  var len=Math.floor(AC.sampleRate*dur),buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
  var src=AC.createBufferSource();src.buffer=buf;
  var f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=freq||900;f.Q.value=.8;
  var g=AC.createGain();g.gain.value=vol||.2;
- src.connect(f);f.connect(g);g.connect(master);src.start(t);
+ src.connect(f);f.connect(g);g.connect(panNode(pan));src.start(t);
 }
 var sfx={
- grab:function(big){noise(.09,big?.3:.2,300);tone(big?150:210,.12,"triangle",.22,90);},
+ grab:function(big,pan){noise(.09,big?.3:.2,300,0,pan);tone(big?150:210,.12,"triangle",.22,90,0,pan);noise(.16,.05,900,.02,pan);},
+ dyno:function(){noise(.45,.22,1200);tone(300,.45,"sine",.14,880);},
+ flow:function(n){tone(660+n*60,.16,"triangle",.16);tone(990+n*60,.22,"triangle",.14,null,.07);},
+ bird:function(pan){var f=2200+Math.random()*1400;tone(f,.09,"sine",.045,f*1.3,0,pan);tone(f*1.15,.08,"sine",.04,f*.85,.13,pan);},
+ heart:function(){tone(58,.13,"sine",.32,42);tone(52,.11,"sine",.22,40,.18);},
+ pluck:function(fr,pan){tone(fr,1.1,"triangle",.075,null,0,pan);tone(fr*2,.5,"sine",.028,null,0,pan);},
  slip:function(){noise(.35,.25,1600);tone(700,.3,"sawtooth",.06,180);},
  fall:function(){noise(.7,.3,700);tone(500,.7,"sine",.12,90);},
  thud:function(){noise(.18,.35,180);tone(80,.25,"sine",.3,45);},
  clip:function(){tone(1900,.06,"square",.1);tone(2600,.09,"square",.09,null,.06);},
- coin:function(){tone(1320,.09,"square",.1);tone(1760,.16,"square",.1,null,.07);},
+ coin:function(pan){tone(1320,.09,"square",.1,null,0,pan);tone(1760,.16,"square",.1,null,.07,pan);},
  chalk:function(){noise(.4,.16,2400);},
  rest:function(){tone(523,.2,"sine",.12);tone(784,.3,"sine",.12,null,.12);},
  warn:function(){tone(880,.12,"square",.07);tone(880,.12,"square",.07,null,.16);},
@@ -368,12 +409,13 @@ var routeIdx=0,route=null,holds=[];
 var P=null; // player
 var camY=4,camX=0,lookX=0,lookY=0,lookTX=0,lookTY=0;
 var particles=[],floaters=[];
-var menuT=0,gustT=0,gustOn=0,warnCd=0,saveT=0,shake=0;
+var menuT=0,gustT=0,gustOn=0,warnCd=0,saveT=0,shake=0,dynoArmed=false,musicT=1.2,birdT=3,heartT=0,noteI=0;
 
 function newPlayer(startHold){
  return{hold:startHold,checkpoint:startHold,x:startHold.x,y:startHold.y,
   fromX:startHold.x,fromY:startHold.y,toHold:null,moveT:1,falling:0,fallFromY:0,
-  stamina:maxStam(),chalk:chalkMax(),time:0,falls:0,coinsRun:0,collected:{},reachArm:0};
+  stamina:maxStam(),chalk:chalkMax(),time:0,falls:0,coinsRun:0,collected:{},reachArm:0,
+  flow:0,flowT:0,lastHold:null,dynoMove:false};
 }
 function startRoute(idx,resume){
  routeIdx=idx;route=genRoute(idx);holds=route.holds;
@@ -388,7 +430,7 @@ function startRoute(idx,resume){
   P.chalk=(c.chalk==null?chalkMax():c.chalk);
   (c.collected||[]).forEach(function(i){P.collected[i]=1;});
  }
- camY=P.y+1.4;camX=P.x*.4;particles=[];floaters=[];gustT=6+Math.random()*6;gustOn=0;
+ camY=P.y+1.4;camX=P.x*.4;particles=[];floaters=[];gustT=6+Math.random()*6;gustOn=0;dynoArmed=false;syncDynoBtn();keepAwake();
  mode="play";
  document.getElementById("menu").classList.remove("on");
  document.getElementById("pauseOv").classList.remove("on");
@@ -429,52 +471,85 @@ function updateHUD(){
  document.getElementById("chalkPips").textContent=pips;
  document.getElementById("btnChalk").disabled=P.chalk<=0||P.stamina>maxStam()-4;
  document.getElementById("progFill").style.height=Math.min(100,P.y/R.h*100)+"%";
+ var fp=document.getElementById("flowPill");
+ if(P.flow>=2){fp.textContent="🔥 FLOW ×"+P.flow+(P.flow%5===0?" — bonus!":"");fp.classList.add("on");}
+ else fp.classList.remove("on");
 }
 
 /* ============================== climbing logic ============================== */
 function reachable(){
  if(!P||P.moveT<1||P.falling>0)return[];
- var out=[],r=reach();
+ var out=[],r=reach()+(dynoArmed?1.35:0);
  for(var i=0;i<holds.length;i++){
   var h=holds[i];if(h===P.hold)continue;
   var dx=h.x-P.hold.x,dy=h.y-P.hold.y;
   if(dy<-2.7||dy>r)continue;
+  if(dynoArmed&&Math.hypot(dx,dy)<=reach())continue; // dyno is only for far holds
   var d=Math.hypot(dx,dy);
   if(d<=r)out.push(h);
  }
  return out;
 }
+function syncDynoBtn(){var b=document.getElementById("btnDyno");if(b)b.classList.toggle("armed",dynoArmed);}
+function toggleDyno(){
+ if(mode!=="play"||P.moveT<1||P.falling>0)return;
+ if(!dynoArmed&&P.stamina<20){toast("Too tired to dyno — rest or chalk first!");sfx.warn();buzz(40);return;}
+ dynoArmed=!dynoArmed;syncDynoBtn();sfx.click();buzz(15);
+ if(dynoArmed)showHint("DYNO armed — tap a far orange-ringed hold to leap!");
+}
 function moveTo(h){
  if(mode!=="play"||P.moveT<1||P.falling>0)return false;
  var d=Math.hypot(h.x-P.hold.x,h.y-P.hold.y);
- if(d>reach()+.01)return false;
- P.fromX=P.x;P.fromY=P.y;P.toHold=h;P.moveT=0;P.reachArm=1;
- var cost=HOLDTYPE[h.type].cost+d*1.1;
+ var isDyno=d>reach()+.01;
+ if(isDyno&&!dynoArmed)return false;
+ if(d>reach()+(dynoArmed?1.35:0)+.01)return false;
+ P.lastHold=P.hold;
+ P.fromX=P.x;P.fromY=P.y;P.toHold=h;P.moveT=0;P.reachArm=1;P.dynoMove=isDyno;
+ var cost=HOLDTYPE[h.type].cost+d*1.1+(isDyno?13:0);
  P.stamina=Math.max(1,P.stamina-cost);
+ if(isDyno){dynoArmed=false;syncDynoBtn();sfx.dyno();buzz([20,30,20]);}
+ S.stats.moves++;
  return true;
 }
-function dirMove(dir){ // -1 left, 0 up, 1 right
+function dirMove(dir){ // -1 left, 0 up, 1 right, 2 down
  var cand=reachable(),best=null,bestScore=-1e9;
  cand.forEach(function(h){
   var dx=h.x-P.hold.x,dy=h.y-P.hold.y,score;
   if(dir===0)score=dy*2-Math.abs(dx)*1.2;
+  else if(dir===2)score=-dy*2-Math.abs(dx);
   else score=dx*dir*2+dy*.7;
+  if(h.main)score+=.55;                       // stay on the route line
+  if(P.lastHold&&h===P.lastHold)score-=1.6;   // don't bounce back and forth
+  if(h.type==="ledge"&&P.stamina<45)score+=1.1; // tired? head for a rest
+  if(h.checkpoint&&h.id>P.checkpoint.id)score+=.5;
   if(h.coin&&!P.collected[h.id])score+=.25;
+  score-=HOLDTYPE[h.type].cost*.12;
   if(score>bestScore){bestScore=score;best=h;}
  });
  if(best&&moveTo(best))return;
- toast(dir===0?"No hold in reach above!":"No hold that way!");sfx.warn();
+ toast(dir===0?"No hold in reach above — try DYNO!":dir===2?"No hold below!":"No hold that way!");
+ sfx.warn();buzz(35);
 }
 function landOn(h){
  P.hold=h;P.x=h.x;P.y=h.y;P.toHold=null;
  var big=h.type==="jug"||h.type==="ledge";
- sfx.grab(big);dust(h.x,h.y,big?10:6);
+ sfx.grab(big,Math.max(-.7,Math.min(.7,(h.x-camX)/5)));dust(h.x,h.y,big?10:6);
+ buzz(P.dynoMove?55:18);
+ if(P.dynoMove){floater(h.x,h.y+.9,"DYNO! 🚀","#c4aaff");P.dynoMove=false;}
+ // flow combo: quick chained moves
+ if(P.flowT>0)P.flow++;else P.flow=1;
+ P.flowT=4;
+ if(P.flow>=5&&P.flow%5===0){
+  P.coinsRun+=3;P.stamina=Math.min(maxStam(),P.stamina+5);
+  floater(h.x,h.y+1.25,"🔥 FLOW ×"+P.flow+"  +3 ●","#ffb02e");
+  sfx.flow(P.flow);sparkle(h.x,h.y+.4);buzz([25,40,25]);
+ }
  if(h.coin&&!P.collected[h.id]){
-  P.collected[h.id]=1;P.coinsRun+=5;sfx.coin();
+  P.collected[h.id]=1;P.coinsRun+=5;sfx.coin(Math.max(-.7,Math.min(.7,(h.x-camX)/5)));buzz(25);
   floater(h.x,h.y+.7,"+5 ●","#ffd94d");sparkle(h.x,h.y);
  }
  if(h.checkpoint&&h.id>P.checkpoint.id){
-  P.checkpoint=h;sfx.clip();toast("⚓ Quickdraw clipped — "+Math.floor(h.y)+" m");
+  P.checkpoint=h;sfx.clip();buzz([30,50,30]);toast("⚓ Quickdraw clipped — "+Math.floor(h.y)+" m");
   if(P.chalk<chalkMax())P.chalk++;
  }
  if(h.type==="ledge"&&!h.summit){sfx.rest();toast("Rest ledge — stamina recovering");if(P.chalk<chalkMax())P.chalk++;}
@@ -482,7 +557,8 @@ function landOn(h){
  persistClimb();updateHUD();
 }
 function doFall(){
- P.falling=1;P.fallFromY=P.y;P.falls++;shake=14;
+ P.falling=1;P.fallFromY=P.y;P.falls++;S.stats.falls++;shake=14;
+ P.flow=0;P.flowT=0;dynoArmed=false;syncDynoBtn();buzz([70,60,120]);
  sfx.slip();setTimeout(function(){sfx.fall();},160);
  toast("You slipped! The rope catches you…");
 }
@@ -496,8 +572,8 @@ function summit(){
  S.coins+=total;
  if(!S.stars[routeIdx]||stars>S.stars[routeIdx])S.stars[routeIdx]=stars;
  if(!S.best[routeIdx]||P.time<S.best[routeIdx])S.best[routeIdx]=Math.round(P.time);
- if(routeIdx+1<S.unlocked===false&&routeIdx+1<ROUTES.length)S.unlocked=routeIdx+2;
  if(routeIdx+2>S.unlocked)S.unlocked=Math.min(ROUTES.length,routeIdx+2);
+ S.stats.summits++;buzz([60,80,60,80,160]);
  S.climb=null;save();
  sfx.summit();confetti();
  document.getElementById("summitTitle").textContent="⚑ "+R.name+" — SUMMIT!";
@@ -519,7 +595,7 @@ function summit(){
 function useChalk(){
  if(mode!=="play"||P.chalk<=0)return;
  P.chalk--;P.stamina=Math.min(maxStam(),P.stamina+chalkPower());
- sfx.chalk();puff(P.x,P.y+.4);floater(P.x,P.y+1.1,"CHALK!","#ffffff");
+ sfx.chalk();buzz(20);puff(P.x,P.y+.4);floater(P.x,P.y+1.1,"CHALK!","#ffffff");
  persistClimb();updateHUD();
 }
 
@@ -604,6 +680,15 @@ function draw(now,dt){
    ctx.quadraticCurveTo(p.x+s*.4,p.y+2,p.x+s,p.y-flap);ctx.stroke();
   });
  }
+ if(camY>34&&!R.night){ // eagle riding a thermal
+  var ea=now*.16,ex=Math.cos(ea)*6.5,ey=camY+4.5+Math.sin(now*.5)*.8;
+  var ep=proj(ex,ey,-4),es=ep.s*.34,flap2=Math.sin(now*2.2)*es*.22;
+  ctx.strokeStyle="rgba(52,36,22,.9)";ctx.lineWidth=4;ctx.lineCap="round";
+  ctx.beginPath();
+  ctx.moveTo(ep.x-es,ep.y-flap2);ctx.quadraticCurveTo(ep.x-es*.35,ep.y+3,ep.x,ep.y);
+  ctx.quadraticCurveTo(ep.x+es*.35,ep.y+3,ep.x+es,ep.y-flap2);ctx.stroke();
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(ep.x+es*.14,ep.y-2,3.4,0,6.29);ctx.fill();
+ }
  drawWall(R,now);
  if(mode!=="menu"&&P){drawRope();drawHolds(R,now);drawClimber(now);}
  else drawHoldsMenu(R,now);
@@ -667,7 +752,7 @@ function drawWall(R,now){
  for(var gy=Math.floor(botY);gy<topY;gy++){
   for(var gx=-4;gx<5;gx++){
    var rr=rng(gx*131+gy*977+routeIdx*31);
-   for(var k=0;k<4;k++){
+   for(var k=0;k<2;k++){
     var sp=proj(gx+rr(),gy+rr(),0);
     ctx.beginPath();ctx.arc(sp.x,sp.y,1.6+rr()*2.6,0,6.29);ctx.fill();
    }
@@ -712,6 +797,15 @@ function drawWall(R,now){
     ctx.closePath();ctx.fill();
    });
   }
+  for(var fx=-8.5;fx<=8.5;fx+=.55){
+   if(Math.abs(fx)<1.7)continue;
+   var fr=rng(Math.floor(fx*20)+900),fp=proj(fx+(fr()-.5)*.3,0,1.15);
+   ctx.strokeStyle=R.night?"#1e4d30":"#2f8f4e";ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(fp.x,fp.y);ctx.lineTo(fp.x-3,fp.y-9-fr()*7);
+   ctx.moveTo(fp.x,fp.y);ctx.lineTo(fp.x+3,fp.y-8-fr()*8);ctx.stroke();
+   if(fr()<.4){ctx.fillStyle=["#ff8ab0","#ffd94d","#ffffff","#c4aaff"][Math.floor(fr()*4)];
+    ctx.beginPath();ctx.arc(fp.x,fp.y-11-fr()*6,3.2,0,6.29);ctx.fill();}
+  }
   // crash pad + belayer
   var pad=proj(0,0,.9);
   ctx.fillStyle="#ff8a1e";roundRect(pad.x-pad.s*1.1,pad.y-8,pad.s*2.2,14,6);ctx.fill();
@@ -738,9 +832,9 @@ function drawHoldShape(h,R,now,glow){
  ctx.beginPath();ctx.ellipse(p.x+r*.32,p.y+r*.5,r*.95,r*.62,0,0,6.29);ctx.fill();
  if(glow){
   var pulse=1+Math.sin(now*5.2)*.16;
-  ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=3.4;
+  ctx.strokeStyle=dynoArmed?"rgba(255,150,30,.98)":"rgba(255,255,255,.95)";ctx.lineWidth=dynoArmed?4.4:3.4;
   ctx.beginPath();ctx.arc(p.x,p.y,(r+9)*pulse,0,6.29);ctx.stroke();
-  ctx.fillStyle="rgba(255,255,255,.20)";
+  ctx.fillStyle=dynoArmed?"rgba(255,150,30,.26)":"rgba(255,255,255,.20)";
   ctx.beginPath();ctx.arc(p.x,p.y,(r+13)*pulse,0,6.29);ctx.fill();
  }
  var col=h.type==="ledge"?"#8a6a48":R.hold;
@@ -789,6 +883,27 @@ function drawHoldShape(h,R,now,glow){
  return p;
 }
 function drawHolds(R,now){
+ // soft reach ring around the climber
+ if(P&&mode==="play"&&P.falling<=0){
+  var rp=proj(P.hold.x,P.hold.y,.15),rr=(reach()+(dynoArmed?1.35:0))*rp.s;
+  ctx.strokeStyle=dynoArmed?"rgba(255,150,30,.4)":"rgba(255,255,255,.22)";
+  ctx.lineWidth=2;ctx.setLineDash([7,9]);ctx.lineDashOffset=-now*22;
+  ctx.beginPath();ctx.arc(rp.x,rp.y,rr,0,6.29);ctx.stroke();ctx.setLineDash([]);
+ }
+ // beacon pillar on the next unclipped quickdraw above
+ if(P&&mode==="play"){
+  var nxt=null;
+  holds.forEach(function(h){if(h.checkpoint&&h.id>P.checkpoint.id&&(!nxt||h.y<nxt.y))nxt=h;});
+  if(nxt){
+   var bp=proj(nxt.x,nxt.y,.2);
+   if(bp.y>-40&&bp.y<H+160){
+    var bg=ctx.createLinearGradient(0,bp.y-150,0,bp.y);
+    bg.addColorStop(0,"rgba(255,217,77,0)");
+    bg.addColorStop(1,"rgba(255,217,77,"+(.3+.14*Math.sin(now*3.4))+")");
+    ctx.fillStyle=bg;ctx.fillRect(bp.x-7,bp.y-150,14,150);
+   }
+  }
+ }
  var reachSet={};
  if(mode==="play")reachable().forEach(function(h){reachSet[h.id]=1;});
  holds.forEach(function(h){drawHoldShape(h,R,now,!!reachSet[h.id]);});
@@ -836,6 +951,9 @@ function drawPerson(x,y,s,shirt,helmet,armUp){
  if(helmet){ctx.fillStyle="#ffd94d";ctx.beginPath();ctx.arc(x,y-s*.97,s*.27,3.14,6.29);ctx.fill();}
 }
 function drawClimber(now){
+ var sh=proj(P.x+.34,P.y-.75,.12);
+ ctx.fillStyle="rgba(0,0,0,.28)";
+ ctx.beginPath();ctx.ellipse(sh.x,sh.y,sh.s*.42,sh.s*.95,.25,0,6.29);ctx.fill();
  var tremble=P.stamina<26&&mode==="play"?(Math.random()-.5)*.05:0;
  var sway=gustOn>0?Math.sin(now*7)*.06:0;
  var hip=proj(P.x+tremble+sway,P.y-.62,.66),s=hip.s;
@@ -915,20 +1033,29 @@ function update(dt,now){
    if(Math.random()<.5)particles.push({x:P.x-4,y:P.y+(Math.random()-.5)*3,vx:6+Math.random()*3,vy:0,life:.8,t:0,r:.05,col:"220,235,255",grav:0});
   }
   // movement anim
+  if(P.flowT>0){P.flowT-=dt;if(P.flowT<=0)P.flow=0;}
   if(P.moveT<1&&P.toHold){
-   P.moveT=Math.min(1,P.moveT+dt/.3);
+   P.moveT=Math.min(1,P.moveT+dt/(P.dynoMove?.48:.3));
    var e=1-Math.pow(1-P.moveT,2);
    P.x=P.fromX+(P.toHold.x-P.fromX)*e;
-   P.y=P.fromY+(P.toHold.y-P.fromY)*e+Math.sin(e*3.14)*.14;
+   P.y=P.fromY+(P.toHold.y-P.fromY)*e+Math.sin(e*3.14)*(P.dynoMove?.55:.14);
+   if(P.dynoMove&&Math.random()<.8)particles.push({x:P.x,y:P.y-.4,vx:(Math.random()-.5)*.6,vy:-.6,life:.5,t:0,r:.07,col:"196,170,255",grav:0});
    if(P.moveT>=1)landOn(P.toHold);
   }else if(P.falling>0){
    P.falling-=dt/0.85;
-   var targetY=P.checkpoint.y;
+   var targetY=Math.min(P.checkpoint.y,P.fallFromY-.4);
+   if(P.checkpoint.y>P.fallFromY)targetY=Math.max(2,P.fallFromY-6);
    var fe=1-Math.max(0,P.falling);
    P.y=P.fallFromY+(targetY-P.fallFromY)*(fe*fe);
    P.x+=(P.checkpoint.x-P.x)*dt*3;
    if(P.falling<=0){
-    P.falling=0;P.hold=P.checkpoint;P.x=P.checkpoint.x;P.y=P.checkpoint.y;
+    P.falling=0;
+    if(P.checkpoint.y<=P.fallFromY){P.hold=P.checkpoint;P.x=P.checkpoint.x;P.y=P.checkpoint.y;}
+    else{ // slipped below your last clip: rope lowers you to the nearest main hold
+     var below=route.start;
+     holds.forEach(function(hh){if(hh.main&&hh.y<=P.y+.5&&hh.y>below.y)below=hh;});
+     P.hold=below;P.x=below.x;P.y=below.y;P.checkpoint=below;
+    }
     P.stamina=Math.max(P.stamina,maxStam()*.68);
     sfx.thud();shake=8;dust(P.x,P.y,12);
     toast("Back at your checkpoint — chalk up and go!");
@@ -946,6 +1073,22 @@ function update(dt,now){
    if(P.stamina<=0){P.stamina=0;doFall();}
   }
   if(windGain)windGain.gain.value=.04+Math.min(.12,camY/900)+(gustOn>0?.09:0);
+  // gentle pentatonic plucks + birdsong (day) — quiet under the wind
+  musicT-=dt;
+  if(musicT<=0&&AC&&!S.muted){
+   musicT=1.6+Math.random()*2.2;
+   var scale=RR.night?[220,261.6,329.6,392,523.3]:[261.6,329.6,392,523.3,587.3];
+   noteI=Math.max(0,Math.min(scale.length-1,noteI+[-1,0,1,1,-1][Math.floor(Math.random()*5)]));
+   sfx.pluck(scale[noteI],(Math.random()-.5)*.8);
+  }
+  birdT-=dt;
+  if(birdT<=0){birdT=2.5+Math.random()*5;if(!RR.night&&AC&&!S.muted)sfx.bird((Math.random()-.5)*1.2);}
+  if(P.stamina<26&&P.falling<=0){heartT-=dt;if(heartT<=0){heartT=.85;sfx.heart();}}
+  // drifting snow up high / fireflies at night
+  if(routeIdx>=4&&Math.random()<.55)
+   particles.push({x:P.x+(Math.random()-.5)*11,y:P.y+5+Math.random()*2,vx:-.5-Math.random()*.6,vy:-.8-Math.random()*.6,life:3.2,t:0,r:.05+Math.random()*.05,col:"255,255,255",grav:-.12});
+  if(RR.night&&Math.random()<.22)
+   particles.push({x:P.x+(Math.random()-.5)*9,y:P.y+(Math.random()-.5)*6,vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.4,life:2.4,t:0,r:.055,col:"190,255,140",grav:0});
   saveT+=dt;if(saveT>2.5){saveT=0;persistClimb();}
   updateHUD();
  }
@@ -1009,6 +1152,10 @@ function buildMenu(){
  }else cont.style.display="none";
  document.getElementById("btnMute2").textContent=S.muted?"♪ Sound: off":"♪ Sound: on";
  document.getElementById("btnMute").textContent=S.muted?"✕":"♪";
+ var totalStars=0;Object.keys(S.stars).forEach(function(k){totalStars+=S.stars[k]||0;});
+ document.getElementById("statsLine").textContent=
+  "⚑ "+S.stats.summits+" summits · ★ "+totalStars+"/"+(ROUTES.length*3)+" · "+S.stats.moves+" moves";
+ document.getElementById("volSlider").value=Math.round(S.volume*100);
 }
 function toMenu(){
  mode="menu";routeIdx=S.climb?S.climb.route:Math.min(routeIdx,S.unlocked-1);
@@ -1062,7 +1209,11 @@ cv.addEventListener("pointerup",function(e){
  }
 });
 cv.addEventListener("pointercancel",function(){ptr=null;});
-document.addEventListener("touchmove",function(e){e.preventDefault();},{passive:false});
+document.addEventListener("touchmove",function(e){
+ if(e.target.closest&&e.target.closest(".overlay"))return; // let menus scroll
+ e.preventDefault();
+},{passive:false});
+document.addEventListener("contextmenu",function(e){e.preventDefault();});
 document.addEventListener("gesturestart",function(e){e.preventDefault();});
 document.addEventListener("dblclick",function(e){e.preventDefault();});
 
@@ -1074,6 +1225,13 @@ bindHold("btnLeft",function(){dirMove(-1);});
 bindHold("btnRight",function(){dirMove(1);});
 bindHold("btnUp",function(){dirMove(0);});
 bindHold("btnChalk",function(){useChalk();});
+bindHold("btnDyno",function(){toggleDyno();});
+document.getElementById("volSlider").addEventListener("input",function(e){
+ audio();S.volume=e.target.value/100;if(S.volume>0)S.muted=false;
+ if(master)master.gain.value=S.muted?0:S.volume;
+ document.getElementById("btnMute2").textContent=S.muted?"♪ Sound: off":"♪ Sound: on";
+ save();
+});
 document.getElementById("btnPause").addEventListener("click",function(){
  if(mode!=="play")return;audio();sfx.click();
  mode="pause";persistClimb();
@@ -1103,7 +1261,7 @@ document.getElementById("btnSummitMenu").addEventListener("click",function(){
 });
 function toggleMute(){
  audio();S.muted=!S.muted;save();
- if(master)master.gain.value=S.muted?0:.9;
+ if(master)master.gain.value=S.muted?0:S.volume;
  document.getElementById("btnMute").textContent=S.muted?"✕":"♪";
  document.getElementById("btnMute2").textContent=S.muted?"♪ Sound: off":"♪ Sound: on";
  if(!S.muted)sfx.click();
@@ -1136,7 +1294,7 @@ document.getElementById("btnLoadCode").addEventListener("click",function(){
   if(v.indexOf("RC3D-")===0)v=v.slice(5);
   var p=JSON.parse(decodeURIComponent(escape(atob(v))));
   if(!p||typeof p!=="object"||!p.up)throw 0;
-  S=Object.assign(freshSave(),p);save();
+  S=sanitize(p);save();
   document.getElementById("codeOv").classList.remove("on");
   toast("Progress loaded!");sfx.buy();toMenu();
  }catch(e){toast("That code didn't work — check it and retry.");sfx.warn();}
@@ -1149,6 +1307,8 @@ window.addEventListener("keydown",function(e){
   if(k==="arrowleft"||k==="a")dirMove(-1);
   else if(k==="arrowright"||k==="d")dirMove(1);
   else if(k==="arrowup"||k==="w")dirMove(0);
+  else if(k==="arrowdown"||k==="s")dirMove(2);
+  else if(k==="x"||k==="shift")toggleDyno();
   else if(k===" "){e.preventDefault();useChalk();}
   else if(k==="p"||k==="escape")document.getElementById("btnPause").click();
  }else if(mode==="pause"&&(k==="p"||k==="escape"||k==="enter")){
@@ -1156,7 +1316,10 @@ window.addEventListener("keydown",function(e){
  }
 });
 document.addEventListener("visibilitychange",function(){
- if(document.hidden&&(mode==="play")){persistClimb();}
+ if(document.hidden&&mode==="play"){
+  persistClimb();
+  document.getElementById("btnPause").click(); // auto-pause: stamina clock stops
+ }else if(!document.hidden&&mode==="play")keepAwake();
 });
 window.addEventListener("beforeunload",function(){if(mode==="play")persistClimb();});
 
