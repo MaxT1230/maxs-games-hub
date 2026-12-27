@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <!-- max-app-mode v1 -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,7 +27,11 @@ if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))
 try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
 })();
 </script>
+<!-- /max-app-mode v1 -->
 <meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:,">
 <title>Pizza Rush NYC</title>
 <style>
@@ -44,20 +48,20 @@ button{font-family:inherit;cursor:pointer;border:0;color:#fff}
 .chip small{display:block;font-size:9px;letter-spacing:.12em;opacity:.75;font-weight:700}
 #cashChip{color:#7dff9a}#timerChip{color:#ffd23e}#timerChip.low{color:#ff5a5a;animation:pulse .6s infinite alternate}
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.07)}}
-#pauseBtn{pointer-events:auto;margin-left:auto;width:44px;height:44px;border-radius:12px;background:rgba(10,14,32,.72);border:1px solid rgba(255,255,255,.25);font-size:17px;font-weight:900}
+#pauseBtn{pointer-events:auto;margin-left:auto;width:54px;height:54px;border-radius:12px;background:rgba(10,14,32,.72);border:1px solid rgba(255,255,255,.25);font-size:17px;font-weight:900}
 #orderCard{position:absolute;top:calc(env(safe-area-inset-top,0px) + 62px);left:8px;background:rgba(10,14,32,.74);border:1px solid rgba(255,210,62,.55);border-radius:14px;padding:8px 11px;max-width:62vw;backdrop-filter:blur(4px)}
 #orderTitle{font-weight:900;font-size:15px;color:#ffd23e}
 #orderSub{font-size:12px;opacity:.92;margin-top:1px}
 .meter{height:8px;background:rgba(255,255,255,.18);border-radius:99px;margin-top:6px;overflow:hidden}
 .meter>i{display:block;height:100%;border-radius:99px;transition:width .2s}
 #freshFill{background:linear-gradient(90deg,#ff8a3d,#ffd23e,#7dff9a);width:100%}
-#boostWrap{position:absolute;left:8px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 118px);width:128px;background:rgba(10,14,32,.66);border-radius:10px;padding:5px 8px;font-size:9px;letter-spacing:.14em;font-weight:800}
+#boostWrap{position:absolute;left:8px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 132px);width:128px;background:rgba(10,14,32,.66);border-radius:10px;padding:5px 8px;font-size:9px;letter-spacing:.14em;font-weight:800}
 #boostFill{background:linear-gradient(90deg,#37c8ff,#7dff9a);width:60%}
 #minimapWrap{position:absolute;top:calc(env(safe-area-inset-top,0px) + 62px);right:8px;text-align:center}
 #minimap{width:104px;height:104px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:rgba(10,16,34,.8)}
 #gpsArrow{font-size:26px;line-height:1;color:#ffd23e;text-shadow:0 2px 8px #000;display:inline-block;transition:transform .12s linear}
 #gpsDist{font-size:11px;font-weight:800;text-shadow:0 1px 4px #000}
-#speedo{position:absolute;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 164px);left:8px;text-align:center;background:rgba(10,14,32,.66);border-radius:14px;padding:3px 14px 5px;border:1px solid rgba(255,255,255,.2)}
+#speedo{position:absolute;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 178px);left:8px;text-align:center;background:rgba(10,14,32,.66);border-radius:14px;padding:3px 14px 5px;border:1px solid rgba(255,255,255,.2)}
 #speedVal{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
 #speedo small{font-size:9px;letter-spacing:.18em;opacity:.8;font-weight:800}
 #banner{position:absolute;top:24%;left:50%;transform:translate(-50%,-50%) scale(.9);text-align:center;font-weight:900;font-size:clamp(22px,6vw,40px);text-shadow:0 3px 0 #b33,0 6px 22px rgba(0,0,0,.7);opacity:0;transition:all .18s;pointer-events:none;width:94vw}
@@ -70,12 +74,12 @@ button{font-family:inherit;cursor:pointer;border:0;color:#fff}
 .pad{display:flex;gap:8px;align-items:flex-end;pointer-events:none}
 .ctl{pointer-events:auto;border-radius:18px;background:rgba(12,18,40,.68);border:2px solid rgba(255,255,255,.35);font-weight:900;backdrop-filter:blur(4px);touch-action:none}
 .ctl:active,.ctl.on{background:rgba(255,210,62,.85);color:#221a00;border-color:#fff}
-.steer{width:70px;height:84px;font-size:30px}
-#gasBtn{width:84px;height:104px;font-size:17px;background:rgba(20,120,50,.72)}
-#brakeBtn{width:70px;height:84px;font-size:13px;background:rgba(150,30,30,.68)}
+.steer{width:84px;height:98px;font-size:34px}
+#gasBtn{width:98px;height:120px;font-size:19px;background:rgba(20,120,50,.72)}
+#brakeBtn{width:84px;height:98px;font-size:15px;background:rgba(150,30,30,.68)}
 .smallCol{display:flex;flex-direction:column;gap:8px}
-.small{width:68px;height:48px;font-size:10px;letter-spacing:.02em;padding:0 2px}
-#autoBtn{position:fixed;z-index:6;right:10px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 196px);pointer-events:auto;border-radius:99px;padding:10px 14px;background:rgba(12,18,40,.72);border:2px solid rgba(55,200,255,.7);font-weight:900;font-size:12px}
+.small{width:78px;height:54px;font-size:11px;letter-spacing:.02em;padding:0 2px}
+#autoBtn{position:fixed;z-index:6;right:10px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 212px);pointer-events:auto;border-radius:99px;padding:13px 16px;background:rgba(12,18,40,.72);border:2px solid rgba(55,200,255,.7);font-weight:900;font-size:12px}
 #autoBtn.on{background:#37c8ff;color:#04263a}
 /* ---------- Menu / overlays ---------- */
 .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:12px 12px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px);background:linear-gradient(180deg,rgba(8,10,28,.18),rgba(8,10,28,.55))}
@@ -107,11 +111,19 @@ h1 span{color:#fff}
 @media (max-height:520px){ /* landscape phones */
   .card{padding:10px 16px}h1{font-size:32px}.tag{display:none}.how{display:none}
   #minimap{width:76px;height:76px}#orderCard{top:58px;max-width:44vw}
-  .steer{width:62px;height:64px}#gasBtn{width:76px;height:78px}#brakeBtn{width:62px;height:64px}
-  .small{width:58px;height:40px}#autoBtn{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 150px)}
+  .steer{width:72px;height:74px}#gasBtn{width:86px;height:88px}#brakeBtn{width:72px;height:74px}
+  .small{width:66px;height:44px}#autoBtn{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 150px)}
   #boostWrap{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 92px)}
   #speedo{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 138px)}
 }
+#continueBtn{width:100%;margin-top:10px;padding:16px;border-radius:16px;background:linear-gradient(180deg,#2ecc71,#159a4c);font-size:19px;font-weight:900;box-shadow:0 8px 0 #0b5c2c,0 14px 28px rgba(0,0,0,.5)}
+#continueBtn:active{transform:translateY(4px);box-shadow:0 4px 0 #0b5c2c}
+#careerLine{margin-top:10px;font-size:12.5px;font-weight:800;opacity:.92;line-height:1.5}
+.setRow{display:flex;gap:6px;margin-top:9px}
+.setRow button{flex:1;padding:12px 4px;border-radius:12px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);font-weight:900;font-size:13px}
+.codeRow{display:flex;gap:6px;margin-top:9px}
+.codeRow input{flex:1;min-width:0;padding:11px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;font-weight:700;font-size:12px}
+.codeRow button{padding:11px 13px;border-radius:12px;background:rgba(55,200,255,.2);border:2px solid rgba(55,200,255,.6);font-weight:900;font-size:12px}
 @media (prefers-reduced-motion:reduce){#banner,#toast{transition:none}}
 </style>
 </head>
@@ -176,9 +188,14 @@ h1 span{color:#fff}
     </div>
     <div class="lbl">GARAGE — <span id="menuCash">$30</span> TO SPEND</div>
     <div class="upRow" id="upRow"></div>
+    <button id="continueBtn" class="hidden">▶ CONTINUE SHIFT</button>
     <button id="startBtn">START SHIFT ▶</button>
-    <div class="how"><b>How to ride:</b> Grab pies at <b>Max's Pizzeria</b> (gold beacon), follow the GPS arrow + minimap to each customer, and stop in their ring before the timer runs out. Near-misses and wheelies earn bonuses — crashes and wild leaning wreck the pizza and your tip. Bike lanes and park ramps are shortcuts. Keys: WASD/arrows, Shift boost, Space brake, H horn, E wheelie.</div>
+    <div id="careerLine"></div>
+    <div class="how"><b>How to ride:</b> Grab pies at <b>Max's Pizzeria</b> (gold beacon), follow the GPS arrow + minimap to each customer, and stop in their ring before the timer runs out. Near-misses and wheelies earn bonuses — crashes and wild leaning wreck the pizza and your tip. Bike lanes and park ramps are shortcuts. Keys: WASD/arrows, Shift boost, Space brake, H horn, E wheelie, P pause. Gamepad works too. Your cash, garage and shift autosave — refresh and hit CONTINUE.</div>
     <div class="volRow"><span>🔊 VOLUME</span><input type="range" id="volSlider" min="0" max="100" value="70"><button class="muteBtn" id="muteBtn" aria-pressed="false">🔊 SOUND ON</button></div>
+    <div class="setRow"><button id="vibBtn">📳 VIBRATION ON</button><button id="fsBtn">⛶ FULLSCREEN</button></div>
+    <div class="lbl">SAVE CODE — BACK UP YOUR PROGRESS</div>
+    <div class="codeRow"><input id="codeInput" placeholder="Paste a save code here" autocomplete="off"><button id="copyCodeBtn">COPY</button><button id="loadCodeBtn">LOAD</button></div>
   </div>
 </div>
 
@@ -191,6 +208,7 @@ h1 span{color:#fff}
     <button class="menuBtn" id="restartBtn">↻ RESTART SHIFT</button>
     <button class="menuBtn" id="endShiftBtn">🏁 END SHIFT — GET GRADE</button>
     <button class="menuBtn" id="quitBtn">⌂ BACK TO MENU</button>
+    <div class="setRow"><button id="vibBtn2">📳 VIBRATION ON</button><button id="fsBtn2">⛶ FULLSCREEN</button></div>
     <div class="volRow"><span>🔊 VOLUME</span><input type="range" id="volSlider2" min="0" max="100" value="70"><button class="muteBtn" id="muteBtn2" aria-pressed="false">🔊 SOUND ON</button></div>
   </div>
 </div>
@@ -963,6 +981,8 @@ var UPDEF=[
 var PAINTS=[0x1e6fe8,0xe8322a,0x1fae5f,0xffc21e,0x8b3fe8,0x22262e,0xff7ab0];
 var PAINTNAMES=["Max Blue","Fire Red","Park Green","Taxi Yellow","Grape","Midnight","Bubblegum"];
 var paintIdx=0;
+var vibration=true,savedRun=null,saveTimer=0,wakeLockObj=null;
+var career={shifts:0,deliveries:0,earned:0,bestTip:0,bestEarned:0,near:0,crashes:0};
 function capacity(){return 2+upgrades.box}
 function maxSpeed(){return 21+upgrades.speed*2.2}
 
@@ -1561,7 +1581,7 @@ function pickupOrders(){
     var o=orders[0];
     showBanner("PIES ON BOARD! 🍕",got+" order"+(got>1?"s":"")+" · first: "+o.name+" — "+o.addr);
     setCustomerFigure(o.x,o.z,o.shirt);
-    updateObjective();
+    updateObjective();saveGame();
   }
 }
 function deliverOrder(){
@@ -1584,7 +1604,8 @@ function deliverOrder(){
   if(orders.length){
     setCustomerFigure(orders[0].x,orders[0].z,orders[0].shirt);
   }else if(customerPerson){scene.remove(customerPerson.g);customerPerson=null;}
-  updateObjective();renderGarage();
+  updateObjective();renderGarage();saveGame();
+  if(vibration&&navigator.vibrate)navigator.vibrate(35);
 }
 function expireOrder(o){
   orders.splice(orders.indexOf(o),1);
@@ -1593,7 +1614,7 @@ function expireOrder(o){
   showBanner("ORDER CANCELLED 😖",o.name+" waited too long — no pay for that pie");
   if(orders.length)setCustomerFigure(orders[0].x,orders[0].z,orders[0].shirt);
   else if(customerPerson){scene.remove(customerPerson.g);customerPerson=null;}
-  updateObjective();
+  updateObjective();saveGame();
 }
 function crash(amount,label){
   if(player.crashCd>0)return;
@@ -1601,7 +1622,7 @@ function crash(amount,label){
   damagePizza(amount);combo=1;
   SFX.crash(amount,label);
   showToast(label||"CRASH! Pizza took a hit 🍕💥");
-  if(navigator.vibrate)navigator.vibrate(90);
+  if(vibration&&navigator.vibrate)navigator.vibrate(90);saveGame();
 }
 
 /* ================= GPS ROUTE (grid pathfinding) ================= */
@@ -1678,6 +1699,7 @@ function bindHold(id,key){
   el.addEventListener("pointerup",off);
   el.addEventListener("pointerleave",off);
   el.addEventListener("pointercancel",off);
+  el.addEventListener("lostpointercapture",off);
   el.addEventListener("contextmenu",function(e){e.preventDefault()});
 }
 bindHold("gasBtn","gas");bindHold("brakeBtn","brake");
@@ -1834,7 +1856,7 @@ function renderGarage(){
       btn.addEventListener("click",function(){
         initAudio();
         if(cash>=cost&&upgrades[def.key]<3){
-          cash-=cost;upgrades[def.key]++;SFX.upgrade();
+          cash-=cost;upgrades[def.key]++;SFX.upgrade();saveGame();
           showToast(def.name+" upgraded!");
           renderGarage();updateHUD();
         }
@@ -1845,7 +1867,7 @@ function renderGarage(){
     paintBtn.innerHTML="PAINT<br><span class='pips'>◆</span><br>"+PAINTNAMES[paintIdx]+"<br>FREE";
     paintBtn.addEventListener("click",function(){
       initAudio();paintIdx=(paintIdx+1)%PAINTS.length;
-      paintMat.color.setHex(PAINTS[paintIdx]);SFX.spray();renderGarage();
+      paintMat.color.setHex(PAINTS[paintIdx]);SFX.spray();renderGarage();saveGame();
     });
     row.appendChild(paintBtn);
   });
@@ -1860,8 +1882,8 @@ function segWire(id,attr,fn){
     btn.classList.add("sel");fn(btn.dataset[attr]);
   });
 }
-segWire("modeSeg","mode",function(v){mode=v});
-segWire("diffSeg","diff",function(v){diff=v});
+segWire("modeSeg","mode",function(v){mode=v;saveGame()});
+segWire("diffSeg","diff",function(v){diff=v;saveGame()});
 function syncMuteUI(){
   ["muteBtn","muteBtn2"].forEach(function(id){
     var b=$(id);if(!b)return;
@@ -1873,14 +1895,14 @@ function syncMuteUI(){
 function toggleMute(){
   initAudio();muted=!muted;syncMuteUI();setMasterVolume(false);
   if(!muted)SFX.click();
-  showToast(muted?"Sound muted 🔇":"Sound on 🔊");
+  showToast(muted?"Sound muted 🔇":"Sound on 🔊");saveGame();
 }
 function volWire(id,other){
   $(id).addEventListener("input",function(){
     initAudio();
     volume=$(id).value/100;$(other).value=$(id).value;
     if(volume>0&&muted){muted=false;syncMuteUI();}
-    setMasterVolume(false);
+    setMasterVolume(false);saveGame();
   });
   $(id).addEventListener("change",function(){initAudio();if(!muted)SFX.click();});
 }
@@ -1888,6 +1910,193 @@ volWire("volSlider","volSlider2");volWire("volSlider2","volSlider");
 $("muteBtn").addEventListener("click",toggleMute);
 $("muteBtn2").addEventListener("click",toggleMute);
 syncMuteUI();
+
+
+/* ================= AUTOSAVE / SAVE CODES / SETTINGS ================= */
+var SAVE_KEY="pizzaRushNYC.v1";
+function snapshotRun(){
+  return{mode:mode,diff:diff,cash:cash,earned:earned,deliveries:deliveries,
+    bestTip:bestTip,nearMisses:nearMisses,crashes:crashes,
+    starsTotal:starsTotal,starsCount:starsCount,shiftLeft:shiftLeft,
+    shiftElapsed:shiftElapsed,combo:combo,comboTimer:comboTimer,
+    boostMeter:boostMeter,firstOrderDone:firstOrderDone,autoRide:autoRide,
+    orders:orders.map(function(o){return{name:o.name,pizza:o.pizza,x:o.x,z:o.z,addr:o.addr,
+      condition:o.condition,timeLeft:o.timeLeft,timeTotal:o.timeTotal,pay:o.pay,
+      bigTipper:o.bigTipper,shirt:o.shirt,warned:!!o.warned}}),
+    player:{x:player.x,z:player.z,heading:player.heading}};
+}
+function saveData(){
+  return{v:1,cash:cash,upgrades:upgrades,paintIdx:paintIdx,mode:mode,diff:diff,
+    volume:volume,muted:muted,vibration:vibration,career:career,run:savedRun};
+}
+function saveGame(){
+  try{
+    if(state==="play"||state==="pause")savedRun=snapshotRun();
+    else if(savedRun)savedRun.cash=cash;
+    localStorage.setItem(SAVE_KEY,JSON.stringify(saveData()));
+  }catch(e){}
+  refreshContinueBtn();
+}
+function applySave(d){
+  if(!d||typeof d!=="object")return false;
+  if(typeof d.cash==="number")cash=Math.max(0,Math.round(d.cash));
+  if(d.upgrades)["speed","grip","box"].forEach(function(k){
+    upgrades[k]=clamp(Math.round(d.upgrades[k]||0),0,3);});
+  if(typeof d.paintIdx==="number")paintIdx=((Math.round(d.paintIdx)%PAINTS.length)+PAINTS.length)%PAINTS.length;
+  if(MODES[d.mode])mode=d.mode;
+  if(DIFFS[d.diff])diff=d.diff;
+  if(typeof d.volume==="number")volume=clamp(d.volume,0,1);
+  muted=!!d.muted;
+  if(typeof d.vibration==="boolean")vibration=d.vibration;
+  if(d.career)for(var k in career)if(typeof d.career[k]==="number")career[k]=d.career[k];
+  savedRun=(d.run&&MODES[d.run.mode]&&DIFFS[d.run.diff])?d.run:null;
+  return true;
+}
+function loadSave(){
+  try{var raw=localStorage.getItem(SAVE_KEY);if(raw)applySave(JSON.parse(raw));}catch(e){}
+}
+function refreshContinueBtn(){
+  var b=$("continueBtn");if(!b)return;
+  if(savedRun){
+    b.classList.remove("hidden");
+    b.textContent="▶ CONTINUE — "+MODES[savedRun.mode].label+" · "+savedRun.deliveries+
+      " delivered · $"+savedRun.earned+" earned"+(savedRun.mode==="free"?"":" · "+fmtTime(savedRun.shiftLeft)+" left");
+  }else b.classList.add("hidden");
+  var cl=$("careerLine");
+  if(cl)cl.textContent=career.shifts>0?
+    "🏆 Career: "+career.shifts+" shifts · "+career.deliveries+" deliveries · $"+career.earned+
+    " earned · best shift $"+career.bestEarned+" · best tip $"+career.bestTip:"";
+}
+function syncSettingsUI(){
+  ["vibBtn","vibBtn2"].forEach(function(id){var b=$(id);
+    if(b)b.textContent=vibration?"📳 VIBRATION ON":"📴 VIBRATION OFF";});
+  ["volSlider","volSlider2"].forEach(function(id){$(id).value=Math.round(volume*100);});
+  syncMuteUI();
+  [["modeSeg","mode",mode],["diffSeg","diff",diff]].forEach(function(cfg){
+    Array.prototype.forEach.call($(cfg[0]).children,function(b){
+      b.classList.toggle("sel",b.dataset[cfg[1]]===cfg[2]);});
+  });
+  paintMat.color.setHex(PAINTS[paintIdx]);
+  refreshContinueBtn();
+}
+function toggleVibration(){
+  initAudio();vibration=!vibration;syncSettingsUI();saveGame();SFX.click();
+  if(vibration&&navigator.vibrate)navigator.vibrate(40);
+  showToast(vibration?"Vibration on 📳":"Vibration off");
+}
+function toggleFullscreen(){
+  initAudio();SFX.click();
+  try{
+    if(document.fullscreenElement)document.exitFullscreen();
+    else if(document.documentElement.requestFullscreen)
+      document.documentElement.requestFullscreen().catch(function(){});
+  }catch(e){}
+}
+$("vibBtn").addEventListener("click",toggleVibration);
+$("vibBtn2").addEventListener("click",toggleVibration);
+$("fsBtn").addEventListener("click",toggleFullscreen);
+$("fsBtn2").addEventListener("click",toggleFullscreen);
+$("copyCodeBtn").addEventListener("click",function(){
+  initAudio();saveGame();
+  var code="PRNYC-"+btoa(unescape(encodeURIComponent(JSON.stringify(saveData()))));
+  $("codeInput").value=code;$("codeInput").select();
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(code).then(function(){showToast("Save code copied! 📋")},
+      function(){showToast("Save code is in the box — copy it!")});
+  else showToast("Save code is in the box — copy it!");
+  SFX.click();
+});
+$("loadCodeBtn").addEventListener("click",function(){
+  initAudio();
+  try{
+    var raw=$("codeInput").value.trim().replace(/^PRNYC-/,"");
+    var d=JSON.parse(decodeURIComponent(escape(atob(raw))));
+    if(!applySave(d))throw new Error("bad");
+    state="menu";syncSettingsUI();renderGarage();saveGame();
+    SFX.upgrade();showToast("Save loaded! Cash, garage & shift restored 🍕");
+  }catch(e){SFX.bad();showToast("That save code didn't work 😖");}
+});
+function requestWakeLock(){
+  try{
+    if(navigator.wakeLock&&!wakeLockObj)
+      navigator.wakeLock.request("screen").then(function(w){
+        wakeLockObj=w;w.addEventListener("release",function(){wakeLockObj=null;});
+      }).catch(function(){});
+  }catch(e){}
+}
+function releaseWakeLock(){
+  try{if(wakeLockObj){wakeLockObj.release();wakeLockObj=null;}}catch(e){}
+}
+function clearInputs(){
+  for(var k in input)input[k]=false;
+  document.querySelectorAll(".ctl.on").forEach(function(el){el.classList.remove("on")});
+}
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){saveGame();if(state==="play")pauseGame();}
+  else if(state==="play")requestWakeLock();
+});
+window.addEventListener("blur",function(){
+  clearInputs();saveGame();if(state==="play")pauseGame();
+});
+window.addEventListener("pagehide",function(){saveGame();});
+document.addEventListener("gesturestart",function(e){e.preventDefault();});
+document.addEventListener("dblclick",function(e){e.preventDefault();});
+document.addEventListener("contextmenu",function(e){if(state==="play")e.preventDefault();});
+/* gamepad */
+var padPrev={};
+function pollGamepad(){
+  var out={steer:0,gas:false,brake:false,boost:false,wheelie:false};
+  try{
+    var pads=navigator.getGamepads?navigator.getGamepads():[];
+    for(var i=0;i<pads.length;i++){
+      var gp=pads[i];if(!gp||!gp.connected)continue;
+      var ax=gp.axes[0]||0;
+      if(Math.abs(ax)>0.18)out.steer=clamp(ax,-1,1);
+      function btn(n){return !!(gp.buttons[n]&&gp.buttons[n].pressed)}
+      if(btn(14))out.steer=-1;if(btn(15))out.steer=1;
+      out.gas=btn(7)||btn(0);out.brake=btn(6)||btn(1);
+      out.boost=btn(5)||btn(2);out.wheelie=btn(4)||btn(3);
+      if(btn(9)&&!padPrev.pause){if(state==="play")pauseGame();else if(state==="pause")resumeGame();}
+      padPrev.pause=btn(9);
+      break;
+    }
+  }catch(e){}
+  return out;
+}
+function continueShift(){
+  if(!savedRun)return;
+  var r=savedRun;
+  initAudio();SFX.startEngine();setSceneAudio("play");lastCountdownSec=-1;
+  mode=r.mode;diff=r.diff;earned=r.earned; /* cash stays menu-authoritative */deliveries=r.deliveries;
+  bestTip=r.bestTip;nearMisses=r.nearMisses;crashes=r.crashes;
+  starsTotal=r.starsTotal;starsCount=r.starsCount;
+  shiftLeft=r.shiftLeft;shiftElapsed=r.shiftElapsed;combo=r.combo||1;
+  comboTimer=r.comboTimer||0;lastDeliverAt=shiftElapsed-(28-comboTimer);
+  boostMeter=(typeof r.boostMeter==="number")?r.boostMeter:60;
+  tipMult=1;rushUntil=0;nextRush=shiftElapsed+40;
+  firstOrderDone=!!r.firstOrderDone;
+  orders=(r.orders||[]).map(function(o){return o;});
+  resetPlayer();
+  if(r.player){player.x=clamp(r.player.x,-BOUND,BOUND);player.z=clamp(r.player.z,-BOUND,BOUND);
+    player.heading=r.player.heading||0;camHeading=player.heading;}
+  spawnCars(DIFFS[diff].cars+(mode==="dinner"?3:0));
+  autoRide=!!r.autoRide;
+  $("autoBtn").classList.toggle("on",autoRide);
+  $("autoBtn").textContent=autoRide?"CRUISE ASSIST ON":"CRUISE ASSIST";
+  if(orders.length)setCustomerFigure(orders[0].x,orders[0].z,orders[0].shirt);
+  else if(customerPerson){scene.remove(customerPerson.g);customerPerson=null;}
+  state="play";clearInputs();requestWakeLock();
+  $("menu").classList.add("hidden");$("endMenu").classList.add("hidden");
+  $("pauseMenu").classList.add("hidden");
+  $("hud").classList.remove("hidden");$("controls").classList.remove("hidden");
+  $("autoBtn").classList.remove("hidden");
+  syncSettingsUI();updateObjective();updateHUD();renderGarage();
+  var t=currentTarget();computeRoute(t.x,t.z);
+  showBanner("WELCOME BACK, MAX! 🍕",
+    orders.length?"Deliver to "+orders[0].name+" — "+orders[0].addr:"Grab pies at Max's Pizzeria!");
+  saveGame();
+}
+$("continueBtn").addEventListener("click",continueShift);
 
 /* ================= GAME FLOW ================= */
 function resetPlayer(){
@@ -1908,49 +2117,60 @@ function startShift(){
   var carCount=DIFFS[diff].cars+(mode==="dinner"?3:0);
   spawnCars(carCount);
   autoRide=false;$("autoBtn").classList.remove("on");$("autoBtn").textContent="CRUISE ASSIST";
-  state="play";
+  savedRun=null;state="play";clearInputs();requestWakeLock();
   $("menu").classList.add("hidden");$("endMenu").classList.add("hidden");
   $("pauseMenu").classList.add("hidden");
   $("hud").classList.remove("hidden");$("controls").classList.remove("hidden");
   $("autoBtn").classList.remove("hidden");
   updateObjective();updateHUD();renderGarage();
   computeRoute(PIZZERIA.x,PIZZERIA.z);
+  saveGame();
   showBanner(MODES[mode].label.toUpperCase()+"! 🍕",
     mode==="free"?"Deliver pies, explore NYC, no clock":"Grab pies at Max's Pizzeria — go go go!");
 }
 function pauseGame(){
   if(state!=="play")return;
-  state="pause";renderGarage();SFX.click();setSceneAudio("pause");
+  state="pause";clearInputs();releaseWakeLock();saveGame();
+  renderGarage();SFX.click();setSceneAudio("pause");
   $("pauseMenu").classList.remove("hidden");
 }
 function resumeGame(){
-  initAudio();SFX.click();state="play";setSceneAudio("play");
+  initAudio();SFX.click();state="play";setSceneAudio("play");requestWakeLock();
   $("pauseMenu").classList.add("hidden");
 }
 function quitToMenu(){
-  SFX.click();state="menu";orders=[];
+  saveGame(); /* keep the shift for CONTINUE */
+  SFX.click();state="menu";orders=[];clearInputs();releaseWakeLock();
   if(customerPerson){scene.remove(customerPerson.g);customerPerson=null;}
   $("pauseMenu").classList.add("hidden");$("endMenu").classList.add("hidden");
   $("hud").classList.add("hidden");$("controls").classList.add("hidden");
   $("autoBtn").classList.add("hidden");
   $("menu").classList.remove("hidden");
-  resetPlayer();renderGarage();
+  resetPlayer();renderGarage();refreshContinueBtn();
   setSceneAudio(state);
 }
 function endShift(){
-  state="end";
+  if(state==="end")return;
+  state="end";clearInputs();releaseWakeLock();
+  var isNewBest=earned>career.bestEarned&&earned>0;
+  career.shifts++;career.deliveries+=deliveries;career.earned+=earned;
+  career.near+=nearMisses;career.crashes+=crashes;
+  career.bestTip=Math.max(career.bestTip,bestTip);
+  career.bestEarned=Math.max(career.bestEarned,earned);
+  savedRun=null;saveGame();
   $("pauseMenu").classList.add("hidden");
   $("controls").classList.add("hidden");$("autoBtn").classList.add("hidden");
   setSceneAudio(state);
   var score=earned+deliveries*15;
   var scale=mode==="dinner"?1.35:(mode==="free"?0.8:1);
   var grade,line;
-  if(score>=230*scale){grade="S";line="PIZZA LEGEND OF NYC! 🏆";}
-  else if(score>=165*scale){grade="A";line="Hot pies, happy customers, fat tips!";}
-  else if(score>=115*scale){grade="B";line="Solid shift, Max. The city eats well.";}
-  else if(score>=70*scale){grade="C";line="Pies delivered… eventually.";}
-  else if(deliveries>0){grade="D";line="Rough shift. Shake it off and ride again!";}
-  else{grade="—";line="No deliveries yet — grab a pie and go!";}
+  if(isNewBest)line="🏆 NEW BEST SHIFT! $"+earned+" earned!";
+  if(score>=230*scale){grade="S";if(!isNewBest)line="PIZZA LEGEND OF NYC! 🏆";}
+  else if(score>=165*scale){grade="A";if(!isNewBest)line="Hot pies, happy customers, fat tips!";}
+  else if(score>=115*scale){grade="B";if(!isNewBest)line="Solid shift, Max. The city eats well.";}
+  else if(score>=70*scale){grade="C";if(!isNewBest)line="Pies delivered… eventually.";}
+  else if(deliveries>0){grade="D";if(!isNewBest)line="Rough shift. Shake it off and ride again!";}
+  else{grade="—";if(!isNewBest)line="No deliveries yet — grab a pie and go!";}
   $("gradeBig").textContent=grade;
   $("gradeLine").textContent=line;
   $("stEarned").textContent="$"+earned;
@@ -2073,6 +2293,7 @@ function updatePeds(dt,t){
 }
 function updatePlay(dt,t){
   shiftElapsed+=dt;
+  saveTimer-=dt;if(saveTimer<=0){saveTimer=2;saveGame();}
   if(mode!=="free"){
     shiftLeft-=dt;
     var wholeSec=Math.ceil(shiftLeft);
@@ -2120,9 +2341,12 @@ function updatePlay(dt,t){
           (Math.abs(diffA)>1.5&&player.speed>8);
   }
   steer=clamp(steer,-1,1);
+  var pad=pollGamepad();
+  if(pad.steer)steer=pad.steer;
+  if(pad.gas)gas=true;if(pad.brake)brake=true;
 
   var topSpeed=maxSpeed();
-  if(input.boost&&gas&&boostMeter>1&&player.speed>2){
+  if((input.boost||pad.boost)&&gas&&boostMeter>1&&player.speed>2){
     boosting=true;boostMeter=Math.max(0,boostMeter-34*dt);topSpeed+=8.5;
   }else{
     boostMeter=clamp(boostMeter+2.2*dt,0,100);
@@ -2230,7 +2454,7 @@ function updatePlay(dt,t){
   }
 
   /* wheelie */
-  var wantWheelie=input.wheelie&&player.speed>7&&!player.airborne;
+  var wantWheelie=(input.wheelie||pad.wheelie)&&player.speed>7&&!player.airborne;
   player.wheelie=lerp(player.wheelie,wantWheelie?1:0,1-Math.exp(-6*dt));
   if(wantWheelie){
     wheelieTime+=dt;damagePizza(0.55*dt);
@@ -2289,6 +2513,7 @@ function animate(){
   var t=now/1000;
   try{
     if(state==="play")updatePlay(dt,t);
+    else if(state==="pause")pollGamepad();
     if(state!=="pause"){
       updateTraffic(dt);
       updatePeds(dt,t);
@@ -2376,8 +2601,10 @@ function animate(){
   }
 }
 /* ================= INIT ================= */
+loadSave();
 spawnCars(12);
 resetPlayer();
+syncSettingsUI();
 renderGarage();
 updateObjective();
 computeRoute(PIZZERIA.x,PIZZERIA.z);
@@ -2385,6 +2612,8 @@ animate();
 window.PIZZA_RUSH={getState:function(){return state},getCash:function(){return cash},
   getDeliveries:function(){return deliveries},getSpeed:function(){return player.speed},
   getOrders:function(){return orders.length},
+  getSave:function(){return saveData()},
+  hasContinue:function(){return !!savedRun},
   getAudio:function(){return{ctx:AC?AC.state:"none",muted:muted,volume:volume,
     rpm:Math.round(engineRpm),musicStep:musicStep}}};
 </script>
