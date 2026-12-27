@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <!-- max-app-mode v1 -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,6 +27,7 @@ if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))
 try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
 })();
 </script>
+<!-- /max-app-mode v1 -->
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>Escape Max's Arcade</title>
@@ -50,7 +51,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   .stat .val{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
   #timerVal.danger{color:#ff5252;animation:pulse .6s infinite alternate}
   @keyframes pulse{from{opacity:1}to{opacity:.45}}
-  #pauseBtn{pointer-events:auto;width:46px;height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(8,6,24,.78);color:#fff;font-size:17px;font-weight:900}
+  #pauseBtn{pointer-events:auto;width:54px;height:54px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(8,6,24,.78);color:#fff;font-size:17px;font-weight:900}
   #inventory{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);display:flex;gap:6px}
   .inv{background:rgba(8,6,24,.72);border:1px solid rgba(255,213,79,.55);color:#ffd54f;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:900;letter-spacing:.06em;white-space:nowrap}
   #bars{position:absolute;left:12px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 222px);width:132px;display:flex;flex-direction:column;gap:5px}
@@ -73,12 +74,12 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   #joyBase .jlab{position:absolute;inset:auto 0 -20px;text-align:center;font-size:9px;font-weight:900;letter-spacing:.2em;color:#80deea}
   .cbtn{pointer-events:auto;padding:0;letter-spacing:0;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(20,14,48,.66);color:#fff;font-weight:900;touch-action:none}
   .cbtn:active,.cbtn.on{background:rgba(0,229,255,.5);border-color:#00e5ff}
-  #interactBtn{position:absolute;right:20px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 34px);width:92px;height:92px;font-size:14px;background:rgba(255,143,0,.72);border-color:#ffd54f}
-  #flashBtn{position:absolute;right:124px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 26px);width:62px;height:62px;font-size:11px}
-  #sprintBtn{position:absolute;right:36px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 140px);width:62px;height:62px;font-size:11px}
-  #crouchBtn{position:absolute;right:112px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 104px);width:64px;height:64px;font-size:10px}
-  #fwdBtn{position:absolute;left:52px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 160px);width:60px;height:48px;border-radius:14px;font-size:12px}
-  #lookL,#lookR{position:absolute;top:44%;width:48px;height:76px;border-radius:14px;font-size:20px}
+  #interactBtn{position:absolute;right:20px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 34px);width:98px;height:98px;font-size:14px;background:rgba(255,143,0,.72);border-color:#ffd54f}
+  #flashBtn{position:absolute;right:130px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 26px);width:68px;height:68px;font-size:11px}
+  #sprintBtn{position:absolute;right:36px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 148px);width:68px;height:68px;font-size:11px}
+  #crouchBtn{position:absolute;right:118px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 108px);width:70px;height:70px;font-size:10px}
+  #fwdBtn{position:absolute;left:48px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 164px);width:68px;height:54px;border-radius:14px;font-size:12px}
+  #lookL,#lookR{position:absolute;top:44%;width:56px;height:88px;border-radius:14px;font-size:20px}
   #lookL{left:8px}#lookR{right:8px}
   #lookHint{position:absolute;right:16px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 212px);font-size:9px;font-weight:900;letter-spacing:.16em;color:rgba(255,255,255,.75);text-shadow:0 1px 4px #000;text-align:right;transition:opacity .8s}
 
@@ -131,6 +132,14 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   #hideVeil{position:fixed;inset:0;z-index:4;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,.88) 0 46px,rgba(0,0,0,.25) 46px 62px)}
   #dmgVeil{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse,transparent 45%,rgba(255,0,40,.55));opacity:0}
   #vignette{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 58%,rgba(2,0,10,.5) 100%)}
+  .contBtn{background:linear-gradient(180deg,#69f0ae,#00c853);color:#062b16;box-shadow:0 6px 0 #00701f,0 14px 30px rgba(0,200,83,.35)}
+  .contBtn:active{box-shadow:0 3px 0 #00701f}
+  #statsLine{color:#ffd54f;font-weight:800;font-size:13px;min-height:18px;margin:2px 0 4px}
+  .codeRow{display:flex;gap:8px;margin:10px 0 2px}
+  .codeRow input{flex:1;min-width:0;min-height:48px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);color:#fff;padding:0 12px;font-size:13px;font-weight:700;user-select:text;-webkit-user-select:text}
+  .codeRow button{min-height:48px;padding:0 18px;border-radius:12px;border:2px solid rgba(0,229,255,.55);background:rgba(0,229,255,.14);color:#e0f7fa;font-weight:900}
+  #endBest{color:#ffd54f;font-weight:800;font-size:13.5px;margin:-4px 0 6px}
+  #pauseInfo{user-select:text;-webkit-user-select:text;word-break:break-all}
   button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffd54f;outline-offset:2px}
   #errBox{position:fixed;left:10px;right:10px;bottom:10px;z-index:99;background:#4a0000;color:#ffcdd2;border:1px solid #ff5252;border-radius:12px;padding:12px;font-size:13px;font-weight:700}
   @media (max-width:640px){
@@ -200,7 +209,9 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
       <button data-diff="nightmare">NIGHTMARE</button>
     </div>
     <div id="diffDesc">Normal bots · 3:00 escape timer · 1.5× score</div>
+    <button class="bigBtn contBtn hidden" id="continueBtn">▶ CONTINUE</button>
     <button class="bigBtn" id="startBtn">▶ START ESCAPE</button>
+    <div id="statsLine"></div>
     <div class="howto">
       <b>Move</b> left joystick (or WASD) · <b>Look</b> drag right side (or mouse / ◀ ▶)<br>
       <b>INTERACT</b> pick up, unlock, read clues (E) · <b>FLASH</b> flashlight (F)<br>
@@ -209,6 +220,8 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
     </div>
     <div class="volRow">MUSIC<input type="range" id="musicVol" min="0" max="100" value="55"></div>
     <div class="volRow">SOUND<input type="range" id="sfxVol" min="0" max="100" value="85"><button class="muteBtn" id="muteBtn" aria-label="Mute sound" aria-pressed="false" title="Sound on (M)">🔊</button></div>
+    <div class="codeRow"><input id="codeInput" placeholder="Paste a save code…" autocomplete="off" autocapitalize="characters" aria-label="Save code"><button id="loadCodeBtn">LOAD</button></div>
+    <button class="ghostBtn" id="fsBtn">⛶ FULLSCREEN</button>
   </div>
 </div>
 
@@ -220,6 +233,9 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
     <button class="bigBtn" id="resumeBtn">▶ RESUME</button>
     <button class="ghostBtn" id="restartBtn">↻ RESTART ESCAPE</button>
     <button class="ghostBtn" id="quitBtn">MAIN MENU</button>
+    <button class="ghostBtn" id="copyCodeBtn">📋 COPY SAVE CODE</button>
+    <button class="ghostBtn" id="vibBtn">📳 VIBRATION: ON</button>
+    <button class="ghostBtn" id="fsBtn2">⛶ FULLSCREEN</button>
     <div class="volRow">MUSIC<input type="range" id="musicVol2" min="0" max="100" value="55"></div>
     <div class="volRow">SOUND<input type="range" id="sfxVol2" min="0" max="100" value="85"><button class="muteBtn" id="muteBtn2" aria-label="Mute sound" aria-pressed="false" title="Sound on (M)">🔊</button></div>
     <div class="volRow">QUALITY
@@ -261,6 +277,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
       <div><div class="lab">TIMES CAUGHT</div><div class="val" id="endCaught">0</div></div>
       <div><div class="lab">DIFFICULTY</div><div class="val" id="endDiff" style="font-size:19px;padding-top:4px">NORMAL</div></div>
     </div>
+    <div id="endBest"></div>
     <button class="bigBtn" id="againBtn">↻ PLAY AGAIN</button>
     <button class="ghostBtn" id="endMenuBtn">MAIN MENU</button>
   </div>
@@ -295,11 +312,190 @@ var S=null;
 function freshState(diff){
   return {mode:'menu',diff:diff,cfg:DIFFS[diff],stage:0,score:0,time:0,escapeLeft:-1,caught:0,
     inv:{},power:false,flashOn:true,battery:100,stamina:100,crouch:false,sprint:false,hidden:false,hideSpot:null,
-    checkpoint:{x:0,z:6.5,yaw:0},objectiveText:'',grace:7,keypadEntry:'',startedAt:0,scareT:0,winT:0,alarmT:0,stepT:0,beepT:0,quality:'auto'};
+    checkpoint:{x:0,z:6.5,yaw:0},objectiveText:'',objX:-13,objZ:-8.4,grace:7,keypadEntry:'',startedAt:0,scareT:0,winT:0,alarmT:0,stepT:0,beepT:0,saveT:0,quality:'auto'};
 }
 S=freshState('normal');
 var player={x:0,z:6.5,yaw:0,pitch:0,r:0.36,moveBurst:0,joyX:0,joyY:0};
 var keys={};
+var gp={x:0,y:0,sprint:false},gpPrev=[];
+
+/* ================= AUTOSAVE / SETTINGS / STATS ================= */
+var RUN_KEY='ema-run-v1',SET_KEY='ema-settings-v1',STAT_KEY='ema-stats-v1';
+function lsGet(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k);}catch(e){}}
+var settings={music:55,sfx:85,muted:false,diff:'normal',quality:'auto',vib:true};
+var stats={escapes:0,best:0,bestTime:0,plays:0};
+(function(){
+  var s=lsGet(SET_KEY);if(s)for(var k in settings)if(s[k]!==undefined)settings[k]=s[k];
+  var t=lsGet(STAT_KEY);if(t)for(var k2 in stats)if(typeof t[k2]==='number')stats[k2]=t[k2];
+})();
+function saveSettings(){
+  settings.music=+$('musicVol').value;settings.sfx=+$('sfxVol').value;
+  settings.muted=muted;settings.diff=S.diff;settings.quality=S.quality;
+  lsSet(SET_KEY,settings);
+}
+function buzz(p){if(settings.vib&&navigator.vibrate){try{navigator.vibrate(p);}catch(e){}}}
+var wakeLock=null;
+function requestWake(){
+  try{if(navigator.wakeLock&&navigator.wakeLock.request)
+    navigator.wakeLock.request('screen').then(function(w){wakeLock=w;}).catch(function(){});
+  }catch(e){}
+}
+function toggleFS(){
+  try{
+    if(document.fullscreenElement)document.exitFullscreen();
+    else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();
+  }catch(e){}
+}
+function snapshot(){
+  return {v:1,diff:S.diff,stage:S.stage,score:S.score,time:Math.round(S.time*10)/10,
+    escapeLeft:S.escapeLeft,caught:S.caught,
+    inv:{brass:!!S.inv.brass,fuse:!!S.inv.fuse,exit:!!S.inv.exit},
+    power:!!S.power,battery:Math.round(S.battery),flashOn:!!S.flashOn,
+    checkpoint:S.checkpoint,px:Math.round(player.x*100)/100,pz:Math.round(player.z*100)/100,yaw:player.yaw,
+    objText:S.objectiveText,objX:S.objX,objZ:S.objZ,
+    doors:{kitchen:(doors.kitchen?doors.kitchen.target:0),backhall:(doors.backhall?doors.backhall.target:0)},
+    pickups:pickups.filter(function(p){return p.taken;}).map(function(p){return p.id;}),
+    ts:Date.now()};
+}
+function validRun(r){return !!(r&&r.v===1&&DIFFS[r.diff]&&typeof r.stage==='number'&&r.stage>=0&&r.stage<=5);}
+function saveRun(force){
+  if(!force&&S.mode!=='playing')return;
+  if(['playing','paused','keypad','cameras','scare'].indexOf(S.mode)<0)return;
+  lsSet(RUN_KEY,snapshot());
+}
+function clearRun(){lsDel(RUN_KEY);}
+function encodeCode(r){return 'EMA1-'+btoa(unescape(encodeURIComponent(JSON.stringify(r)))).replace(/=+$/,'');}
+function decodeCode(str){
+  try{
+    str=String(str||'').trim();
+    if(str.indexOf('EMA1-')!==0)return null;
+    var r=JSON.parse(decodeURIComponent(escape(atob(str.slice(5)))));
+    return validRun(r)?r:null;
+  }catch(e){return null;}
+}
+function refreshMenuMeta(){
+  var r=lsGet(RUN_KEY),btn=$('continueBtn');
+  if(validRun(r)){
+    btn.classList.remove('hidden');
+    btn.textContent='▶ CONTINUE — '+DIFFS[r.diff].label+' · '+(r.score|0)+' PTS';
+  }else btn.classList.add('hidden');
+  $('statsLine').textContent=stats.plays?
+    ('🏆 Best '+stats.best+' pts · '+stats.escapes+' escape'+(stats.escapes===1?'':'s')+
+     (stats.bestTime?' · fastest '+fmtTime(stats.bestTime):'')+
+     ' · '+stats.plays+' run'+(stats.plays===1?'':'s')):'';
+}
+function updateVibBtn(){$('vibBtn').textContent='📳 VIBRATION: '+(settings.vib?'ON':'OFF');}
+function applySettings(){
+  $('musicVol').value=settings.music;$('sfxVol').value=settings.sfx;
+  $('musicVol2').value=settings.music;$('sfxVol2').value=settings.sfx;
+  if(DIFFS[settings.diff]){S.diff=settings.diff;S.cfg=DIFFS[S.diff];}
+  Array.prototype.forEach.call($('diffSeg').children,function(c){
+    c.classList.toggle('sel',c.dataset.diff===S.diff);
+  });
+  $('diffDesc').textContent=S.cfg.desc;
+  S.quality=settings.quality||'auto';$('qualitySel').value=S.quality;
+  setMuted(!!settings.muted);
+  updateVibBtn();
+}
+function continueGame(r){
+  r=r||lsGet(RUN_KEY);
+  if(!validRun(r)){refreshMenuMeta();return;}
+  initAudio();syncVol();
+  var quality=S.quality;
+  S=freshState(r.diff);S.quality=quality;S.mode='playing';
+  resetWorld();
+  S.score=r.score|0;S.time=+r.time||0;
+  S.escapeLeft=(typeof r.escapeLeft==='number')?r.escapeLeft:-1;
+  S.caught=r.caught|0;
+  S.inv={brass:!!(r.inv&&r.inv.brass),fuse:!!(r.inv&&r.inv.fuse),exit:!!(r.inv&&r.inv.exit)};
+  S.power=!!r.power;
+  S.battery=clamp((typeof r.battery==='number')?r.battery:100,0,100);
+  S.flashOn=r.flashOn!==false;
+  if(r.checkpoint)S.checkpoint={
+    x:clamp(+r.checkpoint.x||0,-17.5,17.5),
+    z:clamp(+r.checkpoint.z||6.5,-13.5,13.5),
+    yaw:+r.checkpoint.yaw||0};
+  player.x=clamp(+r.px||0,-17.5,17.5);player.z=clamp(+r.pz||6.5,-13.5,13.5);
+  player.yaw=+r.yaw||0;player.pitch=0;
+  pickups.forEach(function(p){
+    if(r.pickups&&r.pickups.indexOf(p.id)>=0){p.taken=true;p.group.visible=false;}
+  });
+  if(r.doors)Object.keys(r.doors).forEach(function(k){
+    if(doors[k]&&r.doors[k]){doors[k].target=1;doors[k].open=1;doors[k].collider.disabled=true;}
+  });
+  if(S.power){
+    ambient.intensity=0.9;hemi.intensity=1.1;
+    dynamicLights.forEach(function(l){l.intensity=1.5;});
+  }
+  setStage(r.stage|0);
+  // only restore objective text the game itself can produce (save codes are shareable)
+  var knownObj=OBJECTIVES.map(function(o){return o.text;});
+  knownObj.push('Find the Power Fuse inside Storage');
+  if(knownObj.indexOf(r.objText)>=0){S.objectiveText=r.objText;$('objectiveText').textContent=r.objText;}
+  if(typeof r.objX==='number'&&typeof r.objZ==='number'){
+    S.objX=r.objX;S.objZ=r.objZ;beacon.position.set(r.objX,1.7,r.objZ);beacon.visible=true;
+  }
+  S.grace=4;
+  refreshInventory();$('scoreVal').textContent=S.score;
+  $('menu').classList.add('hidden');$('endMenu').classList.add('hidden');$('pauseMenu').classList.add('hidden');
+  $('hud').classList.remove('hidden');$('controls').classList.remove('hidden');
+  updateToggleBtns();requestWake();
+  toast('▶ <b>Welcome back!</b> '+S.objectiveText,4200);
+  sfx.checkpoint();
+  saveRun(true);
+}
+$('continueBtn').addEventListener('click',function(){continueGame();});
+$('loadCodeBtn').addEventListener('click',function(){
+  var r=decodeCode($('codeInput').value);
+  if(r){lsSet(RUN_KEY,r);continueGame(r);}
+  else $('statsLine').textContent='❌ That save code didn\'t work — check it and try again.';
+});
+$('copyCodeBtn').addEventListener('click',function(){
+  var btn=this;
+  saveRun(true);
+  var code=encodeCode(lsGet(RUN_KEY)||snapshot());
+  function done(ok){
+    btn.textContent=ok?'✓ SAVE CODE COPIED!':'📋 COPY SAVE CODE';
+    if(!ok)$('pauseInfo').textContent=code;
+    setTimeout(function(){btn.textContent='📋 COPY SAVE CODE';},2600);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(code).then(function(){done(true);},function(){done(false);});
+  else done(false);
+});
+$('vibBtn').addEventListener('click',function(){
+  settings.vib=!settings.vib;saveSettings();updateVibBtn();buzz(40);
+});
+$('fsBtn').addEventListener('click',function(){initAudio();sfx.click();toggleFS();});
+$('fsBtn2').addEventListener('click',function(){initAudio();sfx.click();toggleFS();});
+function pollGamepad(dt){
+  var pads=navigator.getGamepads?navigator.getGamepads():null,g=null;
+  if(pads)for(var i=0;i<pads.length;i++)if(pads[i]&&pads[i].connected){g=pads[i];break;}
+  if(!g){gp.x=0;gp.y=0;gp.sprint=false;return;}
+  function dz(v){return Math.abs(v||0)<0.18?0:v;}
+  gp.x=dz(g.axes[0]);gp.y=dz(g.axes[1]);
+  if(S.mode==='playing'){
+    player.yaw-=dz(g.axes[2])*2.4*dt;
+    player.pitch=clamp(player.pitch-dz(g.axes[3])*1.8*dt,-1.05,1.05);
+  }
+  gp.sprint=!!(g.buttons[5]&&g.buttons[5].pressed)||!!(g.buttons[7]&&g.buttons[7].value>0.4);
+  function pressed(i){
+    var p=!!(g.buttons[i]&&g.buttons[i].pressed),was=!!gpPrev[i];
+    gpPrev[i]=p;return p&&!was;
+  }
+  if(pressed(0)){
+    if(S.mode==='playing')doInteract();
+    else if(S.mode==='menu'||S.mode==='ended')startGame();
+  }
+  if(pressed(1)&&S.mode==='playing')$('crouchBtn').click();
+  if(pressed(2)&&S.mode==='playing')$('flashBtn').click();
+  if(pressed(9)){
+    if(S.mode==='playing')$('pauseBtn').click();
+    else if(S.mode==='paused')$('resumeBtn').click();
+  }
+}
 
 /* ================= AUDIO =================
    Realistic procedural sound only — no audio files. Layered synthesis:
@@ -716,6 +912,7 @@ function syncVol(){
   $('musicVol2').value=m;$('sfxVol2').value=s;
   if(AC&&musicGain)musicGain.gain.setTargetAtTime(m/100*0.5,AC.currentTime,0.05);
   if(AC&&sfxGain)sfxGain.gain.setTargetAtTime(s/100,AC.currentTime,0.05);
+  saveSettings();
 }
 ['musicVol','sfxVol'].forEach(function(id){$(id).addEventListener('input',syncVol);});
 $('musicVol2').addEventListener('input',function(){$('musicVol').value=this.value;syncVol();});
@@ -730,6 +927,7 @@ function setMuted(m){
     b.setAttribute('aria-label',m?'Unmute sound':'Mute sound');
     b.title=m?'Sound off (M)':'Sound on (M)';
   });
+  saveSettings();
 }
 function toggleMute(){initAudio();setMuted(!muted);if(!muted)sfx.click();}
 $('muteBtn').addEventListener('click',toggleMute);
@@ -1170,7 +1368,7 @@ function addScore(n){S.score+=Math.round(n*S.cfg.mult);$('scoreVal').textContent
 function setStage(n){
   S.stage=n;
   var o=OBJECTIVES[n];
-  if(o){S.objectiveText=o.text;$('objectiveText').textContent=o.text;beacon.position.set(o.x,1.7,o.z);beacon.visible=true;}
+  if(o){S.objectiveText=o.text;S.objX=o.x;S.objZ=o.z;$('objectiveText').textContent=o.text;beacon.position.set(o.x,1.7,o.z);beacon.visible=true;}
   else beacon.visible=false;
 }
 function setCheckpoint(x,z,yaw){S.checkpoint={x:x,z:z,yaw:yaw};sfx.checkpoint();}
@@ -1194,7 +1392,7 @@ function registerInteractables(){
     addInteract({x:p.x,z:p.z,r:2.1,when:pickupZone[p.id]||null,
       label:function(){return p.taken?null:'Pick up <b>'+p.label+'</b>';},
       act:function(){
-        if(p.taken)return;p.taken=true;p.group.visible=false;sfx.pickup(p.kind);addScore(100);
+        if(p.taken)return;p.taken=true;p.group.visible=false;sfx.pickup(p.kind);addScore(100);buzz(30);
         if(p.id==='brassKey'){S.inv.brass=true;setStage(1);setCheckpoint(-10.3,-4.6,Math.PI);
           toast('🗝 <b>Brass Key!</b> It should open the Storage door (southeast). Checkpoint saved.');}
         else if(p.id==='fuse'){S.inv.fuse=true;setStage(2);
@@ -1210,9 +1408,9 @@ function registerInteractables(){
     act:function(){
       if(doors.kitchen.target>0)return;
       if(!S.inv.brass){sfx.denied('lock');toast('🔒 Locked. You need a key… the <b>Prize Counter</b> (northwest) keeps spares.');return;}
-      doors.kitchen.target=1;sfx.unlock();setTimeout(function(){sfx.door();},180);addScore(150);
+      doors.kitchen.target=1;sfx.unlock();setTimeout(function(){sfx.door();},180);addScore(150);buzz([40,40,40]);
       setCheckpoint(5.6,7.7,-Math.PI/2);
-      if(S.stage===1){S.objectiveText='Find the Power Fuse inside Storage';$('objectiveText').textContent=S.objectiveText;beacon.position.set(16.6,1.7,10.6);}
+      if(S.stage===1){S.objectiveText='Find the Power Fuse inside Storage';S.objX=16.6;S.objZ=10.6;$('objectiveText').textContent=S.objectiveText;beacon.position.set(16.6,1.7,10.6);}
       toast('🔓 Storage unlocked! Find the <b>Power Fuse</b> on the counter. Checkpoint saved.');
     }});
   addInteract({x:8.9,z:-9.5,r:2.2,when:function(){return player.x>8.2&&player.z<-5;},
@@ -1220,7 +1418,7 @@ function registerInteractables(){
     act:function(){
       if(S.power)return;
       if(!S.inv.fuse){sfx.denied('dead');toast('⚡ The breaker is dead — a <b>fuse is missing</b>. Storage (southeast) keeps spares, behind a locked door.');return;}
-      S.inv.fuse=false;S.power=true;sfx.power();addScore(500);refreshInventory();
+      S.inv.fuse=false;S.power=true;sfx.power();addScore(500);refreshInventory();buzz([50,40,90]);
       ambient.intensity=0.9;hemi.intensity=1.1;
       dynamicLights.forEach(function(l){l.intensity=1.5;});
       S.escapeLeft=S.cfg.escapeTime;setStage(3);setCheckpoint(10.5,-8.5,Math.PI);
@@ -1372,6 +1570,8 @@ function startGame(){
   $('menu').classList.add('hidden');$('endMenu').classList.add('hidden');$('pauseMenu').classList.add('hidden');
   $('hud').classList.remove('hidden');$('controls').classList.remove('hidden');
   updateToggleBtns();$('lookHint').style.opacity='1';
+  stats.plays++;lsSet(STAT_KEY,stats);
+  requestWake();saveRun(true);
   toast('🌙 After closing at <b>Max\'s Arcade</b>… Find the <b>Brass Key</b> at the Prize Counter (northwest). Grab the battery ahead first — bots wake in 7 seconds!',4600);
   sfx.start();
 }
@@ -1380,6 +1580,7 @@ function toMenu(){
   $('hud').classList.add('hidden');$('controls').classList.add('hidden');
   $('pauseMenu').classList.add('hidden');$('endMenu').classList.add('hidden');
   $('menu').classList.remove('hidden');
+  refreshMenuMeta();
 }
 function endGame(won,reason){
   S.mode='ended';
@@ -1401,6 +1602,16 @@ function endGame(won,reason){
   $('endTime').textContent=fmtTime(S.time);
   $('endCaught').textContent=S.caught;
   $('endDiff').textContent=S.cfg.label;
+  clearRun();
+  if(won){
+    stats.escapes++;
+    if(S.score>stats.best)stats.best=S.score;
+    if(!stats.bestTime||S.time<stats.bestTime)stats.bestTime=Math.round(S.time);
+    buzz([60,50,60,50,120]);
+  }
+  lsSet(STAT_KEY,stats);
+  $('endBest').textContent=stats.best?('🏆 Best score '+stats.best+' pts · '+stats.escapes+' total escape'+(stats.escapes===1?'':'s')+(stats.bestTime?' · fastest '+fmtTime(stats.bestTime):'')):'';
+  refreshMenuMeta();
   $('endMenu').classList.remove('hidden');
 }
 function caught(byBot){
@@ -1409,7 +1620,8 @@ function caught(byBot){
   $('scareText').textContent=byBot?('CAUGHT BY '+byBot+'!'):'TIME\'S UP!';
   $('scare').classList.remove('hidden');
   $('dmgVeil').style.opacity=1;
-  if(navigator.vibrate)navigator.vibrate(180);
+  buzz(180);
+  saveRun(true);
   sfx.scare();
 }
 function respawnAtCheckpoint(){
@@ -1435,19 +1647,20 @@ $('diffSeg').addEventListener('click',function(e){
   S.diff=b.dataset.diff;S.cfg=DIFFS[S.diff];
   Array.prototype.forEach.call(this.children,function(c){c.classList.toggle('sel',c===b);});
   $('diffDesc').textContent=S.cfg.desc;
+  saveSettings();
 });
 $('startBtn').addEventListener('click',startGame);
 $('againBtn').addEventListener('click',startGame);
 $('endMenuBtn').addEventListener('click',function(){sfx.click();toMenu();});
 $('quitBtn').addEventListener('click',function(){sfx.click();toMenu();});
 $('restartBtn').addEventListener('click',startGame);
-$('resumeBtn').addEventListener('click',function(){initAudio();sfx.click();$('pauseMenu').classList.add('hidden');if(S.mode==='paused')S.mode='playing';});
+$('resumeBtn').addEventListener('click',function(){initAudio();sfx.click();$('pauseMenu').classList.add('hidden');if(S.mode==='paused')S.mode='playing';requestWake();});
 $('pauseBtn').addEventListener('click',function(){
-  if(S.mode!=='playing')return;initAudio();sfx.click();S.mode='paused';
+  if(S.mode!=='playing')return;initAudio();sfx.click();S.mode='paused';saveRun(true);
   $('pauseInfo').textContent=S.objectiveText||(OBJECTIVES[S.stage]?OBJECTIVES[S.stage].text:'');
   $('pauseMenu').classList.remove('hidden');
 });
-$('qualitySel').addEventListener('change',function(){S.quality=this.value;applyQuality();});
+$('qualitySel').addEventListener('change',function(){S.quality=this.value;applyQuality();saveSettings();});
 function applyQuality(){
   if(!renderer)return;
   var pr=S.quality==='low'?1:S.quality==='high'?Math.min(devicePixelRatio||1,2):Math.min(devicePixelRatio||1,1.5);
@@ -1522,8 +1735,14 @@ document.addEventListener('click',function(e){
   if(b)b.blur(); // keep Space/Enter for the game, not the last-tapped button
 });
 document.addEventListener('visibilitychange',function(){
-  if(document.hidden&&S.mode==='playing')$('pauseBtn').click(); // auto-pause when tab/app hidden
+  if(document.hidden){
+    saveRun(true);
+    if(S.mode==='playing')$('pauseBtn').click(); // auto-pause when tab/app hidden
+  }else if(S.mode==='playing')requestWake();
 });
+window.addEventListener('pagehide',function(){saveRun(true);});
+document.addEventListener('gesturestart',function(e){e.preventDefault();}); // no pinch zoom (app mode)
+document.addEventListener('contextmenu',function(e){e.preventDefault();});
 
 /* ================= SIM ================= */
 function collide(x,z,r){
@@ -1571,10 +1790,10 @@ function updatePlayer(dt){
   if(keys.KeyD)str+=1;
   if(keys.ArrowLeft)player.yaw+=1.9*dt;
   if(keys.ArrowRight)player.yaw-=1.9*dt;
-  fwd+=-player.joyY;str+=player.joyX;
+  fwd+=-player.joyY-gp.y;str+=player.joyX+gp.x;
   if(player.moveBurst>0){player.moveBurst-=dt;fwd+=1;}
   var mag=Math.hypot(fwd,str);
-  var sprinting=(S.sprint||keys.ShiftLeft||keys.ShiftRight)&&!S.crouch&&S.stamina>1&&mag>0.1;
+  var sprinting=(S.sprint||gp.sprint||keys.ShiftLeft||keys.ShiftRight)&&!S.crouch&&S.stamina>1&&mag>0.1;
   if(sprinting)S.stamina=clamp(S.stamina-26*dt,0,100);
   else S.stamina=clamp(S.stamina+(mag>0.1?11:19)*dt,0,100);
   if(S.stamina<=1&&S.sprint){S.sprint=false;updateToggleBtns();}
@@ -1668,7 +1887,7 @@ function updateHUD(){
   if(hudCache.stam!==stam){hudCache.stam=stam;$('stamFill').style.width=stam+'%';}
   var o=OBJECTIVES[S.stage];
   if(o){
-    var d=Math.hypot(player.x-o.x,player.z-o.z);
+    var d=Math.hypot(player.x-S.objX,player.z-S.objZ);
     hudText('objectiveDist','◆ '+d.toFixed(0)+'m away'+(S.crouch?' · crouched':'')+(S.hidden?' · HIDDEN':''));
   }
   var n=(S.mode==='playing')?nearestInteract():null;
@@ -1709,6 +1928,7 @@ function animate(){
       else mainSign.material.emissiveIntensity+=(1-mainSign.material.emissiveIntensity)*0.3;
     }
     updateDoors(dt);
+    pollGamepad(dt);
 
     if(S.mode==='menu'||S.mode==='ended'){
       var a=t*0.11;
@@ -1722,6 +1942,7 @@ function animate(){
     }else{
       if(S.mode==='playing'){
         S.time+=dt;if(S.grace>0)S.grace-=dt;
+        S.saveT+=dt;if(S.saveT>2.5){S.saveT=0;saveRun();} // autosave the run
         if(S.escapeLeft>=0){
           S.escapeLeft-=dt;
           S.alarmT-=dt;
@@ -1788,6 +2009,8 @@ function init(){
   });
   animate();
 }
+applySettings();
+refreshMenuMeta();
 init();
 })();
 </script>
