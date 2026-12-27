@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+
 <!-- max-app-mode v1 -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -28,8 +29,11 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
 })();
 </script>
 <!-- /max-app-mode v1 -->
-
 <meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#02040a">
 <link rel="icon" href="data:,">
 <title>Space Exploration</title>
 <style>
@@ -64,7 +68,7 @@ body.warping #vignette{background:radial-gradient(ellipse at center,transparent 
 .swatch .blob{width:24px;height:24px;border-radius:50%;flex:none;box-shadow:inset -6px -5px 9px rgba(0,0,0,.45)}
 .chips{display:flex;gap:7px;pointer-events:auto;align-items:center}
 .chip{padding:9px 11px;font-weight:800;font-size:13.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.iconbtn{width:42px;height:42px;border-radius:13px;background:rgba(6,12,26,.7);border:1px solid rgba(165,205,255,.3);font-size:18px;display:grid;place-items:center}
+.iconbtn{width:46px;height:46px;border-radius:13px;background:rgba(6,12,26,.7);border:1px solid rgba(165,205,255,.3);font-size:18px;display:grid;place-items:center}
 .iconbtn:active{transform:scale(.94)}
 #toast{position:fixed;left:50%;top:17%;transform:translate(-50%,-8px);z-index:8;max-width:min(92vw,500px);padding:15px 20px;text-align:center;opacity:0;pointer-events:none;transition:.35s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -72,22 +76,22 @@ body.warping #vignette{background:radial-gradient(ellipse at center,transparent 
 #toast p{margin:0;color:#dbeafe;line-height:1.45;font-size:14.5px}
 #toast .reward{margin-top:8px;color:#fde68a;font-weight:900}
 #bigword{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);z-index:9;font-size:clamp(40px,10vw,88px);font-weight:900;letter-spacing:.13em;color:#fff;text-shadow:0 4px 34px rgba(168,85,247,.8),0 2px 8px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s;text-align:center;white-space:nowrap}
-#gain{position:fixed;left:50%;bottom:calc(212px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,8px);z-index:8;font-weight:900;font-size:19px;color:#a5f3fc;text-shadow:0 2px 12px rgba(0,0,0,.85);opacity:0;pointer-events:none;transition:.3s;white-space:nowrap}
+#gain{position:fixed;left:50%;bottom:calc(228px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,8px);z-index:8;font-weight:900;font-size:19px;color:#a5f3fc;text-shadow:0 2px 12px rgba(0,0,0,.85);opacity:0;pointer-events:none;transition:.3s;white-space:nowrap}
 #gain.show{opacity:1;transform:translate(-50%,0)}
-#prompt{position:fixed;left:50%;bottom:calc(158px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);z-index:6;padding:10px 16px;border-radius:99px;background:rgba(6,12,26,.88);border:1px solid rgba(253,224,71,.65);font-weight:800;font-size:14px;display:none;white-space:nowrap;animation:pulse 1.1s infinite;max-width:94vw}
+#prompt{position:fixed;left:50%;bottom:calc(176px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);z-index:6;padding:10px 16px;border-radius:99px;background:rgba(6,12,26,.88);border:1px solid rgba(253,224,71,.65);font-weight:800;font-size:14px;display:none;white-space:nowrap;animation:pulse 1.1s infinite;max-width:94vw}
 @keyframes pulse{50%{box-shadow:0 0 0 7px rgba(253,224,71,.14)}}
 #marker{position:fixed;z-index:4;pointer-events:none;transform:translate(-50%,-50%);text-align:center;display:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.8))}
 #marker .dia{width:18px;height:18px;margin:0 auto;border:2px solid #fde047;transform:rotate(45deg);border-radius:3px;background:rgba(253,224,71,.14)}
 #marker .mtxt{margin-top:7px;font-size:12px;font-weight:800;letter-spacing:.05em;color:#fef9c3;white-space:nowrap;font-variant-numeric:tabular-nums}
 #minimap{position:fixed;right:12px;top:calc(70px + env(safe-area-inset-top,0px));width:128px;height:128px;border-radius:50%;z-index:4;border:1px solid rgba(165,205,255,.35);background:rgba(3,7,18,.72)}
 .controls{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;justify-content:space-between;align-items:flex-end;padding:0 18px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));pointer-events:none}
-#stick{width:134px;height:134px;border-radius:50%;background:rgba(10,18,36,.5);border:1.5px solid rgba(165,205,255,.42);position:relative;pointer-events:auto;touch-action:none}
+#stick{width:142px;height:142px;border-radius:50%;background:rgba(10,18,36,.5);border:1.5px solid rgba(165,205,255,.42);position:relative;pointer-events:auto;touch-action:none}
 #stick:before{content:"STEER";position:absolute;left:50%;top:9px;transform:translateX(-50%);font-size:9px;font-weight:900;letter-spacing:.22em;color:rgba(188,215,247,.75)}
-#knob{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8f2ff,#5b93e6 60%,#2456a6);position:absolute;left:39px;top:39px;box-shadow:0 8px 20px rgba(0,0,0,.45);display:grid;place-items:center;font-size:22px}
-.buttons{display:grid;grid-template-columns:66px 66px;gap:12px;pointer-events:auto}
-.abtn{width:66px;height:66px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);font-weight:900;font-size:11px;letter-spacing:.03em;box-shadow:0 10px 24px rgba(0,0,0,.4);touch-action:none;padding:2px}
+#knob{width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8f2ff,#5b93e6 60%,#2456a6);position:absolute;left:41px;top:41px;box-shadow:0 8px 20px rgba(0,0,0,.45);display:grid;place-items:center;font-size:22px}
+.buttons{display:grid;grid-template-columns:74px 74px;gap:12px;pointer-events:auto}
+.abtn{width:74px;height:74px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);font-weight:900;font-size:11px;letter-spacing:.03em;box-shadow:0 10px 24px rgba(0,0,0,.4);touch-action:none;padding:2px}
 .abtn:active,.abtn.on{transform:scale(.92);filter:brightness(1.4)}
-#scanBtn{background:radial-gradient(circle at 35% 30%,#fef08a,#eab308 65%,#a16207);color:#422006;width:78px;height:78px;font-size:13px;justify-self:end}
+#scanBtn{background:radial-gradient(circle at 35% 30%,#fef08a,#eab308 65%,#a16207);color:#422006;width:86px;height:86px;font-size:14px;justify-self:end}
 #boostBtn{background:radial-gradient(circle at 35% 30%,#fda4af,#e11d48 65%,#881337)}
 #brakeBtn{background:radial-gradient(circle at 35% 30%,#a5f3fc,#0891b2 65%,#164e63)}
 #warpBtn{background:radial-gradient(circle at 35% 30%,#e9d5ff,#9333ea 62%,#4c1d95);font-size:12px}
@@ -124,15 +128,15 @@ h1{margin:7px 0 6px;font-size:clamp(34px,8vw,48px);line-height:.98;letter-spacin
 @media(max-width:640px){
  .hud{left:6px;right:6px;gap:5px}
  .hud{flex-wrap:wrap}
- .stats{min-width:160px;padding:7px 8px}.row{font-size:10.5px;gap:4px}.row .lab{width:26px;font-size:9.5px}
+ .stats{min-width:146px;padding:7px 8px}.row{font-size:10.5px;gap:4px}.row .lab{width:26px;font-size:9.5px}
  #objective{display:block;order:3;flex:1 1 100%;max-width:none;margin:0;padding:6px 10px;text-align:left}
  #objective b{font-size:12.5px}#objective small{font-size:11.5px}#questLine{font-size:11px;margin-top:1px}
  #toast{top:27%}
- .chips{margin-left:auto;gap:3px}.iconbtn{width:28px;height:28px;font-size:12px;border-radius:9px}
+ .chips{margin-left:auto;gap:3px}.iconbtn{width:36px;height:40px;font-size:15px;border-radius:10px}
  #minimap{width:86px;height:86px;top:calc(208px + env(safe-area-inset-top,0px));right:8px}
  .chip{padding:5px 6px;font-size:11px}
- #stick{width:118px;height:118px}#knob{left:31px;top:31px}
- .buttons{grid-template-columns:60px 60px;gap:10px}.abtn{width:60px;height:60px}#scanBtn{width:70px;height:70px}
+ #stick{width:128px;height:128px}#knob{left:34px;top:34px}
+ .buttons{grid-template-columns:68px 68px;gap:10px}.abtn{width:68px;height:68px}#scanBtn{width:78px;height:78px}
  #prompt{bottom:calc(162px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:12.5px}
  #gain{bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:16px}
  .overlay{place-items:end center;padding:12px;padding-bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -144,6 +148,17 @@ h1{margin:7px 0 6px;font-size:clamp(34px,8vw,48px);line-height:.98;letter-spacin
  .kb{display:none}
  .eyebrow{letter-spacing:.18em;font-size:10.5px}
 }
+
+.setrow{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:13px 0;text-align:left;font-weight:800;font-size:14.5px}
+.setrow input[type=range]{flex:1;accent-color:#f59e0b;height:34px}
+.toggle{min-width:74px;min-height:44px}
+#saveCode{width:100%;min-height:64px;border-radius:12px;border:1px solid rgba(165,205,255,.35);background:rgba(255,255,255,.07);color:#eef4ff;padding:10px;font-size:12px;resize:vertical;user-select:text;-webkit-user-select:text}
+.btnrow{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+#saveInfo{color:#fde68a;font-weight:800;font-size:13.5px;margin:12px 0 0;display:none;line-height:1.5}
+#continueBtn{display:none;margin-bottom:12px}
+.big.alt{background:linear-gradient(180deg,#7dd3fc,#2563eb);color:#fff;box-shadow:0 12px 32px rgba(37,99,235,.45)}
+html{touch-action:manipulation;overscroll-behavior:none}
+body{position:fixed;inset:0;overscroll-behavior:none}
 </style>
 </head>
 <body>
@@ -192,8 +207,10 @@ h1{margin:7px 0 6px;font-size:clamp(34px,8vw,48px);line-height:.98;letter-spacin
     <h1>Space<br>Exploration</h1>
     <p class="sub">Everything is <b>HUGE</b>. Launch from Earth into a giant solar system: scan <b>12 worlds</b>, <b>mine ore</b>, <b>sell it</b> at the station, complete <b>quests</b>, earn your explorer rank, and <b>build up your ship</b> block by block — then warp all the way to Pluto. Tap <b>🧭</b> for autopilot, <b>📷</b> for cockpit view.</p>
     <div class="missions"><span>🌍 Launch from Earth</span><span>🪐 Scan 12 worlds</span><span>⛏️ Mine &amp; sell ore</span><span>🏆 Quests &amp; ranks</span><span>🧭 Autopilot</span><span>🛠️ Build your ship</span></div>
+    <button class="big alt" id="continueBtn">▶️ CONTINUE</button><br>
     <button class="big" id="startBtn">🚀 LAUNCH</button>
-    <div class="keys">Phone: joystick steers · <b>BOOST</b> <b>BRAKE</b> <b>🌀 WARP</b> <b>SCAN / MINE</b> (hold to keep mining)<br><span class="kb">Keyboard: <b>W A S D</b> steer · <b>Shift</b> boost · <b>F</b> warp · <b>Space</b> scan/mine · <b>G</b> autopilot · <b>C</b> camera · <b>B</b> brake · <b>Q/E</b> roll</span></div>
+    <p id="saveInfo"></p>
+    <div class="keys">Phone: joystick steers · <b>BOOST</b> <b>BRAKE</b> <b>🌀 WARP</b> <b>SCAN / MINE</b> (hold to keep mining) · progress <b>autosaves</b><br><span class="kb">Keyboard: <b>W A S D</b> steer · <b>Shift</b> boost · <b>F</b> warp · <b>Space</b> scan/mine · <b>G</b> autopilot · <b>C</b> camera · <b>B</b> brake · <b>Q/E</b> roll</span></div>
   </div>
 </div>
 
@@ -216,6 +233,24 @@ h1{margin:7px 0 6px;font-size:clamp(34px,8vw,48px);line-height:.98;letter-spacin
     <p class="sub" id="yardInfo" style="margin-left:auto;margin-right:auto"></p>
     <div id="yardList"></div>
     <button class="ghost" id="closeYard">Back to flying</button>
+  </div>
+</div>
+
+<div class="overlay center hidden" id="pauseScreen">
+  <div class="card center">
+    <div class="eyebrow">PAUSED</div>
+    <h1 style="font-size:38px">⏸️ Paused</h1>
+    <p class="sub" id="pauseInfo" style="margin-left:auto;margin-right:auto"></p>
+    <button class="big" id="resumeBtn">▶️ RESUME</button>
+    <div class="setrow"><span>🔊 Volume</span><input type="range" id="volSlider" min="0" max="100" value="90" aria-label="Volume"><span id="volNum">90%</span></div>
+    <div class="setrow"><span>📳 Vibration</span><button class="ghost toggle" id="vibBtn">ON</button></div>
+    <div class="btnrow">
+      <button class="ghost" id="fullBtn">⛶ Fullscreen</button>
+      <button class="ghost" id="copySaveBtn">📋 Copy save code</button>
+      <button class="ghost" id="importSaveBtn">📥 Import code</button>
+    </div>
+    <textarea id="saveCode" placeholder="Your save code appears here — paste a code and tap Import to restore it on any device." aria-label="Save code"></textarea>
+    <div class="keys"><button class="ghost" id="pauseRestartBtn">↺ New mission (back to Earth)</button></div>
   </div>
 </div>
 
@@ -298,7 +333,9 @@ function vnoise(x,y,per){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi
 function fbm(x,y,per,oct){let s=0,a=0.55,f=1,p=per;for(let i=0;i<oct;i++){s+=a*vnoise(x*f,y*f,p);f*=2;p*=2;a*=0.5;}return s;}
 function makeTex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');fn(g,w,h);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;}
-function pixelTex(w,h,fn){return makeTex(w,h,(g)=>{const img=g.createImageData(w,h),d=img.data;
+const TEXS=isSoftwareGL?0.5:1;
+function pixelTex(w0,h0,fn){const w=Math.max(64,Math.round(w0*TEXS)),h=Math.max(32,Math.round(h0*TEXS));
+  return makeTex(w,h,(g)=>{const img=g.createImageData(w,h),d=img.data;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const c=fn(x/w,y/h);const i=(y*w+x)*4;d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=c.length>3?c[3]:255;}
   g.putImageData(img,0,0);});}
 const mix3=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
@@ -823,7 +860,10 @@ let crystals=[],fuels=[];
 function buildPickups(){
   crystals=[];fuels=[];
   for(let i=0;i<CRYSTAL_N;i++){const pos=scatterPos(4300,30500);
-    crystals.push({pos:pos,taken:false,ph:rnd()*6.28,baseY:pos.y});}
+    crystals.push({pos:pos,taken:false,gold:rnd()<0.09,ph:rnd()*6.28,baseY:pos.y});}
+  {const cc=new THREE.Color();
+   crystals.forEach((c,i)=>{cc.setHex(c.gold?0xffd34d:0xffffff);crystalMesh.setColorAt(i,cc);});
+   if(crystalMesh.instanceColor)crystalMesh.instanceColor.needsUpdate=true;}
   for(let i=0;i<FUEL_N;i++){const pos=scatterPos(4500,28500);
     fuels.push({pos:pos,taken:false,ph:rnd()*6.28,baseY:pos.y});}
 }
@@ -926,9 +966,94 @@ let mode='pad',paused=false,soundOn=true,won=false,warping=false;
 let ship={fuel:100,hull:100,gems:0,credits:50,cargo:0,cargoValue:0,earned:0,speed:0,inv:0,scanFx:0};
 let launchT=0,ignitionT=0,startTime=0,shake=0,time=0,bank=0,thrust=0,trailAcc=0,objTimer=0;
 let mineCd=0,alarmT=0,warpMsgT=0,docked=false,sonicDone=false;
-let stats={mined:0,warps:0,docks:0,rocks:0,gems:0};
+let stats={mined:0,warps:0,docks:0,rocks:0,gems:0,scans:0,crashes:0,nearMiss:0,comets:0,playSec:0};
 let auto=false,autoKey='',autoInfo=null,camMode=0,lastRankIdx=0;
 let paintOwned={classic:true},paintSel='classic';
+let volume=0.9,vibration=true,hasSave=false,confirmNew=false,prevPaused=false;
+let nearMissCd=0,cometCd=0,actionMsgT=0,saveTimer=0,lastSaveAt=0;
+const SAVE_KEY='spaceExplorationSaveV1';
+function buzz(ms){try{if(vibration&&navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
+let wakeLock=null;
+function requestWake(){try{if(navigator.wakeLock&&!wakeLock)
+  navigator.wakeLock.request('screen').then(w=>{wakeLock=w;
+    w.addEventListener('release',()=>wakeLock=null);}).catch(()=>{});}catch(e){}}
+function serialize(){
+  return {v:1,savedAt:Date.now(),mode:mode,launchT:launchT,ignitionT:ignitionT,sonicDone:sonicDone,
+    elapsedMs:mode==='pad'?0:Math.max(0,performance.now()-startTime),
+    ship:{fuel:ship.fuel,hull:ship.hull,gems:ship.gems,credits:ship.credits,cargo:ship.cargo,
+      cargoValue:ship.cargoValue,earned:ship.earned,speed:ship.speed},
+    up:Object.assign({},up),paintOwned:Object.assign({},paintOwned),paintSel:paintSel,
+    found:PLANETS.filter(q=>q.found).map(q=>q.name),
+    quests:QUESTS.map(q=>q.done?1:0),stats:Object.assign({},stats),won:won,
+    soundOn:soundOn,volume:volume,vibration:vibration,camMode:camMode,lastRankIdx:lastRankIdx,
+    pos:shipGroup.position.toArray(),quat:shipGroup.quaternion.toArray(),grav:gravVel.toArray(),
+    crystalsTaken:crystals.map(c=>c.taken?1:0).join(''),
+    fuelsTaken:fuels.map(f=>f.taken?1:0).join('')};
+}
+function saveGame(){
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(serialize()));
+    hasSave=true;lastSaveAt=Date.now();}catch(e){}
+}
+function readSave(){
+  try{const raw=localStorage.getItem(SAVE_KEY);return raw?JSON.parse(raw):null;}catch(e){return null;}
+}
+function clearSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}hasSave=false;}
+const num=(v,d)=>{const n=Number(v);return isFinite(n)?n:d;};
+function applySave(d){
+  if(!d||d.v!==1)return false;
+  try{
+    up={engine:0,warp:0,hull:0,cargo:0,laser:0,tank:0};
+    if(d.up)for(const k in up)up[k]=clamp(Math.round(num(d.up[k],0)),0,5);
+    const sh=d.ship||{};
+    ship={fuel:clamp(num(sh.fuel,100),0,maxFuel()),hull:clamp(num(sh.hull,100),1,maxHull()),
+      gems:Math.max(0,Math.round(num(sh.gems,0))),credits:Math.max(0,Math.round(num(sh.credits,50))),
+      cargo:clamp(Math.round(num(sh.cargo,0)),0,cargoCap()),cargoValue:Math.max(0,Math.round(num(sh.cargoValue,0))),
+      earned:Math.max(0,Math.round(num(sh.earned,0))),speed:clamp(num(sh.speed,0),0,9000),inv:1.5,scanFx:0};
+    paintOwned={classic:true};
+    if(d.paintOwned)for(const k in d.paintOwned)if(d.paintOwned[k])paintOwned[k]=true;
+    paintSel=paintOwned[d.paintSel]?d.paintSel:'classic';applyPaint();
+    const foundSet=new Set(Array.isArray(d.found)?d.found:[]);
+    for(const q of PLANETS){
+      q.found=foundSet.has(q.name);
+      const nl=labelSprite(q.found?q.name.toUpperCase():'?',q.found?'#e0f2fe':'#fde047');
+      nl.position.copy(q.label.position);
+      nl.scale.set(Math.max(q.found?360:280,q.r*(q.found?1.15:1.0)),Math.max(q.found?78:61,q.r*(q.found?0.25:0.22)),1);
+      planetGroup.remove(q.label);q.label=nl;planetGroup.add(nl);
+    }
+    QUESTS.forEach((q,i)=>q.done=!!(d.quests&&d.quests[i]));
+    if(d.stats)for(const k in stats)stats[k]=Math.max(0,num(d.stats[k],0));
+    won=!!d.won;soundOn=d.soundOn!==false;
+    volume=clamp(num(d.volume,0.9),0,1);vibration=d.vibration!==false;
+    camMode=clamp(Math.round(num(d.camMode,0)),0,2);
+    lastRankIdx=clamp(Math.round(num(d.lastRankIdx,0)),0,5);
+    buildPickups();buildRocks();
+    if(typeof d.crystalsTaken==='string')crystals.forEach((c,i)=>c.taken=d.crystalsTaken[i]==='1');
+    if(typeof d.fuelsTaken==='string')fuels.forEach((f,i)=>f.taken=d.fuelsTaken[i]==='1');
+    mode=['pad','ignition','launch','fly'].includes(d.mode)?d.mode:'pad';
+    launchT=num(d.launchT,0);ignitionT=num(d.ignitionT,0);sonicDone=!!d.sonicDone;
+    startTime=performance.now()-num(d.elapsedMs,0);
+    if(Array.isArray(d.pos)&&d.pos.length===3&&d.pos.every(isFinite)&&mode!=='pad')
+      shipGroup.position.fromArray(d.pos);else if(mode==='pad')placeOnPad();
+    if(Array.isArray(d.quat)&&d.quat.length===4&&d.quat.every(isFinite)&&mode!=='pad')
+      shipGroup.quaternion.fromArray(d.quat).normalize();
+    if(Array.isArray(d.grav)&&d.grav.length===3&&d.grav.every(isFinite))gravVel.fromArray(d.grav);
+    setWarp(false,true);auto=false;autoKey='';autoInfo=null;$('autoBtn').classList.remove('on');
+    docked=false;thrust=mode==='fly'?0.78:0;shake=0;
+    applyUpgrades();updateHUD();updateQuestLine();syncSettingsUI();
+    if(mode==='fly')setObjective('Welcome back, explorer','Your mission was restored exactly where you left it');
+    snapCamera();hasSave=true;return true;
+  }catch(e){return false;}
+}
+function syncSettingsUI(){
+  $('soundBtn').textContent=soundOn?'🔊':'🔇';
+  $('volSlider').value=Math.round(volume*100);
+  $('volNum').textContent=Math.round(volume*100)+'%';
+  $('vibBtn').textContent=vibration?'ON':'OFF';
+  if(master)master.gain.value=soundOn?volume:0;
+}
+function saveCodeText(){
+  return 'MAXSPACE-'+btoa(unescape(encodeURIComponent(JSON.stringify(serialize()))));
+}
 const gravVel=new THREE.Vector3();
 const camPos=new THREE.Vector3(),camUp=SITE_DIR.clone();
 function applyUpgrades(){
@@ -948,11 +1073,11 @@ function reset(showStart){
   up={engine:0,warp:0,hull:0,cargo:0,laser:0,tank:0};
   ship={fuel:100,hull:100,gems:0,credits:50,cargo:0,cargoValue:0,earned:0,speed:0,inv:0,scanFx:0};
   won=false;mode='pad';paused=false;launchT=0;ignitionT=0;shake=0;docked=false;sonicDone=false;
-  stats={mined:0,warps:0,docks:0,rocks:0,gems:0};lastRankIdx=0;
+  stats={mined:0,warps:0,docks:0,rocks:0,gems:0,scans:0,crashes:0,nearMiss:0,comets:0,playSec:0};lastRankIdx=0;
   for(const q of QUESTS)q.done=false;
-  paintOwned={classic:true};paintSel='classic';applyPaint();
+  paintOwned={classic:true};paintSel='classic';applyPaint();clearSave();confirmNew=false;
   auto=false;autoKey='';autoInfo=null;$('autoBtn').classList.remove('on');
-  camMode=0;$('reticle').style.display='none';shipBody.visible=true;
+  $('reticle').style.display='none';shipBody.visible=true;
   for(const p of PLANETS){p.found=false;
     const nl=labelSprite('?','#fde047');nl.position.copy(p.label.position);nl.scale.copy(p.label.scale);
     planetGroup.remove(p.label);p.label=nl;planetGroup.add(nl);}
@@ -972,7 +1097,7 @@ function audio(){
       AC=new (window.AudioContext||window.webkitAudioContext)();
       const comp=AC.createDynamicsCompressor();
       comp.threshold.value=-18;comp.ratio.value=6;comp.connect(AC.destination);
-      master=AC.createGain();master.gain.value=soundOn?0.9:0;master.connect(comp);
+      master=AC.createGain();master.gain.value=soundOn?volume:0;master.connect(comp);
       /* shared noise */
       const len=AC.sampleRate*2;noiseBuf=AC.createBuffer(1,len,AC.sampleRate);
       const d=noiseBuf.getChannelData(0);let brown=0;
@@ -1008,16 +1133,27 @@ function audio(){
 }
 function env(g,t0,peak,dur){g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(Math.max(peak,0.0002),t0+0.015);
   g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);}
-function tone(f0,f1,dur,type,vol,delay){
+function outNode(pan){
+  if(pan&&AC.createStereoPanner){const pn=AC.createStereoPanner();
+    pn.pan.value=clamp(pan,-0.85,0.85);pn.connect(master);return pn;}
+  return master;
+}
+function panFor(pos){
+  try{const d=pos.clone().sub(shipGroup.position);
+    if(d.lengthSq()<1)return 0;d.normalize();
+    const right=new THREE.Vector3(1,0,0).applyQuaternion(shipGroup.quaternion);
+    return clamp(d.dot(right),-0.85,0.85);}catch(e){return 0;}
+}
+function tone(f0,f1,dur,type,vol,delay,pan){
   if(!soundOn||!audio())return;try{
     const t0=AC.currentTime+(delay||0);
     const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';
     o.frequency.setValueAtTime(f0,t0);
     if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(f1,1),t0+dur);
-    env(g,t0,vol||0.12,dur);o.connect(g).connect(master);o.start(t0);o.stop(t0+dur+0.05);
+    env(g,t0,vol||0.12,dur);o.connect(g).connect(outNode(pan));o.start(t0);o.stop(t0+dur+0.05);
   }catch(e){}
 }
-function noiseHit(dur,filterType,freq,vol,delay,sweepTo){
+function noiseHit(dur,filterType,freq,vol,delay,sweepTo,pan){
   if(!soundOn||!audio())return;try{
     const t0=AC.currentTime+(delay||0);
     const src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;
@@ -1025,7 +1161,7 @@ function noiseHit(dur,filterType,freq,vol,delay,sweepTo){
     const f=AC.createBiquadFilter();f.type=filterType;f.frequency.setValueAtTime(freq,t0);
     if(sweepTo)f.frequency.exponentialRampToValueAtTime(sweepTo,t0+dur);
     const g=AC.createGain();env(g,t0,vol,dur);
-    src.connect(f).connect(g).connect(master);src.start(t0);src.stop(t0+dur+0.05);
+    src.connect(f).connect(g).connect(outNode(pan));src.start(t0);src.stop(t0+dur+0.05);
   }catch(e){}
 }
 const beep=(f,d,type,v)=>tone(f,f,d||0.15,type||'sine',v||0.1);
@@ -1038,10 +1174,11 @@ function rumble(dur,vol){ /* rocket roar with crackle */
 }
 const sndClick=()=>{tone(1200,900,0.06,'triangle',0.06);};
 const sndScan=()=>{tone(1560,1560,0.7,'sine',0.1);tone(1560,1560,0.7,'sine',0.045,0.22);tone(2340,2340,0.5,'sine',0.05,0.1);};
-const sndMine=()=>{tone(1900,320,0.22,'square',0.055);noiseHit(0.18,'highpass',2600,0.06);tone(720,180,0.2,'sawtooth',0.04);};
-const sndCrystal=()=>{[2093,2637,3136].forEach((f,i)=>tone(f,f,0.34,'sine',0.07,i*0.05));};
-const sndFuel=()=>{for(let i=0;i<4;i++)tone(300+Math.random()*160,140,0.13,'sine',0.09,i*0.09);noiseHit(0.4,'bandpass',500,0.05);};
-const sndClang=()=>{noiseHit(0.5,'lowpass',420,0.5);[187,271,439,673].forEach((f,i)=>tone(f,f*0.94,0.55,'triangle',0.12/(i+1)));tone(52,34,0.6,'sine',0.4);};
+const sndMine=pan=>{tone(1900,320,0.22,'square',0.055,0,pan);noiseHit(0.18,'highpass',2600,0.06,0,null,pan);tone(720,180,0.2,'sawtooth',0.04,0,pan);};
+const sndCrystal=(pan,gold)=>{(gold?[2637,3136,4186,5274]:[2093,2637,3136]).forEach((f,i)=>tone(f,f,0.34,'sine',0.07,i*0.05,pan));};
+const sndFuel=pan=>{for(let i=0;i<4;i++)tone(300+Math.random()*160,140,0.13,'sine',0.09,i*0.09,pan);noiseHit(0.4,'bandpass',500,0.05,0,null,pan);};
+const sndClang=pan=>{noiseHit(0.5,'lowpass',420,0.5,0,null,pan);[187,271,439,673].forEach((f,i)=>tone(f,f*0.94,0.55,'triangle',0.12/(i+1),0,pan));tone(52,34,0.6,'sine',0.4);};
+const sndWhoosh=pan=>{noiseHit(0.55,'bandpass',500,0.22,0,2600,pan);};
 const sndDock=()=>{tone(72,48,0.5,'sine',0.4);noiseHit(0.35,'lowpass',500,0.3);noiseHit(0.9,'highpass',3200,0.07,0.12);tone(880,880,0.18,'sine',0.07,0.25);};
 const sndCoins=()=>{for(let i=0;i<7;i++){const f=1560+Math.random()*1400;tone(f,f,0.16,'triangle',0.07,i*0.055);}tone(1046,1568,0.4,'sine',0.08,0.42);};
 const sndUpgrade=()=>{[392,523,659,784,1046].forEach((f,i)=>tone(f,f,0.42,'triangle',0.1,i*0.08));noiseHit(0.5,'bandpass',1400,0.06,0,3200);};
@@ -1106,16 +1243,37 @@ function scheduleMusic(){
 
 /* ================= input ================= */
 const keys={};let joy={x:0,y:0,active:false},boost=false,brake=false;
+const gp={x:0,y:0,boost:false,brake:false,prev:[]};
+function pollGamepad(){
+  try{const pads=navigator.getGamepads?navigator.getGamepads():[];
+    let pad=null;for(const q of pads)if(q&&q.connected){pad=q;break;}
+    if(!pad){gp.x=gp.y=0;gp.boost=gp.brake=false;return;}
+    const dz=v=>Math.abs(v)>0.18?v:0;
+    gp.x=dz(pad.axes[0]||0);gp.y=dz(pad.axes[1]||0);
+    const b=i=>!!(pad.buttons[i]&&pad.buttons[i].pressed);
+    gp.boost=b(7)||b(0);gp.brake=b(6)||b(1);
+    const edge=i=>b(i)&&!gp.prev[i];
+    if(edge(2))tryAction();
+    if(edge(3))toggleWarp();
+    if(edge(9)&&mode!=='pad')togglePause();
+    if(edge(8)&&mode==='fly')setAuto(!auto);
+    gp.prev=pad.buttons.map(x=>x.pressed);
+  }catch(e){}
+}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;
-  if(k===' '){e.preventDefault();if(mode==='pad'&&!$('startScreen').classList.contains('hidden'))startLaunch();else tryAction();}
-  if(k==='enter'&&mode==='pad')startLaunch();
+  if(k===' '){e.preventDefault();if(!$('startScreen').classList.contains('hidden'))continueMission();else tryAction();}
+  if(k==='enter'&&!$('startScreen').classList.contains('hidden'))continueMission();
   if(k==='f'&&!e.repeat)toggleWarp();
   if(k==='m'&&!e.repeat)tryAction();
   if(k==='g'&&!e.repeat&&mode==='fly')setAuto(!auto);
   if(k==='c'&&!e.repeat)cycleCamera();
   if(k==='p'&&!e.repeat)$('pauseBtn').click();
-  if(k==='escape'){$('logScreen').classList.add('hidden');$('yardScreen').classList.add('hidden');
-    if(mode!=='pad'){paused=false;$('pauseBtn').textContent='⏸️';}}
+  if(k==='escape'){
+    if(!$('pauseScreen').classList.contains('hidden'))setPaused(false);
+    else if(!$('logScreen').classList.contains('hidden')||!$('yardScreen').classList.contains('hidden')){
+      $('logScreen').classList.add('hidden');$('yardScreen').classList.add('hidden');
+      paused=prevPaused;$('pauseBtn').textContent=paused?'▶️':'⏸️';}
+    else if(mode!=='pad')setPaused(true);}
   if(k.startsWith('arrow'))e.preventDefault();});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 const stick=$('stick'),knob=$('knob');
@@ -1139,6 +1297,17 @@ $('scanBtn').addEventListener('pointerdown',e=>{e.preventDefault();audio();tryAc
 const scanEnd=()=>{clearInterval(scanHold);scanHold=null;};
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>$('scanBtn').addEventListener(ev,scanEnd));
 $('warpBtn').addEventListener('pointerdown',e=>{e.preventDefault();audio();toggleWarp();});
+
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){saveGame();
+    if(mode!=='pad'&&!paused&&$('startScreen').classList.contains('hidden'))setPaused(true);}
+  else if(mode!=='pad'&&!paused)requestWake();
+});
+addEventListener('pagehide',saveGame);
+addEventListener('beforeunload',saveGame);
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('dblclick',e=>e.preventDefault());
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.controls')||e.target.id==='game')e.preventDefault();});
 
 /* ================= HUD ================= */
 function updateHUD(){
@@ -1211,7 +1380,7 @@ function checkQuests(){
   }
   const r=rankInfo();
   if(r.idx>lastRankIdx){lastRankIdx=r.idx;msgs.push('🎖️ Rank up: '+r.name+'!');}
-  if(msgs.length){gainPop(msgs.join('  ·  '),'#fde68a');sndUpgrade();updateHUD();}
+  if(msgs.length){gainPop(msgs.join('  ·  '),'#fde68a');sndUpgrade();buzz([35,40,70]);updateHUD();saveGame();}
   updateQuestLine();
 }
 const PAINTS=[
@@ -1233,7 +1402,7 @@ function buyPaint(id){
   }
   paintSel=id;applyPaint();updateHUD();renderYard();sndUpgrade();
   burst(shipGroup.position,p.accent,34,320);
-  gainPop('🎨 '+p.name+' paint job!','#fde68a');
+  gainPop('🎨 '+p.name+' paint job!','#fde68a');buzz(30);saveGame();
 }
 
 /* ================= actions ================= */
@@ -1295,7 +1464,7 @@ function cycleCamera(){
 function startLaunch(){
   if(mode!=='pad')return;audio();sndClick();
   $('startScreen').classList.add('hidden');
-  mode='ignition';ignitionT=0;startTime=performance.now();sonicDone=false;
+  mode='ignition';ignitionT=0;startTime=performance.now();sonicDone=false;paused=false;requestWake();buzz(60);
   bigWord('IGNITION',1100);rumble(2.8,0.55);
   setObjective('Liftoff!','Breaking through Earth\u2019s atmosphere…');
 }
@@ -1305,7 +1474,7 @@ function setWarp(on,silent){
   document.body.classList.toggle('warping',on);
   $('warpBtn').classList.toggle('on',on);
   warpRingMat.emissiveIntensity=on?2.4:0.4+up.warp*0.3;
-  if(!silent){if(on)sndWarpOn();else sndWarpOff();}
+  if(!silent){if(on){sndWarpOn();buzz(55);}else sndWarpOff();}
 }
 function toggleWarp(){
   if(mode!=='fly'||paused)return;
@@ -1320,21 +1489,25 @@ function toggleWarp(){
 function tryAction(){
   if(mode!=='fly'||paused)return;
   const np=nearestPlanet(true);
-  if(np.planet&&np.dist<950){scanPlanet(np.planet);return;}
+  if(np.planet&&np.dist<950){scanPlanet(np.planet,np.dist);return;}
   const mine=mineTarget();
   if(mine){mineOre(mine);return;}
   ship.scanFx=0.55;sndScan();
-  if(np.planet)toast('📡 Scanning…','No new world in range. Nearest signal: '+km(np.dist)+' km — follow the gold marker. Get close to a planet or asteroid to mine ore.','');
+  if(np.planet&&actionMsgT<=0){actionMsgT=3;
+    toast('📡 Scanning…','No new world in range. Nearest signal: '+km(np.dist)+' km — follow the gold marker. Get close to a planet or asteroid to mine ore.','');}
 }
-function scanPlanet(p){
-  p.found=true;ship.gems+=p.reward;stats.gems+=p.reward;
+function scanPlanet(p,dist){
+  p.found=true;stats.scans++;
+  const perfect=dist!==undefined&&dist<300;
+  const reward=p.reward+(perfect?5:0);
+  ship.gems+=reward;stats.gems+=reward;buzz(perfect?[40,40,80]:50);
   ship.fuel=Math.min(maxFuel(),ship.fuel+25);ship.scanFx=1;
   const nl=labelSprite(p.name.toUpperCase(),'#e0f2fe');
   nl.position.copy(p.label.position);nl.scale.set(Math.max(360,p.r*1.15),Math.max(78,p.r*0.25),1);
   planetGroup.remove(p.label);p.label=nl;planetGroup.add(nl);
   burst(shipGroup.position,0xfde68a,46,340);chime([523,659,784,1046]);sndScan();
-  toast('🪐 '+p.name+' discovered!',p.fact,'+'+p.reward+' 💎   ·   +25 ⛽   ·   ⛏️ Mine '+p.ore+' here ('+p.oreVal+'💰 each)');
-  updateHUD();checkQuests();
+  toast('🪐 '+p.name+' discovered!'+(perfect?' 🎯 PERFECT SCAN!':''),p.fact,'+'+reward+' 💎'+(perfect?' (incl. +5 perfect bonus)':'')+'   ·   +25 ⛽   ·   ⛏️ Mine '+p.ore+' here ('+p.oreVal+'💰 each)');
+  updateHUD();checkQuests();saveGame();
   if(PLANETS.every(q=>q.found)&&!won){won=true;setTimeout(winGame,1600);}
 }
 function mineTarget(){
@@ -1367,7 +1540,7 @@ function mineOre(m){
   pos.needsUpdate=true;beam.material.opacity=0.95;beamT=0.22;
   beamHit.position.copy(m.point);beamHit.material.opacity=0.9;beamHit.scale.set(150,150,1);
   burst(m.point,m.ore==='Gold'?0xfde047:0x67e8f9,20,260);
-  sndMine();
+  sndMine(panFor(m.point));buzz(18);
   gainPop('⛏️ +'+yieldN+' '+m.ore+'  ('+ship.cargo+'/'+cargoCap()+')',m.ore==='Gold'?'#fde047':'#a5f3fc');
   if(m.kind==='rock'){
     m.rock.hp--;m.rock.scale*=0.9;
@@ -1379,12 +1552,12 @@ function mineOre(m){
       m.rock.ore=fresh.ore;m.rock.oreVal=fresh.oreVal;
     }
   }
-  updateHUD();checkQuests();
+  updateHUD();checkQuests();saveGame();
 }
 function winGame(){
   const t=Math.floor((performance.now()-startTime)/1000);
   $('endText').textContent='You launched from Earth and discovered all 12 worlds, collecting '+ship.gems+' crystals and earning '+ship.earned+'💰 in '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+'. The solar system is yours, explorer!';
-  $('endScreen').classList.remove('hidden');chime([523,659,784,1046,1318]);
+  $('endScreen').classList.remove('hidden');chime([523,659,784,1046,1318]);buzz([60,50,60,50,140]);saveGame();
 }
 function wreck(reason){
   setWarp(false,true);setAuto(false,true);
@@ -1393,8 +1566,8 @@ function wreck(reason){
   shipGroup.position.copy(STATION_POS).add(new THREE.Vector3(0,160,640));
   const m=new THREE.Matrix4().lookAt(shipGroup.position,STATION_POS,new THREE.Vector3(0,1,0));
   shipGroup.quaternion.setFromRotationMatrix(m);
-  ship.speed=0;ship.fuel=maxFuel();ship.hull=maxHull();ship.inv=2.5;gravVel.set(0,0,0);
-  updateHUD();sndDock();
+  ship.speed=0;ship.fuel=maxFuel();ship.hull=maxHull();ship.inv=2.5;gravVel.set(0,0,0);stats.crashes++;
+  updateHUD();sndDock();buzz(120);saveGame();
 }
 
 /* ================= update ================= */
@@ -1402,7 +1575,7 @@ const V1=new THREE.Vector3(),V2=new THREE.Vector3(),V3=new THREE.Vector3(),Q1=ne
 function forward(){return V1.set(0,0,-1).applyQuaternion(shipGroup.quaternion);}
 function altitude(){return shipGroup.position.length()-EARTH_R;}
 function update(dt){
-  time+=dt;mineCd=Math.max(0,mineCd-dt);warpMsgT=Math.max(0,warpMsgT-dt);
+  time+=dt;mineCd=Math.max(0,mineCd-dt);warpMsgT=Math.max(0,warpMsgT-dt);actionMsgT=Math.max(0,actionMsgT-dt);nearMissCd=Math.max(0,nearMissCd-dt);cometCd=Math.max(0,cometCd-dt);
   /* ambient animation always */
   earth.rotation.y+=dt*0.0016;clouds.rotation.y+=dt*0.0032;clouds2.rotation.y+=dt*0.0021;
   for(const p of PLANETS)p.mesh.rotation.y+=dt*p.spin;
@@ -1430,7 +1603,7 @@ function update(dt){
    for(let i=0;i<crystals.length;i++){const c=crystals[i];
      e.set(0,time*1.7+c.ph,0);q.setFromEuler(e);
      pv.copy(c.pos);pv.y=c.baseY+Math.sin(time*1.8+c.ph)*11;
-     if(c.taken)sv.set(0,0,0);else sv.set(1,1.7,1);
+     if(c.taken)sv.set(0,0,0);else if(c.gold)sv.set(1.5,2.5,1.5);else sv.set(1,1.7,1);
      m.compose(pv,q,sv);crystalMesh.setMatrixAt(i,m);}
    crystalMesh.instanceMatrix.needsUpdate=true;
    for(let i=0;i<fuels.length;i++){const f=fuels[i];
@@ -1496,6 +1669,7 @@ function update(dt){
   if(keys['w']||keys['arrowup'])steerY-=1;
   if(keys['s']||keys['arrowdown'])steerY+=1;
   if(joy.active&&(Math.abs(joy.x)>0.1||Math.abs(joy.y)>0.1)){steerX=joy.x;steerY=joy.y;}
+  if(Math.abs(gp.x)>0.05||Math.abs(gp.y)>0.05){steerX=gp.x;steerY=gp.y;}
   if(auto&&(Math.abs(steerX)>0.42||Math.abs(steerY)>0.42)){
     setAuto(false,true);gainPop('🧭 Autopilot off — you have control','#bae6fd');}
   const steerRate=warping?0.34:1;
@@ -1511,8 +1685,8 @@ function update(dt){
     V2.set(steerX>0?-10:10,5,-22).applyQuaternion(shipGroup.quaternion).add(shipGroup.position);
     V3.set(steerX>0?-1:1,0.2,0).applyQuaternion(shipGroup.quaternion).multiplyScalar(60);
     emit(smoke,V2,V3,0.5,0xdbeafe);}
-  const boosting=(boost||keys['shift'])&&ship.fuel>0&&!warping;
-  const braking=brake||keys['b'];
+  const boosting=(boost||gp.boost||keys['shift'])&&ship.fuel>0&&!warping;
+  const braking=brake||gp.brake||keys['b'];
   if(auto&&(braking||boosting)){setAuto(false,true);gainPop('🧭 Autopilot off — you have control','#bae6fd');}
   if(braking&&warping)setWarp(false);
   /* warp auto-drop near planets / low fuel */
@@ -1558,7 +1732,7 @@ function update(dt){
       shipGroup.position.copy(b.center).addScaledVector(V2,min);
       gravVel.addScaledVector(V2,60);
       if(ship.speed>680&&ship.inv<=0){ship.hull-=15;ship.inv=1.2;shake=reduced?0.12:0.8;
-        burst(shipGroup.position,0xfb923c,34,420);sndClang();
+        burst(shipGroup.position,0xfb923c,34,420);sndClang();buzz(90);stats.crashes++;
         toast('💥 Hard impact!','You clipped '+(b.name||'a planet')+'. Hull at '+Math.max(0,Math.round(ship.hull))+'%. Brake before you arrive!','');
         updateHUD();}
       ship.speed*=0.5;}
@@ -1572,7 +1746,7 @@ function update(dt){
       if(ship.cargo>0){
         const pay=ship.cargoValue;ship.credits+=pay;ship.earned+=pay;
         toast('💰 Ore sold!','The station bought '+ship.cargo+' ore. Spend it in the 🛠️ Ship Yard to build up your ship!','+'+pay+' 💰');
-        ship.cargo=0;ship.cargoValue=0;sndCoins();updateHUD();checkQuests();
+        ship.cargo=0;ship.cargoValue=0;sndCoins();buzz(40);updateHUD();checkQuests();saveGame();
       }else toast('🛰️ Docked at the station','Refuelling and repairing. Mine ore from planets & asteroids, bring it back here to sell!','');
     }
     ship.fuel=Math.min(maxFuel(),ship.fuel+dt*26);
@@ -1580,21 +1754,33 @@ function update(dt){
     if(Math.random()<dt*1.6)noiseHit(0.3,'highpass',3000,0.035);
   }else if(sd>760)docked=false;
   /* pickups */
-  for(const c of crystals){if(!c.taken&&c.pos.distanceTo(shipGroup.position)<115){
-    c.taken=true;ship.gems++;stats.gems++;
-    burst(c.pos,0x67e8f9,18,300);sndCrystal();gainPop('+1 💎','#a5f3fc');updateHUD();checkQuests();}}
+  for(const c of crystals){if(!c.taken&&c.pos.distanceTo(shipGroup.position)<(c.gold?140:115)){
+    c.taken=true;const gv=c.gold?5:1;ship.gems+=gv;stats.gems+=gv;
+    burst(c.pos,c.gold?0xffd34d:0x67e8f9,c.gold?34:18,300);sndCrystal(panFor(c.pos),c.gold);buzz(c.gold?45:15);
+    gainPop(c.gold?'🌟 GOLDEN CRYSTAL +5 💎':'+1 💎',c.gold?'#fde047':'#a5f3fc');updateHUD();checkQuests();saveGame();}}
   for(const f of fuels){if(!f.taken&&f.pos.distanceTo(shipGroup.position)<125){
     f.taken=true;ship.fuel=Math.min(maxFuel(),ship.fuel+35);
-    burst(f.pos,0xfbbf24,20,300);sndFuel();gainPop('⛽ Fuel +35','#fde68a');updateHUD();}}
+    burst(f.pos,0xfbbf24,20,300);sndFuel(panFor(f.pos));buzz(20);gainPop('⛽ Fuel +35','#fde68a');updateHUD();saveGame();}}
   /* asteroids */
   for(const r of rocks){
     if(r.pos.distanceTo(shipGroup.position)<r.scale*48+34&&ship.inv<=0){
       ship.hull-=12;ship.inv=1.15;shake=reduced?0.14:0.9;
-      burst(shipGroup.position,0xfb923c,38,520);sndClang();
+      burst(shipGroup.position,0xfb923c,38,520);sndClang(panFor(r.pos));buzz(90);stats.crashes++;
       ship.speed*=0.55;
       toast('☄️ Asteroid hit!','Hull at '+Math.max(0,Math.round(ship.hull))+'%. Repair at the station near Earth — or mine the rock instead!','');
       updateHUD();}
   }
+  stats.playSec+=dt;
+  if(nearMissCd<=0&&ship.speed>720&&ship.inv<=0){
+    for(const r of rocks){const d=r.pos.distanceTo(shipGroup.position)-r.scale*48;
+      if(d>42&&d<125){nearMissCd=4;stats.nearMiss++;ship.credits+=3;
+        sndWhoosh(panFor(r.pos));buzz(25);
+        gainPop('☄️ NEAR MISS! +3💰','#fdba74');updateHUD();break;}}}
+  if(cometCd<=0&&cometCore.position.distanceTo(shipGroup.position)<330){
+    cometCd=75;stats.comets++;ship.gems+=25;stats.gems+=25;
+    burst(cometCore.position,0xbfefff,60,520);chime([1046,1318,1568,2093]);buzz([40,40,90]);
+    toast('☄️ Comet flyby!','You skimmed the comet’s glowing tail and scooped up its stardust!','+25 💎');
+    updateHUD();checkQuests();saveGame();}
   if(ship.hull<=0)wreck('Your hull gave out.');
   else if(ship.fuel<=0&&ship.speed<40&&!docked)wreck('You drifted out of fuel.');
   /* objective + prompt + contextual button */
@@ -1821,19 +2007,56 @@ function drawMinimap(){
 }
 
 /* ================= buttons / panels ================= */
+function snapCamera(){
+  if(mode==='pad'){camPos.copy(PAD_POS).addScaledVector(rightV,175).addScaledVector(fwdV,115).addScaledVector(SITE_DIR,62);camUp.copy(SITE_DIR);return;}
+  camPos.copy(new THREE.Vector3(0,26,92).applyQuaternion(shipGroup.quaternion).add(shipGroup.position));
+  camUp.set(0,1,0).applyQuaternion(shipGroup.quaternion);
+}
+function setPaused(on){
+  if(mode==='pad')return;
+  paused=on;$('pauseBtn').textContent=paused?'▶️':'⏸️';
+  $('pauseScreen').classList.toggle('hidden',!on);
+  if(on){saveGame();
+    $('pauseInfo').textContent='🪐 '+foundCount()+'/12 worlds · 💰 '+ship.credits+' · 💎 '+ship.gems+
+      ' · 🎖️ '+rankInfo().name+' — progress autosaved ✓';}
+  else requestWake();
+}
+function togglePause(){if(mode==='pad')return;audio();sndClick();setPaused(!paused);}
 $('startBtn').onclick=startLaunch;
 $('autoBtn').onclick=()=>{audio();setAuto(!auto);};
 $('camBtn').onclick=cycleCamera;
-$('pauseBtn').onclick=()=>{if(mode==='pad')return;audio();sndClick();paused=!paused;
-  $('pauseBtn').textContent=paused?'▶️':'⏸️';
-  if(paused)toast('⏸️ Paused','Tap ▶️ to keep flying.','');};
-$('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊':'🔇';
-  if(master)master.gain.value=soundOn?0.9:0;
+$('pauseBtn').onclick=togglePause;
+$('resumeBtn').onclick=()=>{audio();sndClick();setPaused(false);};
+$('volSlider').addEventListener('input',e=>{volume=e.target.value/100;
+  if(volume>0)soundOn=true;syncSettingsUI();audio();saveGame();});
+$('vibBtn').onclick=()=>{vibration=!vibration;syncSettingsUI();buzz(60);sndClick();saveGame();};
+$('fullBtn').onclick=()=>{sndClick();try{
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();
+ }catch(e){}requestWake();};
+$('copySaveBtn').onclick=()=>{saveGame();const code=saveCodeText();
+  $('saveCode').value=code;$('saveCode').select();
+  const done=()=>toast('📋 Save code copied','Paste it anywhere safe — import it here to restore this exact mission on any device.','');
+  try{navigator.clipboard.writeText(code).then(done).catch(()=>{try{document.execCommand('copy');}catch(e){}done();});}
+  catch(e){try{document.execCommand('copy');}catch(err){}done();}};
+$('importSaveBtn').onclick=()=>{try{
+    let code=$('saveCode').value.trim().replace(/^MAXSPACE-/,'');
+    const data=JSON.parse(decodeURIComponent(escape(atob(code))));
+    if(!applySave(data))throw new Error('bad');
+    $('pauseScreen').classList.add('hidden');$('startScreen').classList.add('hidden');
+    paused=false;$('pauseBtn').textContent='⏸️';saveGame();requestWake();audio();sndUpgrade();
+    toast('📥 Mission restored!','Your save code loaded — welcome back, explorer.','');
+  }catch(e){sndAlarm();toast('⚠️ That code did not work','Check you pasted the whole save code, then try again.','');}};
+$('pauseRestartBtn').onclick=()=>{$('pauseScreen').classList.add('hidden');
+  reset(true);setupStartButtons();};
+$('soundBtn').onclick=()=>{soundOn=!soundOn;syncSettingsUI();saveGame();
   if(soundOn){audio();sndClick();}};
 function renderLog(){
   const r=rankInfo();
+  const pt=Math.floor(stats.playSec);
   $('rankLine').innerHTML='🎖️ Rank: <b>'+r.name+'</b> · '+r.score+' explorer points'+
-    (r.next?' · next rank <b>'+r.next.name+'</b> at '+r.next.at:' · highest rank!');
+    (r.next?' · next rank <b>'+r.next.name+'</b> at '+r.next.at:' · highest rank!')+
+    '<br>⛏️ '+stats.mined+' ore mined · 🌀 '+stats.warps+' warps · ☄️ '+stats.nearMiss+' near misses · 💫 '+stats.comets+' comet flybys · ⏱️ '+Math.floor(pt/60)+':'+String(pt%60).padStart(2,'0')+' flown';
   $('questList').innerHTML=QUESTS.map(q=>{
     const cur=Math.min(q.prog(),q.goal);
     return '<div class="logitem'+(q.done?'':' locked')+'"><div class="dot" style="background:'+(q.done?'radial-gradient(circle at 35% 30%,#fde68a,#b45309)':'#1e293b')+'"></div><div><b>'+(q.done?'✅ ':'🏆 ')+q.name+' · +'+q.reward+'💰</b><small>'+q.desc+' — '+cur+'/'+q.goal+'</small></div></div>';
@@ -1873,14 +2096,14 @@ function buyUpgrade(id){
   if(id==='hull')ship.hull=Math.min(maxHull(),ship.hull+30);
   applyUpgrades();updateHUD();renderYard();sndUpgrade();
   burst(shipGroup.position,0xfde68a,30,300);
-  gainPop('🛠️ '+u.name+' Lv'+up[id]+'!','#fde68a');checkQuests();
+  gainPop('🛠️ '+u.name+' Lv'+up[id]+'!','#fde68a');buzz(35);checkQuests();saveGame();
 }
-$('logBtn').onclick=()=>{audio();sndClick();renderLog();$('logScreen').classList.remove('hidden');if(mode!=='pad')paused=true;};
-$('closeLog').onclick=()=>{sndClick();$('logScreen').classList.add('hidden');paused=false;$('pauseBtn').textContent='⏸️';};
-$('yardBtn').onclick=()=>{audio();sndClick();renderYard();$('yardScreen').classList.remove('hidden');if(mode!=='pad')paused=true;};
-$('closeYard').onclick=()=>{sndClick();$('yardScreen').classList.add('hidden');paused=false;$('pauseBtn').textContent='⏸️';};
-$('againBtn').onclick=()=>$('endScreen').classList.add('hidden');
-$('restartBtn').onclick=()=>{$('endScreen').classList.add('hidden');reset(true);};
+$('logBtn').onclick=()=>{audio();sndClick();prevPaused=paused;renderLog();$('logScreen').classList.remove('hidden');if(mode!=='pad')paused=true;};
+$('closeLog').onclick=()=>{sndClick();$('logScreen').classList.add('hidden');paused=prevPaused;$('pauseBtn').textContent=paused?'▶️':'⏸️';};
+$('yardBtn').onclick=()=>{audio();sndClick();prevPaused=paused;renderYard();$('yardScreen').classList.remove('hidden');if(mode!=='pad')paused=true;};
+$('closeYard').onclick=()=>{sndClick();$('yardScreen').classList.add('hidden');paused=prevPaused;$('pauseBtn').textContent=paused?'▶️':'⏸️';};
+$('againBtn').onclick=()=>{$('endScreen').classList.add('hidden');saveGame();requestWake();};
+$('restartBtn').onclick=()=>{$('endScreen').classList.add('hidden');reset(true);setupStartButtons();};
 
 /* weak/software GPU: swap PBR materials for cheap Lambert so it stays smooth */
 if(isSoftwareGL){
@@ -1898,7 +2121,8 @@ if(isSoftwareGL){
 }
 /* ================= main loop ================= */
 camPos.copy(PAD_POS).addScaledVector(rightV,175).addScaledVector(fwdV,115).addScaledVector(SITE_DIR,62);
-updateHUD();
+{const saved=readSave();if(saved&&applySave(saved)&&mode!=='pad')paused=true;}
+syncSettingsUI();updateHUD();updateQuestLine();
 let last=performance.now(),mmTimer=0;
 const bootTime=performance.now();let frameCount=0,qualityDropped=false;
 function frame(now){
@@ -1914,6 +2138,9 @@ function frame(now){
       }
     }
     const dt=clamp((now-last)/1000,0.0001,0.05);last=now;
+    pollGamepad();
+    saveTimer+=dt;
+    if(saveTimer>3){saveTimer=0;if(mode!=='pad'&&!paused)saveGame();}
     const steps=Math.max(1,Math.ceil(dt/0.0167));
     for(let i=0;i<steps;i++)update(dt/steps);
     updateSky(dt);updateAudio(dt);updateDust(dt);
@@ -1925,9 +2152,32 @@ function frame(now){
   }finally{requestAnimationFrame(frame);}
 }
 requestAnimationFrame(frame);
-$('startBtn').textContent='🚀 LAUNCH';
-$('startBtn').onclick=startLaunch;
-if(pendingLaunch)startLaunch();
+function continueMission(){
+  audio();sndClick();requestWake();
+  $('startScreen').classList.add('hidden');
+  if(mode==='pad'){startLaunch();return;}
+  paused=false;$('pauseBtn').textContent='⏸️';
+  toast('▶️ Welcome back!','Mission restored — 🪐 '+foundCount()+'/12 worlds · 💰 '+ship.credits+' · ⛏️ '+ship.cargo+'/'+cargoCap()+' ore aboard.','💾 Autosave on');
+}
+function setupStartButtons(){
+  const resumable=hasSave&&mode!=='pad';
+  $('continueBtn').style.display=resumable?'inline-block':'none';
+  $('saveInfo').style.display=resumable?'block':'none';
+  if(resumable)$('saveInfo').textContent='💾 Autosaved mission found — 🪐 '+foundCount()+'/12 worlds · 💰 '+ship.credits+' · 🎖️ '+rankInfo().name;
+  $('startBtn').textContent=resumable?'↺ NEW MISSION':'🚀 LAUNCH';
+  confirmNew=false;
+}
+$('continueBtn').onclick=continueMission;
+$('startBtn').onclick=()=>{
+  if(hasSave&&mode!=='pad'){
+    if(!confirmNew){confirmNew=true;audio();sndAlarm();
+      $('startBtn').textContent='⚠️ TAP AGAIN — ERASE SAVED MISSION?';return;}
+    reset(false);setupStartButtons();
+  }
+  $('startScreen').classList.add('hidden');startLaunch();
+};
+setupStartButtons();
+if(pendingLaunch)continueMission();
 }
 setTimeout(init,30);
 </script>
