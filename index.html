@@ -590,7 +590,8 @@ var games=[
 {id:'garbageTruckHeroCard',cat:'simulation',genre:'SIMULATION',emoji:'🚛',art:'GARBAGE TRUCK HERO',title:'Garbage Truck Hero',desc:'Collect bins and clean the city',href:'garbage-truck-hero/',c1:'#102a12',c2:'#37e08b'},
 {id:'petHotelCard',cat:'simulation',genre:'SIMULATION',emoji:'🐾',art:'PET HOTEL',title:'Pet Hotel',desc:'Care for pets and run the hotel',href:'pet-hotel/',c1:'#2e0a1e',c2:'#ffb3d9'},
 {id:'prisonEscape3dCard',cat:'action',genre:'ACTION',emoji:'🔒',art:'PRISON ESCAPE 3D',title:'Prison Escape 3D',desc:'Survive the block, dodge guards, break out',href:'prison-escape-3d/',c1:'#111318',c2:'#8a1f1f'},
-{id:'carCrashSimulatorCard',cat:'simulation',genre:'SIMULATION',emoji:'💥',art:'CAR CRASH SIMULATOR',title:'Car Crash Simulator',desc:'Real crash physics, crumple zones and slow-mo replays',href:'car-crash-simulator/',c1:'#1a0505',c2:'#ff5a1f'}
+{id:'carCrashSimulatorCard',cat:'simulation',genre:'SIMULATION',emoji:'💥',art:'CAR CRASH SIMULATOR',title:'Car Crash Simulator',desc:'Real crash physics, crumple zones and slow-mo replays',href:'car-crash-simulator/',c1:'#1a0505',c2:'#ff5a1f'},
+{id:'pigeonSimulatorCard',cat:'simulation',genre:'SIMULATION',emoji:'🐦',art:'PIGEON SIMULATOR',title:'Pigeon Simulator',desc:'Fly NYC as a pigeon — crumbs, flock and missions',href:'pigeon-simulator/',c1:'#102a43',c2:'#7ec8f7'}
 ];
 var newCards=[];
 games.forEach(function(g){
@@ -1157,6 +1158,7 @@ topCards.forEach(function(card,i){setupCard(card,'top pick',i);});
 var uniqueCards=officialCards.concat(bonusCards,[featured]);
 var allCards=uniqueCards.concat(topCards);
 var totalGames=uniqueCards.length;
+var heroStat=document.querySelector('.mghHeroStats b');if(heroStat)heroStat.textContent=totalGames;
 
 /* Small kind/new badges help scanning without changing any game link. */
 officialCards.forEach(function(card){
