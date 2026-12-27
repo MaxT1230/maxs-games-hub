@@ -29,7 +29,7 @@ button:disabled{opacity:.45}
 #missionSub{font-size:12px;color:#caf0f8;font-weight:800}
 #rightHud{display:flex;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:auto}
 #sonarMap{width:92px;height:92px;border-radius:50%;background:rgba(1,35,30,.78);border:2px solid rgba(0,245,212,.55)}
-.iconBtns{display:flex;gap:6px}.iconBtns button{min-height:40px;width:44px;padding:6px;border-radius:13px;font-size:18px}
+.iconBtns{display:flex;gap:6px}.iconBtns button{min-height:48px;width:48px;padding:6px;border-radius:13px;font-size:18px}
 #toast{position:fixed;left:50%;top:24%;transform:translate(-50%,-50%);z-index:8;background:rgba(2,32,52,.88);border:2px solid #00f5d4;border-radius:18px;padding:12px 18px;font-weight:1000;font-size:18px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;max-width:88vw}
 #toast.show{opacity:1}
 #flash{position:fixed;inset:0;background:white;opacity:0;pointer-events:none;z-index:9}
@@ -105,7 +105,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
  </div>
  <div id="mission" class="panel"><div id="missionTitle">MISSION</div><div id="missionText">Explore</div><div id="missionSub"></div></div>
  <div id="rightHud"><canvas id="sonarMap" width="184" height="184"></canvas>
-  <div class="iconBtns"><button id="pauseBtn" aria-label="Pause">⏸️</button><button id="fsBtn" aria-label="Fullscreen">⛶</button></div>
+  <div class="iconBtns"><button id="muteBtn" aria-label="Mute">🔊</button><button id="pauseBtn" aria-label="Pause">⏸️</button><button id="fsBtn" aria-label="Fullscreen">⛶</button></div>
  </div>
 </div>
 <div id="toast"></div>
@@ -146,6 +146,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
 
 <div id="pause" class="overlay hidden"><div class="card">
  <h2>⏸️ Paused</h2><p class="sub" id="pauseSub">Autosaved.</p>
+ <button id="muteBtn2" style="width:100%">🔊 Sound ON — tap to mute</button>
  <label>🎵 Music volume</label><input id="musicVol" type="range" min="0" max="100" value="55">
  <label>🔊 Sound volume</label><input id="sfxVol" type="range" min="0" max="100" value="85">
  <div class="grid2"><button id="resumeBtn" class="primary">▶️ RESUME</button><button id="saveNowBtn">💾 SAVE NOW</button></div>
@@ -172,8 +173,8 @@ const MISSIONS=[
  {type:"sample",need:5,text:"Collect 5 samples",reward:130},{type:"depth",need:1,text:"Reach 55m deep",reward:110}
 ];
 let S={coins:120,xp:0,level:1,zone:"reef",up:{lights:1,engine:1,sonar:1},cargo:{treasure:0,sample:0,photo:0},
- mission:0,missionProg:0,species:{},bestDepth:0,dives:0,earned:0,music:.55,sfx:.85,savedAt:0};
-let mode="menu", oxygen=100,hull=100,heading=0,speed=0,vy=0,autoSurface=false,lightsOn=true;
+ mission:0,missionProg:0,species:{},bestDepth:0,dives:0,earned:0,music:.55,sfx:.85,muted:false,hull:100,savedAt:0};
+let mode="menu", oxygen=100,hull=100,camShake=0,surfaceHintT=0,dolphinT=18,heading=0,speed=0,vy=0,autoSurface=false,lightsOn=true;
 let sonarReveal=0,sonarCD=0,photoCD=0,damageCD=0,alarmT=0,whaleT=14,creakT=8,saveT=0,elapsed=0,depthMissionDone=false;
 const joy={x:0,y:0,id:null},keys={};
 let collectibles=[],creatures=[],mines=[],swayers=[],bubbles=[],rings=[];
@@ -181,7 +182,7 @@ let collectibles=[],creatures=[],mines=[],swayers=[],bubbles=[],rings=[];
 /* ---------- SAVE: localStorage + IndexedDB + code ---------- */
 function snapshot(){return JSON.parse(JSON.stringify(S));}
 function saveGame(why){
- S.savedAt=Date.now(); const data=JSON.stringify(S);
+ S.hull=Math.round(hull);S.savedAt=Date.now(); const data=JSON.stringify(S);
  try{localStorage.setItem("submarine-explorer-save",data);}catch(e){}
  try{
   const req=indexedDB.open("submarine-explorer-db",1);
@@ -194,13 +195,13 @@ function saveGame(why){
 function applySave(o){ if(!o||typeof o!=="object")return false;
  S=Object.assign(S,o); S.up=Object.assign({lights:1,engine:1,sonar:1},o.up||{});
  S.cargo=Object.assign({treasure:0,sample:0,photo:0},o.cargo||{}); S.species=o.species||{};
- if(!ZONES[S.zone])S.zone="reef"; return true;
+ if(!ZONES[S.zone])S.zone="reef"; if(typeof o.hull==="number")hull=clamp(o.hull,5,100); return true;
 }
 function loadLocal(){ try{const d=localStorage.getItem("submarine-explorer-save"); if(d)applySave(JSON.parse(d));}catch(e){}
  try{const req=indexedDB.open("submarine-explorer-db",1);
   req.onupgradeneeded=()=>req.result.createObjectStore("saves");
   req.onsuccess=()=>{try{const g=req.result.transaction("saves").objectStore("saves").get("main");
-   g.onsuccess=()=>{if(g.result){const o=JSON.parse(g.result); if((o.savedAt||0)>S.savedAt){applySave(o);refreshMenu();buildZone(S.zone);}}}}catch(e){}};
+   g.onsuccess=()=>{if(g.result){const o=JSON.parse(g.result); if((o.savedAt||0)>S.savedAt){applySave(o);refreshMenu();buildZone(S.zone);if(window.syncMute)syncMute();AU.vol();}}}}catch(e){}};
  }catch(e){}
 }
 function makeCode(){const j=JSON.stringify(S);let h=0;for(let i=0;i<j.length;i++)h=(h*31+j.charCodeAt(i))>>>0;
@@ -213,9 +214,22 @@ function loadCode(code){try{const p=code.trim().replace(/^SUB11-/,"").split(".")
 const AU={ctx:null,
  init(){ if(this.ctx){this.ctx.resume();return;}
   try{const C=new (window.AudioContext||window.webkitAudioContext)();this.ctx=C;
-   this.master=C.createGain();this.master.connect(C.destination);
+   this.master=C.createGain();
+   const comp=C.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=5;
+   this.muffle=C.createBiquadFilter();this.muffle.type="lowpass";this.muffle.frequency.value=16000;
+   this.master.connect(this.muffle);this.muffle.connect(comp);comp.connect(C.destination);
+   // underwater cavern reverb: generated stereo impulse, dark & long
+   const irLen=Math.floor(C.sampleRate*2.4),ir=C.createBuffer(2,irLen,C.sampleRate);
+   for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let lp=0;
+    for(let i=0;i<irLen;i++){const w=(Math.random()*2-1)*Math.pow(1-i/irLen,2.6);
+     lp+=(w-lp)*.18;d[i]=lp*2.4;}}
+   this.verb=C.createConvolver();this.verb.buffer=ir;
+   const wet=C.createGain();wet.gain.value=.5;this.verb.connect(wet);wet.connect(this.master);
    this.musicG=C.createGain();this.musicG.connect(this.master);
-   this.sfxG=C.createGain();this.sfxG.connect(this.master);this.vol();
+   const mWet=C.createGain();mWet.gain.value=.35;this.musicG.connect(mWet);mWet.connect(this.verb);
+   this.sfxG=C.createGain();this.sfxG.connect(this.master);
+   const sWet=C.createGain();sWet.gain.value=.55;this.sfxG.connect(sWet);sWet.connect(this.verb);
+   this.vol();
    // muffled water loop
    const len=C.sampleRate*2,buf=C.createBuffer(1,len,C.sampleRate),d=buf.getChannelData(0);
    let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2;}
@@ -225,12 +239,13 @@ const AU={ctx:null,
    const g=C.createGain();g.gain.value=.16;src.connect(f);f.connect(g);g.connect(this.sfxG);src.start();
    // propeller loop
    const p=C.createBufferSource();p.buffer=buf;p.loop=true;p.playbackRate.value=1.7;
-   const pf=C.createBiquadFilter();pf.type="bandpass";pf.frequency.value=180;pf.Q.value=1.2;
+   const pf=C.createBiquadFilter();pf.type="bandpass";pf.frequency.value=180;pf.Q.value=1.2;this.propF=pf;
    this.propG=C.createGain();this.propG.gain.value=0;p.connect(pf);pf.connect(this.propG);this.propG.connect(this.sfxG);p.start();
    this.musicTimer=setInterval(()=>this.pad(),4200);this.pad();
   }catch(e){}
  },
- vol(){if(!this.ctx)return;this.musicG.gain.value=S.music*.5;this.sfxG.gain.value=S.sfx;},
+ vol(){if(!this.ctx)return;this.master.gain.value=S.muted?0:1;this.musicG.gain.value=S.music*.5;this.sfxG.gain.value=S.sfx;},
+ setDepth(d){if(this.muffle)this.muffle.frequency.value=clamp(15000-d*165,2600,15000);},
  tone(f0,f1,dur,type,vol,when,filterF){ if(!this.ctx)return;const C=this.ctx,t=C.currentTime+(when||0);
   const o=C.createOscillator(),g=C.createGain();o.type=type||"sine";
   o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
@@ -242,16 +257,21 @@ const AU={ctx:null,
   const f=C.createBiquadFilter();f.type=type||"lowpass";f.frequency.value=freq;
   const g=C.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   s.connect(f);f.connect(g);g.connect(this.sfxG);s.start(t);s.stop(t+dur);},
- sonar(){this.tone(1180,1120,.55,"sine",.32);this.tone(1180,1120,.7,"sine",.12,.38);this.tone(590,560,.5,"sine",.1,.05);},
- bubble(){this.tone(rand(500,900),rand(1100,1700),.14,"sine",.07);},
- grab(){this.noise(.25,.25,900);this.tone(520,880,.22,"triangle",.22,.05);this.tone(1040,1560,.3,"sine",.18,.16);},
+ sonar(){this.tone(1240,1180,.6,"sine",.3);this.tone(2480,2360,.35,"sine",.05);this.tone(1240,1180,.8,"sine",.11,.42);this.tone(620,590,.55,"sine",.09,.04);this.noise(.12,.03,3200,"bandpass");},
+ bubble(){const f=rand(420,780);this.tone(f,f*rand(1.9,2.6),rand(.1,.2),"sine",rand(.04,.09));},
+ grab(){this.noise(.3,.22,700);this.tone(190,120,.28,"triangle",.2);this.tone(1240,1180,.4,"sine",.07,.03);this.tone(520,880,.22,"triangle",.2,.08);this.tone(1040,1560,.32,"sine",.16,.2);},
  photo(){this.noise(.06,.4,6000,"highpass");this.tone(1500,900,.09,"square",.08,.03);this.tone(880,1320,.18,"triangle",.14,.1);},
  coin(){[990,1320,1760].forEach((f,i)=>this.tone(f,f,.22,"triangle",.16,i*.09));},
- hit(){this.noise(.5,.6,300);this.tone(90,40,.55,"sine",.5);},
+ hit(){this.noise(.55,.55,260);this.tone(85,36,.6,"sine",.55);this.tone(340,180,.35,"triangle",.14,.02);this.noise(.9,.14,120);},
+ explosion(){this.noise(1.3,.85,180);this.tone(70,26,1.2,"sine",.8);this.noise(.5,.3,900);this.tone(220,60,.7,"sawtooth",.1,0,500);},
+ bite(){this.noise(.18,.5,2400,"bandpass");this.tone(150,70,.3,"triangle",.35,.03);this.noise(.4,.2,500);},
+ dolphin(){for(let i=0;i<5;i++)this.tone(rand(5200,6800),rand(3800,4600),.07,"sine",.045,i*.11);this.tone(2400,3600,.35,"sine",.05,.6);},
+ gull(){this.tone(1450,950,.32,"sawtooth",.045,0,2600);this.tone(1380,900,.3,"sawtooth",.04,.38,2600);},
+ dockBell(){this.tone(880,880,1.1,"sine",.16);this.tone(1318,1318,.8,"sine",.07);this.tone(880,880,1.1,"sine",.13,.55);},
  alarm(){this.tone(880,880,.16,"square",.12);this.tone(880,880,.16,"square",.12,.22);},
- creak(){this.tone(rand(70,110),rand(45,65),1.1,"sawtooth",.05,0,300);this.noise(.8,.05,240);},
- whale(){this.tone(320,520,1.6,"sine",.16,0,900);this.tone(520,240,1.9,"sine",.14,1.5,900);this.tone(180,300,1.2,"sine",.08,3.2,700);},
- splash(){this.noise(.9,.35,1400);for(let i=0;i<5;i++)setTimeout(()=>this.bubble(),i*90);},
+ creak(){const f=rand(65,105);this.tone(f,f*rand(.55,.75),rand(.9,1.6),"sawtooth",.055,0,280);this.tone(f*2.7,f*1.9,1.1,"triangle",.02,.1,600);this.noise(.9,.045,200);},
+ whale(){this.tone(300,520,1.7,"sine",.15,0,900);this.tone(600,1040,1.7,"sine",.035,0,1400);this.tone(520,235,2,"sine",.13,1.6,900);this.tone(175,310,1.3,"sine",.08,3.4,700);},
+ splash(){this.noise(1,.32,1500);this.noise(.5,.18,4200,"highpass");for(let i=0;i<7;i++)setTimeout(()=>this.bubble(),i*80+rand(0,60));},
  upgrade(){[523,659,784,1046].forEach((f,i)=>this.tone(f,f,.3,"triangle",.18,i*.1));},
  pad(){ if(!this.ctx||mode==="pause")return;const chords=[[196,247,294],[175,220,262],[147,196,247],[165,208,262]];
   const ch=pick(chords);ch.forEach(f=>{const C=this.ctx,t=C.currentTime,o=C.createOscillator(),g=C.createGain(),fl=C.createBiquadFilter();
@@ -400,7 +420,7 @@ function makeMine(){const g=new THREE.Group();
 
 function buildZone(zoneKey){
  const Z=ZONES[zoneKey];
- if(world){scene.remove(world);world.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
+ if(world){scene.remove(world);world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map&&o.material.map!==spriteTex)o.material.map.dispose();o.material.dispose();}});}
  world=new THREE.Group();scene.add(world);
  collectibles=[];creatures=[];mines=[];swayers=[];rings=[];
  scene.background=new THREE.Color(Z.bg);scene.fog=new THREE.Fog(Z.fog,Z.fogNear,Z.fogFar);
@@ -606,7 +626,7 @@ function openDock(rescued){
  $("controls").classList.add("hidden");$("dock").classList.remove("hidden");
  $("dockSub").textContent=rescued?"🚨 Rescue crew towed you in. Half your cargo was lost, but you're safe!":
   "⚓ Docked! Sell your haul, repair, upgrade, pick the next zone.";
- refreshDock();refreshHUD();saveGame("docked");AU.splash();
+ refreshDock();refreshHUD();saveGame("docked");AU.splash();AU.dockBell();setTimeout(()=>AU.gull(),700);
 }
 function rescue(reason){
  const lost=Math.floor(cargoTotal()/2);let n=lost;
@@ -656,7 +676,7 @@ function doPhoto(){
  missionEvent("photo");refreshHUD();saveGame("photo");
 }
 function damage(amount,why){
- if(damageCD>0||mode!=="play")return;damageCD=1.4;hull-=amount;AU.hit();
+ if(damageCD>0||mode!=="play")return;damageCD=1.4;hull-=amount;camShake=Math.min(1,camShake+.65);AU.hit();
  toast(why+" Hull "+Math.max(0,Math.ceil(hull))+"%",2600);
  if(hull<=0){hull=0;rescue("💥 Hull breached!");}
  refreshHUD();
@@ -705,8 +725,14 @@ $("loadCodeBtn").onclick=()=>{if(loadCode($("saveCode").value)){buildZone(S.zone
 $("quitBtn").onclick=()=>{$("pause").classList.add("hidden");$("dock").classList.add("hidden");
  $("hud").classList.add("hidden");$("controls").classList.add("hidden");$("menu").classList.remove("hidden");
  mode="menu";refreshMenu();saveGame("menu");};
-$("musicVol").oninput=e=>{S.music=e.target.value/100;AU.vol();};
-$("sfxVol").oninput=e=>{S.sfx=e.target.value/100;AU.vol();AU.bubble();};
+let volSaveT=null;function volChanged(){AU.vol();clearTimeout(volSaveT);volSaveT=setTimeout(()=>saveGame("volume"),500);}
+$("musicVol").oninput=e=>{S.music=e.target.value/100;volChanged();};
+$("sfxVol").oninput=e=>{S.sfx=e.target.value/100;volChanged();AU.bubble();};
+function syncMute(){$("muteBtn").textContent=S.muted?"🔇":"🔊";
+ $("muteBtn2").textContent=S.muted?"🔇 Sound OFF — tap to unmute":"🔊 Sound ON — tap to mute";}
+function toggleMute(){AU.init();S.muted=!S.muted;AU.vol();syncMute();saveGame("mute");
+ if(!S.muted)AU.bubble();toast(S.muted?"🔇 Sound muted":"🔊 Sound on");}
+$("muteBtn").onclick=toggleMute;$("muteBtn2").onclick=toggleMute;syncMute();
 $("fsBtn").onclick=()=>{AU.init();try{
  if(document.fullscreenElement)document.exitFullscreen();
  else document.documentElement.requestFullscreen();}catch(e){}};
@@ -721,6 +747,9 @@ window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;
  if(e.key===" ")upHeld=false;if(e.key==="Shift")downHeld=false;});
 document.addEventListener("contextmenu",e=>e.preventDefault());
 document.addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
+["gesturestart","gesturechange","gestureend"].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
+document.addEventListener("dblclick",e=>e.preventDefault());
+
 document.addEventListener("visibilitychange",()=>{if(document.hidden)saveGame("background");});
 window.addEventListener("pagehide",()=>saveGame("closed"));
 
@@ -740,7 +769,7 @@ function drawMap(){
   if(Math.hypot(x-C,y-C)>C-6)return;g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
  if(sonarReveal>0){collectibles.forEach(o=>{if(!o.userData.taken)
    blip(o.position,o.userData.type==="treasure"?"#ffd60a":"#ff8fab",4);});
-  mines.forEach(m=>blip(m.position,"#ff3b30",4));
+  mines.forEach(m=>{if(!m.userData.dead)blip(m.position,"#ff3b30",4);});
   creatures.forEach(cr=>blip(cr.position,cr.userData.kind==="shark"?"#ff7b00":"#7bf1ff",3.5));}
  if(dockGroup)blip(dockGroup.position,"#ffffff",4.5);
  g.fillStyle="#00f5d4";g.beginPath();g.moveTo(C,C-9);g.lineTo(C-6,C+7);g.lineTo(C+6,C+7);g.closePath();g.fill();
@@ -763,7 +792,7 @@ function frame(now){
    if(avg<26&&renderer.getPixelRatio()>1)renderer.setPixelRatio(1);
    else if(avg>50&&renderer.getPixelRatio()<Math.min(devicePixelRatio||1,2))
     renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));}
-  sonarCD=Math.max(0,sonarCD-dt);photoCD=Math.max(0,photoCD-dt);
+  surfaceHintT=Math.max(0,surfaceHintT-dt);sonarCD=Math.max(0,sonarCD-dt);photoCD=Math.max(0,photoCD-dt);
   damageCD=Math.max(0,damageCD-dt);sonarReveal=Math.max(0,sonarReveal-dt);
   const Z=ZONES[S.zone],floorY=-Z.depth;
   if(mode==="play"){
@@ -786,7 +815,9 @@ function frame(now){
    if(rr>92){sub.position.x*=92/rr;sub.position.z*=92/rr;if(Math.abs(speed)>3)toast("🧭 Edge of the dive zone — turn back!");}
    if(sub.position.y<floorY+2.1){sub.position.y=floorY+2.1;if(vy<-3.4)damage(7,"🪨 Scraped the seabed!");vy=Math.max(vy,0);}
    if(sub.position.y>=-2.4){sub.position.y=-2.4;
-    if(autoSurface){openDock(false);} }
+    const nearDock=dockGroup&&Math.hypot(sub.position.x-dockGroup.position.x,sub.position.z-dockGroup.position.z)<17;
+    if(autoSurface||nearDock){openDock(false);}
+    else if(surfaceHintT<=0){surfaceHintT=6;toast("🌤️ At the surface — tap ⬆️ SURFACE / DOCK to dock, or dive back down!");AU.gull();} }
    sub.rotation.y=-heading;
    sub.rotation.x=clamp(-vy*.028,-.34,.34)+Math.sin(elapsed*1.3)*.015;
    sub.rotation.z=clamp(turn*-.3,-.4,.4)+Math.sin(elapsed*.9)*.02;
@@ -804,28 +835,39 @@ function frame(now){
     toast("🫧 OXYGEN LOW — surface to the dock!",2000);}}
    if(oxygen<=0){oxygen=0;rescue("🫧 Out of oxygen!");}
    // hazards
-   mines.forEach(mn=>{if(mn.position.distanceTo(sub.position)<3.4){
-     mn.position.y+=14;damage(22,"💥 MINE!");}});
+   mines.forEach(mn=>{if(!mn.userData.dead&&mn.position.distanceTo(sub.position)<3.4){
+     mn.userData.dead=true;mn.visible=false;AU.explosion();camShake=1;
+     const fl=$("flash");fl.style.transition="none";fl.style.opacity=.55;
+     requestAnimationFrame(()=>{fl.style.transition="opacity .5s";fl.style.opacity=0;});
+     damage(22,"💥 MINE EXPLODED!");}});
    creatures.forEach(cr=>{if(cr.userData.kind==="shark"&&cr.position.distanceTo(sub.position)<4.6)
-     damage(13,"🦈 Shark bite!");});
+     AU.bite();damage(13,"🦈 Shark bite!");});
    // ambient life sounds
    whaleT-=dt;if(whaleT<=0){whaleT=rand(20,38);AU.whale();}
    creakT-=dt;if(creakT<=0){creakT=rand(7,15);if(depth>24)AU.creak();}
    if(Math.random()<dt*.55)AU.bubble();
-   if(AU.propG)AU.propG.gain.value=clamp(Math.abs(speed)/16,0,1)*.13;
+   dolphinT-=dt;if(dolphinT<=0){dolphinT=rand(24,50);if(S.zone==="reef"&&depth<30)AU.dolphin();}
+   if(AU.propG){AU.propG.gain.value=clamp(Math.abs(speed)/16,0,1)*.15;if(AU.propF)AU.propF.frequency.value=150+Math.abs(speed)*22;} AU.setDepth(depth);
    saveT+=dt;if(saveT>6){saveT=0;saveGame("autosave");}
    hudT+=dt;if(hudT>.25){hudT=0;refreshHUD();} mapT+=dt;if(mapT>.12){mapT=0;drawMap();}
-  }else{
+  }else if(mode==="menu"){
    sub.rotation.y=heading+Math.sin(elapsed*.22)*.5;
    sub.position.y=-9+Math.sin(elapsed*.8)*.55;
    if(prop)prop.rotation.z+=dt*2.2;
    if(AU.propG)AU.propG.gain.value*=.94;
+  }else if(mode==="dock"){
+   sub.position.y+=((-2.6+Math.sin(elapsed*1.1)*.18)-sub.position.y)*Math.min(1,dt*2);
+   sub.rotation.x*=.95;sub.rotation.z=Math.sin(elapsed*.9)*.03;
+   if(AU.propG)AU.propG.gain.value*=.9;
+  }else{ // pause / rescue: freeze the sub exactly where it is
+   if(AU.propG)AU.propG.gain.value*=.85;
   }
-  // world animation
+  // world animation (frozen while paused)
+  const adt=mode==="pause"?0:dt;
   collectibles.forEach(o=>{if(o.userData.taken)return;
    o.position.y=o.userData.baseY+Math.sin(elapsed*1.5+o.userData.phase)*.35;
-   o.rotation.y+=dt*.8;});
-  creatures.forEach(cr=>{const u=cr.userData;
+   o.rotation.y+=adt*.8;});
+  creatures.forEach(cr=>{if(mode==="pause")return;const u=cr.userData;
    if(u.kind==="shark"&&mode==="play"){
     const d=cr.position.distanceTo(sub.position);
     if(d<34&&d>5){const dir=sub.position.clone().sub(cr.position).normalize();
@@ -833,20 +875,23 @@ function frame(now){
      cr.rotation.y=Math.atan2(-dir.x,-dir.z);
      if(u.tail)u.tail.rotation.y=Math.sin(elapsed*7+u.phase)*.55;return;}
    }
-   u.ang+=dt*u.speed*u.dir/Math.max(6,u.r);
+   u.ang+=adt*u.speed*u.dir/Math.max(6,u.r);
    const nx=u.cx+Math.cos(u.ang)*u.r,nz=u.cz+Math.sin(u.ang)*u.r;
    const ny=u.cy+Math.sin(elapsed*.7+u.phase)*1.6;
-   cr.rotation.y=Math.atan2(-(nx-cr.position.x),-(nz-cr.position.z));
-   cr.position.set(nx,ny,nz);
+   const odx=nx-cr.position.x,ody=ny-cr.position.y,odz=nz-cr.position.z,od=Math.hypot(odx,ody,odz);
+   if(od>14){const sp=(u.kind==="shark"?5.2:3.2)*adt/od; // swim back, never teleport
+    cr.position.x+=odx*sp;cr.position.y+=ody*sp;cr.position.z+=odz*sp;}
+   else cr.position.set(nx,ny,nz);
+   cr.rotation.y=Math.atan2(-odx,-odz);
    if(u.tail){if(u.kind==="jelly")u.tail.scale.y=1+Math.sin(elapsed*3+u.phase)*.22;
     else u.tail.rotation.y=Math.sin(elapsed*(u.kind==="whale"?2.2:5.5)+u.phase)*.5;}
    cr.rotation.z=Math.sin(elapsed*1.1+u.phase)*.06;});
-  mines.forEach(mn=>{mn.position.y=mn.userData.baseY+Math.sin(elapsed*1.2+mn.userData.phase)*.5;
-   mn.rotation.y+=dt*.35;
+  mines.forEach(mn=>{if(mn.userData.dead)return;mn.position.y=mn.userData.baseY+Math.sin(elapsed*1.2+mn.userData.phase)*.5;
+   mn.rotation.y+=adt*.35;
    if(mn.userData.lamp)mn.userData.lamp.material.emissiveIntensity=(Math.sin(elapsed*4+mn.userData.phase)>0)?2.6:.25;});
   swayers.forEach(w=>{w.rotation.z=Math.sin(elapsed*1.15+w.userData.phase)*.16;
    w.rotation.x=Math.cos(elapsed*.9+w.userData.phase)*.1;});
-  if(plankton){plankton.rotation.y+=dt*.004;plankton.position.y=Math.sin(elapsed*.3)*.5;}
+  if(plankton){plankton.rotation.y+=adt*.004;plankton.position.y=Math.sin(elapsed*.3)*.5;}
   if(dockGroup)dockGroup.position.y=Math.sin(elapsed*1.1)*.22;
   // sonar rings
   for(let i=rings.length-1;i>=0;i--){const r=rings[i];r.userData.t+=dt;
@@ -874,6 +919,9 @@ function frame(now){
    camera.position.x+=(tx-camera.position.x)*Math.min(1,dt*3.2);
    camera.position.y+=(ty-camera.position.y)*Math.min(1,dt*3.2);
    camera.position.z+=(tz-camera.position.z)*Math.min(1,dt*3.2);
+   camShake=Math.max(0,camShake-dt*1.8);
+   const shx=(Math.random()-.5)*camShake*.9,shy=(Math.random()-.5)*camShake*.9;
+   camera.position.x+=shx;camera.position.y+=shy;
    camera.lookAt(sub.position.x+Math.sin(heading)*7,sub.position.y+.6,sub.position.z-Math.cos(heading)*7);
   }
   renderer.render(scene,camera);
