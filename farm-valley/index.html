@@ -27,7 +27,7 @@ if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))
 try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
 })();
 </script>
-
+<!-- /max-app-mode v1 -->
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -39,7 +39,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#79b657;overscroll-behavior:none;touch-action:none;
  font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-button{font-family:inherit;cursor:pointer;border:none;color:#fff;min-height:44px}
+button{font-family:inherit;cursor:pointer;border:none;color:#fff;min-height:52px}
 button:active{transform:translateY(2px) scale(.98)}
 button:disabled{opacity:.45;filter:grayscale(.5)}
 /* ---------- HUD ---------- */
@@ -51,40 +51,40 @@ button:disabled{opacity:.45;filter:grayscale(.5)}
 .pill .num{font-variant-numeric:tabular-nums}
 #coinsPill{background:linear-gradient(180deg,#8a5a12,#6d4408);border-color:#ffd968}
 .hudBtn{background:linear-gradient(180deg,#3f7d2e,#2c5c1f);border:2px solid rgba(255,255,255,.3);border-radius:999px;
- padding:6px 14px;font-weight:900;font-size:clamp(12px,3.4vmin,15px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+ padding:10px 16px;min-height:52px;font-weight:900;font-size:clamp(12px,3.4vmin,15px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
 .hudBtn.blue{background:linear-gradient(180deg,#2f6fd0,#1d4f9e)}
 .hudBtn.brown{background:linear-gradient(180deg,#9c6a35,#744a20)}
-#invBar{position:fixed;top:calc(52px + env(safe-area-inset-top,0px));left:8px;z-index:19;display:none;flex-wrap:wrap;gap:4px;max-width:62vw;pointer-events:none}
+#invBar{position:fixed;top:calc(74px + env(safe-area-inset-top,0px));left:8px;z-index:19;display:none;flex-wrap:wrap;gap:4px;max-width:62vw;pointer-events:none}
 .invChip{background:rgba(24,48,20,.66);border:1.5px solid rgba(255,255,255,.2);border-radius:999px;padding:2px 9px;font-size:13px;font-weight:800}
-#objective{position:fixed;top:calc(52px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:19;display:none;
+#objective{position:fixed;top:calc(74px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:19;display:none;
  background:rgba(60,40,8,.82);border:2px solid #ffd968;border-radius:14px;padding:6px 14px;font-weight:900;
  font-size:clamp(12px,3.6vmin,16px);text-align:center;max-width:92vw;box-shadow:0 4px 14px rgba(0,0,0,.35)}
-#minimap{position:fixed;top:calc(96px + env(safe-area-inset-top,0px));right:8px;z-index:18;width:92px;height:92px;border-radius:50%;
+#minimap{position:fixed;top:calc(118px + env(safe-area-inset-top,0px));right:8px;z-index:18;width:92px;height:92px;border-radius:50%;
  border:3px solid rgba(255,255,255,.45);background:rgba(46,94,40,.85);display:none;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 /* ---------- Controls ---------- */
 #controls{position:fixed;inset:0;z-index:22;display:none;pointer-events:none}
 #controls>*{pointer-events:auto}
 #joy{position:absolute;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
- width:132px;height:132px;border-radius:50%;background:rgba(20,40,16,.45);border:3px solid rgba(255,255,255,.4);touch-action:none}
-#joyKnob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;transform:translate(-50%,-50%);
+ width:148px;height:148px;border-radius:50%;background:rgba(20,40,16,.45);border:3px solid rgba(255,255,255,.4);touch-action:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:66px;height:66px;border-radius:50%;transform:translate(-50%,-50%);
  background:radial-gradient(circle at 35% 30%,#bfe39a,#5d9c3f 70%);border:3px solid rgba(255,255,255,.65);box-shadow:0 5px 12px rgba(0,0,0,.45);pointer-events:none}
 #joyLabel{position:absolute;left:50%;bottom:-4px;transform:translate(-50%,100%);font-size:11px;font-weight:900;letter-spacing:1px;text-shadow:0 1px 3px #000}
-#seedBar{position:absolute;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(172px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+#seedBar{position:absolute;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(188px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
  display:flex;flex-direction:column;gap:6px}
 .seedBtn{display:flex;align-items:center;gap:6px;background:rgba(24,48,20,.78);border:2.5px solid rgba(255,255,255,.28);border-radius:14px;
- padding:5px 10px 5px 7px;font-weight:900;font-size:13px;text-align:left;min-width:104px;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+ padding:8px 12px 8px 9px;font-weight:900;font-size:14px;text-align:left;min-width:116px;min-height:56px;box-shadow:0 3px 0 rgba(0,0,0,.3)}
 .seedBtn .ic{font-size:19px}
 .seedBtn small{display:block;font-size:10px;opacity:.85;font-weight:700}
 .seedBtn.sel{border-color:#ffd968;background:rgba(96,66,10,.9);box-shadow:0 0 0 2px #ffd968,0 3px 0 rgba(0,0,0,.3)}
 #actionCluster{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
- display:flex;flex-direction:column;gap:7px;width:178px}
+ display:flex;flex-direction:column;gap:7px;width:196px}
 #prompt{background:rgba(20,36,14,.85);border:2px solid rgba(255,217,104,.8);border-radius:12px;padding:6px 9px;font-weight:800;
  font-size:13px;text-align:center;line-height:1.25;min-height:36px;display:flex;align-items:center;justify-content:center}
-#useBtn{background:linear-gradient(180deg,#f2a93b,#d97f16);border:3px solid #ffe1a3;border-radius:16px;font-weight:1000;font-size:17px;
- padding:10px 6px;box-shadow:0 5px 0 #8a4d08;text-shadow:0 1px 2px rgba(0,0,0,.4)}
-#fertBtn{background:linear-gradient(180deg,#9b59d0,#7136a8);border:2.5px solid #dcb8ff;border-radius:14px;font-weight:900;font-size:13px;padding:7px 6px;box-shadow:0 4px 0 #46206b}
+#useBtn{background:linear-gradient(180deg,#f2a93b,#d97f16);border:3px solid #ffe1a3;border-radius:16px;font-weight:1000;font-size:19px;
+ padding:14px 6px;min-height:60px;box-shadow:0 5px 0 #8a4d08;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+#fertBtn{background:linear-gradient(180deg,#9b59d0,#7136a8);border:2.5px solid #dcb8ff;border-radius:14px;font-weight:900;font-size:14px;padding:11px 6px;min-height:52px;box-shadow:0 4px 0 #46206b}
 #actionGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.actBtn{border-radius:16px;font-weight:1000;font-size:16px;padding:13px 4px;border:3px solid rgba(255,255,255,.55);
+.actBtn{border-radius:16px;font-weight:1000;font-size:17px;padding:17px 4px;min-height:64px;border:3px solid rgba(255,255,255,.55);
  text-shadow:0 1px 2px rgba(0,0,0,.45);letter-spacing:.3px}
 #plantBtn{background:linear-gradient(180deg,#58b13c,#3a8225);box-shadow:0 5px 0 #26551a}
 #waterBtn{background:linear-gradient(180deg,#3fa9e0,#2273b8);box-shadow:0 5px 0 #154a7a}
@@ -165,16 +165,16 @@ input[type=range]{width:100%;height:36px;accent-color:#ffd968;touch-action:pan-y
  #menuCard h1{font-size:clamp(32px,9.5vmin,44px)}
  #tagline{font-size:13px;margin:4px 0 6px}
  .pickLabel{margin:7px 0 5px;font-size:11px}
- .pickBtn{padding:6px 10px;font-size:13.5px;min-height:40px;border-radius:12px}
+ .pickBtn{padding:9px 12px;font-size:14px;min-height:50px;border-radius:12px}
  #startBtn{margin-top:11px;padding:12px;font-size:22px;border-radius:17px}
- .menuRow{margin-top:7px}.menuRow button{padding:8px 5px;font-size:13px;min-height:40px}
+ .menuRow{margin-top:7px}.menuRow button{padding:11px 5px;font-size:14px;min-height:54px}
  #menuHow{margin-top:8px;font-size:11.5px;line-height:1.4}
  #saveInfo{margin-top:6px;font-size:11.5px}
 }
 @media (max-width:430px){
  #hud{gap:4px;padding-left:6px;padding-right:6px}
  .pill{padding:4px 8px;font-size:11.5px;border-width:1.5px}
- .hudBtn{padding:5px 8px;font-size:11.5px;border-width:1.5px}
+ .hudBtn{padding:9px 11px;font-size:12.5px;border-width:1.5px;min-height:50px}
  #invBar{display:none!important}
  #objective{left:8px;transform:none;max-width:56vw;text-align:left;font-size:12.5px;padding:6px 10px}
  #minimap{top:calc(100px + env(safe-area-inset-top,0px));width:78px;height:78px}
@@ -184,10 +184,10 @@ input[type=range]{width:100%;height:36px;accent-color:#ffd968;touch-action:pan-y
  .rowItem .nm{font-size:14.5px}
  .buyBtn{padding:8px 9px;font-size:12.5px}
  #joyLabel{bottom:5px;transform:translateX(-50%)}
- #actionCluster{width:164px}.actBtn{font-size:15px;padding:12px 2px}
- #joy{width:118px;height:118px}
- #seedBar{bottom:calc(156px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
- .seedBtn{min-width:96px;font-size:12px}
+ #actionCluster{width:182px}.actBtn{font-size:16px;padding:16px 2px;min-height:62px}
+ #joy{width:134px;height:134px}
+ #seedBar{bottom:calc(172px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .seedBtn{min-width:108px;font-size:13px;min-height:54px}
  #objective{top:calc(100px + env(safe-area-inset-top,0px))}
  #invBar{max-width:96vw}
 }
@@ -263,6 +263,9 @@ function rand(a,b){return a+Math.random()*(b-a)}
 function irand(a,b){return Math.floor(rand(a,b+1))}
 function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
 function fmt(n){return Math.floor(n).toLocaleString("en-US")}
+function haptic(ms){try{if(S&&S.settings&&S.settings.vib!==false&&navigator.vibrate)navigator.vibrate(ms||18);}catch(e){}}
+var wakeSentinel=null;
+function keepAwake(){try{if(navigator.wakeLock&&!wakeSentinel)navigator.wakeLock.request("screen").then(function(w){wakeSentinel=w;w.addEventListener("release",function(){wakeSentinel=null;});}).catch(function(){});}catch(e){}}
 
 /* ================= DATA ================= */
 var CROPS={
@@ -291,7 +294,7 @@ function defaultState(season,seed){
   upg:{boots:0,can:0,tractor:0},
   animals:[],orders:[],stats:{planted:0,watered:0,harvested:0,sold:0,earned:0,orders:0,collected:0,fed:0},
   px:-6,pz:12.6,pyaw:Math.PI,tx:6,tz:12.6,tyaw:-0.5,driving:false,
-  settings:{music:0.5,sfx:0.8,quality:"auto",muted:false},savedAt:Date.now(),ach:{}};
+  settings:{music:0.5,sfx:0.8,quality:"auto",muted:false,vib:true},savedAt:Date.now(),ach:{}};
 }
 var S=defaultState(0,"wheat");
 var menuSeason=0,menuCrop="wheat",hasSave=false,saveSummary="";
@@ -308,8 +311,10 @@ function applyLoaded(obj){
  if(!obj||obj.v!==1||!obj.plots||obj.plots.length!==PLOT_N)return false;
  var d=defaultState(obj.season||0,obj.seed||"wheat");
  for(var k in d){if(obj[k]===undefined)obj[k]=d[k];}
+ if(!obj.inv)obj.inv=d.inv;if(!obj.stats)obj.stats=d.stats;if(!obj.settings)obj.settings=d.settings;if(!obj.ach)obj.ach={};
  for(var k2 in d.inv){if(obj.inv[k2]===undefined)obj.inv[k2]=0;}
  for(var k3 in d.stats){if(obj.stats[k3]===undefined)obj.stats[k3]=0;}
+ for(var k4 in d.settings){if(obj.settings[k4]===undefined)obj.settings[k4]=d.settings[k4];}
  S=obj;
  /* offline growth, capped */
  var elapsed=clamp((Date.now()-(S.savedAt||Date.now()))/1000,0,7200);
@@ -1586,7 +1591,7 @@ function farmLevel(){
 }
 function checkAchievements(){
  var a=S.ach;
- function give(id,msg){if(!a[id]){a[id]=1;toast("🏆 "+msg);SFX.fanfare();}}
+ function give(id,msg){if(!a[id]){a[id]=1;toast("🏆 "+msg);SFX.fanfare();haptic([30,50,30]);}}
  if(S.stats.harvested>=1)give("h1","First harvest! You're a real farmer now.");
  if(S.stats.harvested>=25)give("h25","25 harvests! Crop master.");
  if(S.stats.earned>=500)give("e500","Earned 500 coins!");
@@ -1673,7 +1678,7 @@ function targetPlots(){
  if(S.driving)return plotsInRadius(4.6+S.upg.tractor*0.8);
  var i=nearestPlot(4.4);return i>=0?[i]:[];
 }
-function doPlant(){
+function doPlant(){haptic(20);
  initAudio();var def=CROPS[S.seed],targets=targetPlots().filter(function(i){
   return S.plots[i].unlocked&&!S.plots[i].crop;});
  if(!targets.length){toast("🌱 Walk to an empty plot first!");SFX.error();return;}
@@ -1691,7 +1696,7 @@ function doPlant(){
  popText(def.icon+" PLANTED!");
  checkAchievements();updateHUD();saveGame(true);
 }
-function doWater(){
+function doWater(){haptic(15);
  initAudio();
  var targets=targetPlots().filter(function(i){return S.plots[i].unlocked&&S.plots[i].crop&&S.plots[i].prog<1;});
  if(!S.driving&&S.upg.can>0&&targets.length){
@@ -1708,7 +1713,7 @@ function doWater(){
  popText("💧 WATERED!");
  updateHUD();saveGame(true);
 }
-function doHarvest(){
+function doHarvest(){haptic(30);
  initAudio();
  var targets=targetPlots().filter(function(i){return S.plots[i].crop&&S.plots[i].prog>=1;});
  if(!targets.length){
@@ -1732,7 +1737,7 @@ function doHarvest(){
  popText("🧺 +"+total);
  checkAchievements();updateHUD();saveGame(true);
 }
-function doFertilizer(){
+function doFertilizer(){haptic(25);
  initAudio();
  if(S.fert<=0){toast("✨ No fertilizer left — buy more in the 🪙 SELL market!");SFX.error();return;}
  var targets=targetPlots().filter(function(i){return S.plots[i].crop&&S.plots[i].prog<1;});
@@ -1744,7 +1749,7 @@ function doFertilizer(){
  toast("✨ Fertilizer magic! Crops jumped ahead.");
  updateHUD();saveGame(true);
 }
-function doUse(){
+function doUse(){haptic(20);
  initAudio();var info=computeNear();
  if(S.driving){
   S.driving=false;engine(false);tractorSpeed=0;
@@ -2026,6 +2031,15 @@ function openPause(){
   "<input type='range' id='musicSlider' min='0' max='100' value='"+Math.round(S.settings.music*100)+"'></div>"+
   "<div class='setRow'><label>🔊 Sound effects <span id='sfxVal'>"+Math.round(S.settings.sfx*100)+"%</span></label>"+
   "<input type='range' id='sfxSlider' min='0' max='100' value='"+Math.round(S.settings.sfx*100)+"'></div>"+
+  "<div class='statGrid'>"+
+  "<div class='statBox'><b>🌱 "+S.stats.planted+"</b><span>PLANTED</span></div>"+
+  "<div class='statBox'><b>🧺 "+S.stats.harvested+"</b><span>HARVESTS</span></div>"+
+  "<div class='statBox'><b>📦 "+S.stats.orders+"</b><span>ORDERS DONE</span></div>"+
+  "<div class='statBox'><b>🪙 "+fmt(S.stats.earned)+"</b><span>COINS EARNED</span></div>"+
+  "<div class='statBox'><b>🥚 "+S.stats.collected+"</b><span>COLLECTED</span></div>"+
+  "<div class='statBox'><b>🌾 "+S.stats.fed+"</b><span>ANIMALS FED</span></div></div>"+
+  "<div class='menuRow'><button data-act='vib'>"+(S.settings.vib===false?"📳 VIBRATION OFF":"📳 VIBRATION ON")+"</button>"+
+  "<button data-act='fullscreen'>⛶ FULLSCREEN</button></div>"+
   "<div class='menuRow'><button data-act='mute'>"+(S.settings.muted?"🔇 SOUND OFF — TAP TO UNMUTE":"🔊 SOUND ON — TAP TO MUTE")+"</button></div>"+
   "<div class='pickLabel' style='text-align:left'>Graphics quality</div><div class='pickRow' style='justify-content:flex-start'>"+
   ["auto","high","low"].map(function(q){
@@ -2063,6 +2077,8 @@ $("panelBox").addEventListener("click",function(e){
  else if(act==="mute"){S.settings.muted=!S.settings.muted;applyVolume();saveGame(true);
   toast(S.settings.muted?"🔇 Sound off":"🔊 Sound on");openPause();
   if(!S.settings.muted)SFX.coin();}
+ else if(act==="vib"){S.settings.vib=S.settings.vib===false?true:false;saveGame(true);haptic(30);openPause();}
+ else if(act==="fullscreen"){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(function(){});}catch(e){}keepAwake();}
  else if(act==="help")openHelp();
  else if(act==="quality"){S.settings.quality=btn.dataset.q;applyQuality(true);saveGame(true);openPause();}
  else if(act==="copy-code"){
@@ -2098,7 +2114,7 @@ function startGame(){
  initAudio();SFX.fanfare();
  try{if(document.documentElement.requestFullscreen&&!document.fullscreenElement)
   document.documentElement.requestFullscreen().catch(function(){});}catch(e){}
- try{if(navigator.wakeLock)navigator.wakeLock.request("screen").catch(function(){});}catch(e){}
+ keepAwake();
  mode="play";paused=false;newFarmArmed=false;
  $("menu").style.display="none";
  $("hud").style.display="flex";$("invBar").style.display="flex";
@@ -2249,7 +2265,7 @@ function setupInput(){
  window.addEventListener("resize",onResize);
  if(window.visualViewport)window.visualViewport.addEventListener("resize",onResize);
  window.addEventListener("beforeunload",function(){saveGame(true);});
- document.addEventListener("visibilitychange",function(){if(document.hidden)saveGame(true);duckAudio(document.hidden);});
+ document.addEventListener("visibilitychange",function(){if(document.hidden)saveGame(true);else if(mode==="play")keepAwake();duckAudio(document.hidden);});
  window.addEventListener("pagehide",function(){saveGame(true);});
 }
 function inputVector(){
@@ -2258,6 +2274,7 @@ function inputVector(){
  if(keys["d"]||keys["arrowright"])x+=1;
  if(keys["w"]||keys["arrowup"])y-=1;
  if(keys["s"]||keys["arrowdown"])y+=1;
+ try{var gp=navigator.getGamepads&&navigator.getGamepads();for(var gi=0;gp&&gi<gp.length;gi++){if(gp[gi]&&gp[gi].connected){var ax=gp[gi].axes;if(Math.abs(ax[0])>0.18)x+=ax[0];if(Math.abs(ax[1])>0.18)y+=ax[1];break;}}}catch(e){}
  var len=Math.hypot(x,y);
  if(len>1){x/=len;y/=len;}
  if(len<0.12){x=0;y=0;}
