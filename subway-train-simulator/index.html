@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <!-- max-app-mode v1 -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -28,8 +28,11 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
 })();
 </script>
 <!-- /max-app-mode v1 -->
-
 <meta name="color-scheme" content="dark" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#05070a" />
 <link rel="icon" href="data:," />
 <title>Subway Train Simulator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -346,6 +349,37 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   #paxLines.on{display:block}
   @media (max-height:500px) and (orientation:landscape){ #paxPanel{bottom:160px} #paxLines{top:96px} }
   @media (max-width:560px){ #paxPanel{bottom:308px} }
+  /* ===== PERFECT SWEEP (U5): app mode, bigger controls, popups ===== */
+  html,body{overscroll-behavior:none;}
+  #game{touch-action:none; -webkit-user-select:none; user-select:none;}
+  .overlay{touch-action:pan-y; -webkit-user-select:auto; user-select:auto;}
+  .overlay input,.overlay textarea,.overlay select{-webkit-user-select:text; user-select:text;}
+  .icon-btn{width:50px; height:50px; font-size:21px;}
+  .tc-btn{min-width:78px; min-height:70px; font-size:16px; padding:12px 14px;}
+  .tc-btn small{font-size:10.5px;}
+  .tc-btn.doors{min-width:96px;}
+  #lever{height:46px;}
+  .j-btn{min-height:58px; font-size:15px;}
+  @media (max-width:560px){
+    .icon-btn{width:46px; height:46px;}
+    .icon-row{max-width:158px;}
+    .tc-btn{min-width:64px; min-height:66px; font-size:15px; padding:10px 10px;}
+    .tc-btn.doors{min-width:86px;}
+    #dwellPanel{bottom:216px;}
+    #notchBox{top:150px;}
+  }
+  @media (max-height:500px) and (orientation:landscape){
+    .tc-btn{min-height:54px; min-width:62px; font-size:13px; padding:7px 9px;}
+    .icon-btn{width:42px; height:42px;}
+  }
+  #scorePop{position:absolute; right:calc(14px + var(--sar)); top:calc(118px + var(--sat)); font-family:var(--mono); font-weight:700; font-size:19px; pointer-events:none; opacity:0; z-index:6; text-shadow:0 2px 8px rgba(0,0,0,.8);}
+  #scorePop.show{animation:scorePop 1.15s ease-out forwards;}
+  @keyframes scorePop{0%{opacity:0; transform:translateY(8px) scale(.9);}18%{opacity:1; transform:translateY(0) scale(1.08);}100%{opacity:0; transform:translateY(-26px) scale(1);}}
+  @media (prefers-reduced-motion: reduce){ #scorePop.show{animation-duration:.01s;} }
+  #continueBtn{background:linear-gradient(180deg,#2ecc71,#1e9e57); color:#04140a; display:none;}
+  #continueBtn.on{display:block;}
+  .vol-row{display:flex; align-items:center; gap:10px; margin:10px 0 2px; font-family:var(--mono); font-size:13px;}
+  .vol-row input[type=range]{flex:1; accent-color:var(--accent); height:40px;}
 </style>
 </head>
 <body>
@@ -691,7 +725,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   <div class="overlay" id="endScreen">
     <div class="sheet">
       <div class="sec-label" style="margin-top:0;">END OF ROUTE — SHIFT REPORT</div>
-      <div class="grade-big" id="gradeTxt">A</div>
+      <div class="grade-big" id="finalGradeTxt">A</div>
       <div class="final-score" id="finalScoreTxt">0 pts</div>
       <p class="verdict" id="verdictTxt"></p>
       <table class="results">
@@ -908,21 +942,25 @@ var S = {
 var MPH = 2.23694;
 
 /* ================= AUDIO ================= */
-var AC=null, motorOsc=null, motorGain=null, brakeNoise=null, brakeGain=null;
+var AC=null, motorOsc=null, motorGain=null, brakeNoise=null, brakeGain=null, masterGain=null;
+function destNode(){ return masterGain || AC.destination; }
+function volLevel(){ try{ var v=(typeof U3!=='undefined' && U3.settings && typeof U3.settings.volume==='number') ? U3.settings.volume : 0.85; return Math.max(0, Math.min(1, v)); }catch(e){ return 0.85; } }
+function applyVolume(){ if (masterGain && AC) masterGain.gain.setTargetAtTime(S.muted ? 0 : volLevel(), AC.currentTime, 0.03); }
 function initAudio(){
-  if (AC) { if (AC.state==='suspended') AC.resume(); return; }
+  if (AC) { if (AC.state==='suspended') AC.resume(); applyVolume(); return; }
   try{
     AC = new (window.AudioContext||window.webkitAudioContext)();
+    masterGain = AC.createGain(); masterGain.gain.value = S.muted ? 0 : volLevel(); masterGain.connect(AC.destination);
     motorOsc = AC.createOscillator(); motorOsc.type='sawtooth'; motorOsc.frequency.value=40;
     var mf = AC.createBiquadFilter(); mf.type='lowpass'; mf.frequency.value=320;
     motorGain = AC.createGain(); motorGain.gain.value=0;
-    motorOsc.connect(mf); mf.connect(motorGain); motorGain.connect(AC.destination); motorOsc.start();
+    motorOsc.connect(mf); mf.connect(motorGain); motorGain.connect(destNode()); motorOsc.start();
     var len = AC.sampleRate*1; var buf = AC.createBuffer(1,len,AC.sampleRate); var d = buf.getChannelData(0);
     for (var i=0;i<len;i++) d[i]=Math.random()*2-1;
     brakeNoise = AC.createBufferSource(); brakeNoise.buffer=buf; brakeNoise.loop=true;
     var bf = AC.createBiquadFilter(); bf.type='bandpass'; bf.frequency.value=2800; bf.Q.value=6;
     brakeGain = AC.createGain(); brakeGain.gain.value=0;
-    brakeNoise.connect(bf); bf.connect(brakeGain); brakeGain.connect(AC.destination); brakeNoise.start();
+    brakeNoise.connect(bf); bf.connect(brakeGain); brakeGain.connect(destNode()); brakeNoise.start();
   }catch(e){ AC=null; }
 }
 function beep(freq, t0, dur, type, vol){
@@ -931,7 +969,7 @@ function beep(freq, t0, dur, type, vol){
   o.type=type||'sine'; o.frequency.value=freq;
   g.gain.setValueAtTime(vol||0.15, AC.currentTime+t0);
   g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime+t0+dur);
-  o.connect(g); g.connect(AC.destination); o.start(AC.currentTime+t0); o.stop(AC.currentTime+t0+dur+0.05);
+  o.connect(g); g.connect(destNode()); o.start(AC.currentTime+t0); o.stop(AC.currentTime+t0+dur+0.05);
 }
 function doorChime(open){ beep(open?880:660, 0, .35, 'sine', .18); beep(open?660:880, .22, .4, 'sine', .18); }
 function horn(){
@@ -943,7 +981,7 @@ function horn(){
     g.gain.exponentialRampToValueAtTime(0.22, AC.currentTime+0.05);
     g.gain.setValueAtTime(0.22, AC.currentTime+0.55);
     g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime+0.8);
-    o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime+0.85);
+    o.connect(g); g.connect(destNode()); o.start(); o.stop(AC.currentTime+0.85);
   });
 }
 function clunk(){ beep(90,0,.12,'square',.2); }
@@ -951,7 +989,7 @@ function speak(text){
   try{
     if (S.muted || !('speechSynthesis' in window)) return;
     speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(text); u.rate=1.05; u.volume=0.7;
+    var u = new SpeechSynthesisUtterance(text); u.rate=1.05; u.volume=0.7*volLevel();
     speechSynthesis.speak(u);
   }catch(e){}
 }
@@ -1628,7 +1666,7 @@ function endRun(quitEarly){
   else if (S.score>=4300){ grade='B'; verdict='Solid shift. A few rough edges, nothing the passengers will tweet about.'; }
   else if (S.score>=3500){ grade='C'; verdict='You got everyone there… eventually. Work on braking earlier and gentler.'; }
   else { grade='D'; verdict='Rough ride. Ease off the power, brake sooner, and respect the limits.'; }
-  document.getElementById('gradeTxt').textContent = grade;
+  document.getElementById('finalGradeTxt').textContent = grade;
   var xpGain = 0;
   if (!quitEarly && doneStops >= total){
     xpGain = Math.max(60, Math.round(S.score/12) + S.stopsDone*40 + Math.round(S.comfort));
@@ -3157,7 +3195,7 @@ function voxPlayClip(name){
   var blob = U4.vox.clips[name]; if (!blob) return false;
   try{
     if (!U4.vox.urls[name]) U4.vox.urls[name] = URL.createObjectURL(blob);
-    var a = new Audio(U4.vox.urls[name]); a.volume = 0.95; var pr = a.play(); if (pr && pr.catch) pr.catch(function(){});
+    var a = new Audio(U4.vox.urls[name]); a.volume = 0.95*volLevel(); var pr = a.play(); if (pr && pr.catch) pr.catch(function(){});
     return true;
   }catch(e){ return false; }
 }
@@ -3687,6 +3725,316 @@ document.addEventListener('keydown', function(e){
   if (U4.alt==='bus'){ if (e.key==='d' || e.key==='D') busToggleDoors(); }
   if (U4.alt==='ferry'){ if (e.key==='ArrowUp'){ document.getElementById('ferryUp').click(); e.preventDefault(); } if (e.key==='ArrowDown'){ document.getElementById('ferryDown').click(); e.preventDefault(); } }
 });
+
+/* ================= PERFECT SWEEP (U5): autosave, app mode, sound, haptics ================= */
+var U5 = { restored:false, lastScore:null, popAcc:0, lastPop:0, lastOverBeep:0, prevRed:0, bellIdx:-1, resLen:0, wake:null, loops:null, fpsFrames:0, fpsT:performance.now(), prStep:0 };
+function buzz(p){ try{ if (U3.settings.vibrate===false) return; if (navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+function elById(id){ return document.getElementById(id); }
+
+/* ---- persisted mute / volume / vibration ---- */
+if (typeof U3.settings.volume!=='number') U3.settings.volume = 0.85;
+if (U3.settings.muted){ S.muted = true; elById('muteBtn').textContent = '🔇'; }
+elById('muteBtn').addEventListener('click', function(){ U3.settings.muted = S.muted; saveU3(); applyVolume(); buzz(15); });
+function setVolume(v){ U3.settings.volume = Math.max(0, Math.min(1, v)); saveU3(); applyVolume();
+  document.querySelectorAll('.volSlider').forEach(function(s){ s.value = Math.round(U3.settings.volume*100); });
+  document.querySelectorAll('.volPct').forEach(function(s){ s.textContent = Math.round(U3.settings.volume*100)+'%'; }); }
+
+/* ---- fullscreen + wake lock (app mode) ---- */
+function toggleFullscreen(){ try{
+  if (document.fullscreenElement){ document.exitFullscreen(); }
+  else if (document.documentElement.requestFullscreen){ var p=document.documentElement.requestFullscreen(); if (p&&p.catch) p.catch(function(){}); }
+}catch(e){} }
+function syncFsBtns(){ var on=!!document.fullscreenElement;
+  document.querySelectorAll('.fsBtn').forEach(function(b){ b.textContent = on ? '⛶ Exit fullscreen' : '⛶ Fullscreen'; }); }
+document.addEventListener('fullscreenchange', syncFsBtns);
+function requestWake(){ try{ if (navigator.wakeLock && !U5.wake){ navigator.wakeLock.request('screen').then(function(w){ U5.wake=w; w.addEventListener('release', function(){ U5.wake=null; }); }).catch(function(){}); } }catch(e){} }
+function releaseWake(){ try{ if (U5.wake){ U5.wake.release(); U5.wake=null; } }catch(e){} }
+document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
+document.addEventListener('dblclick', function(e){ if (!e.target.closest('.overlay')) e.preventDefault(); });
+elById('game').addEventListener('contextmenu', function(e){ if (!e.target.closest('input,textarea')) e.preventDefault(); });
+
+/* ---- mid-run autosave + CONTINUE ---- */
+var RUN_KEY = 'subwayRunSave';
+function runSaveData(){
+  if (!S.route || S.finished) return null;
+  if (S.mode!=='run' && S.mode!=='paused') return null;
+  if (X.yard || U4.alt || U4.pax.active) return null;
+  if (S.nextIdx >= S.route.stations.length) return null;
+  if (!S.doorsOpen && S.departed && S.nextIdx===S.route.stations.length-1 && S.results.length>=S.route.stations.length-1) return null;
+  return { v:1, at:Date.now(), route:S.route, baseRoute:S.baseRoute, trainId:S.train?S.train.id:null,
+    pos:S.pos, speed:S.speed, power:S.power, brake:S.brake, emerg:S.emerg, elapsed:S.elapsed,
+    score:S.score, pax:S.pax, stopsDone:S.stopsDone, results:S.results, nextIdx:S.nextIdx,
+    atStation:S.atStation, departed:S.departed, doorsOpen:S.doorsOpen, dwell:S.dwell, dwellNeed:S.dwellNeed,
+    dwellDone:S.dwellDone, exchange:S.exchange, comfort:S.comfort, schedShift:S.schedShift,
+    branch:S.branch, branchSeg:S.branchSeg, junctionDone:S.junctionDone, evKind:S.evKind, eventLog:S.eventLog,
+    camMode:S.camMode, stuckDoor:S.stuckDoor, stuckTaps:S.stuckTaps, paxEmergency:S.paxEmergency, wasEmergDwell:!!S.wasEmergDwell,
+    leg:S.leg, rush:S.rush, runType:S.runType, assist:S.assist,
+    selWeather:selWeather, selChallenge:selChallenge, selSkin:selSkin, selConductor:selConductor,
+    topSpeed:X.topSpeed, bestStop:X.bestStop, eventsHandled:X.eventsHandled, redsCleared:X.redsCleared,
+    rescue:X.rescue, cond:X.cond, regen:U3.regen, regenNext:U3.regenNext,
+    mission:U3.mission, dailyDate:U3.dailyDate, seasonal:U3.seasonal };
+}
+function saveRun(){ var d=runSaveData(); if (!d) return false;
+  try{ localStorage.setItem(RUN_KEY, JSON.stringify(d)); return true; }catch(e){ return false; } }
+function loadRunSave(){ try{ var d=JSON.parse(localStorage.getItem(RUN_KEY)||'null');
+  if (!d || d.v!==1 || !d.route || !d.route.stations || d.route.stations.length<2) return null; return d; }catch(e){ return null; } }
+function clearRunSave(){ try{ localStorage.removeItem(RUN_KEY); }catch(e){} refreshContinue(); }
+function restoreRun(d){
+  try{
+    selWeather=d.selWeather||'clear'; selChallenge=d.selChallenge||'none'; selSkin=d.selSkin||'stock';
+    selConductor=!!d.selConductor; selRush=!!d.rush; selRunType=d.runType||'local'; selAssist=d.assist!==false;
+    for (var ti=0; ti<TRAINS.length; ti++) if (TRAINS[ti].id===d.trainId) selTrain=ti;
+    X.yard=false; U4.pax.active=false; U4.alt=null;
+    U3.mission=d.mission||null; U3.dailyDate=d.dailyDate||null; U3.seasonal=d.seasonal||null;
+    S.pendingRoute=JSON.parse(JSON.stringify(d.route)); X.fromMenuFresh=true;
+    startRun();
+    S.baseRoute = d.baseRoute ? JSON.parse(JSON.stringify(d.baseRoute)) : S.route;
+    S.leg=d.leg||1; S.pos=d.pos||0; S.speed=d.speed||0; S.power=d.power||0; S.brake=d.brake||0; S.emerg=!!d.emerg; S.emergHold=0;
+    S.elapsed=d.elapsed||0; S.score=(typeof d.score==='number'?d.score:5000); S.pax=d.pax||0;
+    S.stopsDone=d.stopsDone||0; S.results=d.results||[]; S.nextIdx=Math.min(d.nextIdx||1, S.route.stations.length-1);
+    S.atStation=d.atStation||0; S.departed=!!d.departed; S.doorsOpen=!!d.doorsOpen;
+    S.dwell=d.dwell||0; S.dwellNeed=d.dwellNeed||6; S.dwellDone=!!d.dwellDone; S.exchange=d.exchange||null;
+    S.comfort=(typeof d.comfort==='number'?d.comfort:100); S.schedShift=d.schedShift||0;
+    S.branch=d.branch||null; S.branchSeg=(typeof d.branchSeg==='number'?d.branchSeg:-1); S.junctionDone=!!d.junctionDone;
+    S.evKind=d.evKind||0; S.eventLog=d.eventLog||[]; S.camMode=d.camMode||0;
+    S.stuckDoor=!!d.stuckDoor; S.stuckTaps=d.stuckTaps||0; S.paxEmergency=!!d.paxEmergency; S.wasEmergDwell=!!d.wasEmergDwell;
+    for (var ai=0; ai<S.nextIdx; ai++) S['ann'+ai]=true;
+    X.topSpeed=d.topSpeed||0; X.bestStop=(typeof d.bestStop==='number'?d.bestStop:999);
+    X.eventsHandled=d.eventsHandled||0; X.redsCleared=d.redsCleared||0;
+    if (d.rescue) X.rescue=d.rescue; if (d.cond) X.cond=d.cond;
+    U3.regen=d.regen||0; U3.regenNext=d.regenNext||30;
+    buildRouteStrip();
+    S.route.stations.forEach(function(st,i){
+      var dot=elById('dot'+i); if (!dot) return;
+      if (i<S.nextIdx || (S.doorsOpen && i===S.nextIdx && S.results.length && i>0)) dot.className='dot done';
+      if (S.runType==='express' && !isStopStation(i)) dot.style.opacity='0.3';
+    });
+    if (selConductor && S.doorsOpen && S.departed){
+      elById('condInfo').textContent='Platform is on the '+X.cond.needSide.toUpperCase()+' side at '+S.route.stations[S.nextIdx].name+'. Select it, then hold CHECK.';
+      elById('condStatus').textContent='Side: '+(X.cond.side?X.cond.side.toUpperCase():'—')+' · Check: '+(X.cond.checked?'done':'—');
+      elById('conductorPanel').classList.add('on');
+    }
+    syncDoorUI(); syncNotchUI();
+    U5.restored=true; U5.lastScore=S.score; U5.resLen=S.results.length;
+    announce('💾 Shift restored — '+S.route.name+', next stop '+S.route.stations[S.nextIdx].name+'. Score '+S.score.toLocaleString()+' pts. '+(S.doorsOpen?'Doors are open — finish boarding, then close up.':'You have the controls.'), false, 6);
+    buzz([25,40,25]); requestWake();
+    return true;
+  }catch(e){ return false; }
+}
+/* CONTINUE button above START SHIFT */
+var contBtn=document.createElement('button'); contBtn.className='big-btn'; contBtn.id='continueBtn';
+var contInfo=document.createElement('div'); contInfo.id='continueInfo';
+contInfo.style.cssText='display:none;font-size:12.5px;color:var(--ink-dim);text-align:center;margin-top:6px;line-height:1.5';
+var startBtnEl=elById('startBtn');
+startBtnEl.parentNode.insertBefore(contBtn, startBtnEl);
+startBtnEl.parentNode.insertBefore(contInfo, startBtnEl);
+function refreshContinue(){
+  var d=loadRunSave();
+  if (!d || S.mode==='run'){ contBtn.classList.remove('on'); contInfo.style.display='none'; return; }
+  var next=(d.route.stations[d.nextIdx]||{}).name||'—';
+  var mins=Math.max(0, Math.round((Date.now()-(d.at||Date.now()))/60000));
+  contBtn.textContent='▶ CONTINUE SHIFT — '+d.route.name;
+  contBtn.classList.add('on');
+  contInfo.innerHTML='Autosaved '+(mins<1?'just now':mins+' min ago')+' · next stop <b style="color:var(--ink)">'+esc(next)+'</b> · '+Number(d.score||0).toLocaleString()+' pts · '+(d.results?d.results.length:0)+' stops done · <a href="#" id="discardSave" style="color:var(--red)">discard</a>';
+  contInfo.style.display='block';
+  var disc=elById('discardSave');
+  if (disc) disc.addEventListener('click', function(e){ e.preventDefault(); clearRunSave(); });
+}
+contBtn.addEventListener('click', function(){ var d=loadRunSave(); if (d && !restoreRun(d)){ clearRunSave(); } });
+/* clear the autosave when a shift truly ends; keep ghost honest after a restore */
+var _endRun5=endRun;
+endRun=function(quitEarly){ if (U5.restored) U4.rec=[]; _endRun5(quitEarly); U5.restored=false; clearRunSave(); releaseWake(); };
+setInterval(function(){ if (S.mode==='run'||S.mode==='paused'){ saveRun(); requestWake(); } }, 1000);
+window.addEventListener('pagehide', saveRun);
+document.addEventListener('visibilitychange', function(){
+  if (document.hidden){ saveRun(); if (S.mode==='run' && !U4.alt) togglePause(); }
+  else if (S.mode==='run') requestWake();
+});
+window.addEventListener('blur', function(){ if (S.mode==='run' && !U4.alt && !document.hidden) togglePause(); });
+
+/* ---- pause sheet: fullscreen, volume, save & menu ---- */
+(function(){
+  var sheet=elById('pauseScreen').querySelector('.sheet');
+  var vol=document.createElement('div'); vol.className='vol-row';
+  vol.innerHTML='<span>🔊</span><input type="range" class="volSlider" min="0" max="100" value="'+Math.round(volLevel()*100)+'" aria-label="Volume"><b class="volPct">'+Math.round(volLevel()*100)+'%</b>';
+  sheet.appendChild(vol);
+  var fs=document.createElement('button'); fs.className='ghost-btn fsBtn'; fs.textContent='⛶ Fullscreen';
+  fs.addEventListener('click', toggleFullscreen); sheet.appendChild(fs);
+  var sm=document.createElement('button'); sm.className='ghost-btn'; sm.textContent='💾 Save shift & back to menu';
+  sm.addEventListener('click', function(){
+    saveRun(); S.mode='menu'; releaseWake();
+    if (AC&&motorGain) motorGain.gain.value=0;
+    if ('speechSynthesis' in window) try{ speechSynthesis.cancel(); }catch(e){}
+    elById('pauseScreen').classList.remove('on'); elById('hud').classList.remove('on');
+    elById('startScreen').classList.add('on'); refreshContinue(); renderStatsLine();
+  });
+  sheet.appendChild(sm);
+})();
+
+/* ---- settings cards: volume, vibration, fullscreen ---- */
+var _renderSettings5=renderSettings;
+renderSettings=function(){
+  _renderSettings5();
+  var sc=elById('settingsCards'); if (!sc) return;
+  var vc=document.createElement('div'); vc.className='mini-card'; vc.style.cursor='default';
+  vc.innerHTML='<h4>🔊 Volume — <span class="volPct">'+Math.round(volLevel()*100)+'%</span></h4><div class="vol-row" style="margin:2px 0 0"><span>🔈</span><input type="range" class="volSlider" min="0" max="100" value="'+Math.round(volLevel()*100)+'" aria-label="Volume"><span>🔊</span></div><p>Motor, brakes, chimes, horn and announcements. Saved on this device.</p>';
+  sc.appendChild(vc);
+  var vb=document.createElement('button'); var vibOn=U3.settings.vibrate!==false;
+  vb.className='mini-card'+(vibOn?' sel':'');
+  vb.innerHTML='<h4>📳 Vibration — '+(vibOn?'ON':'OFF')+'</h4><p>Buzz on doors, emergencies, perfect stops and warnings (phones that support it).</p>';
+  vb.addEventListener('click', function(){ U3.settings.vibrate = !(U3.settings.vibrate!==false); saveU3(); if (U3.settings.vibrate) buzz(40); renderSettings(); });
+  sc.appendChild(vb);
+  var fb=document.createElement('button'); fb.className='mini-card';
+  fb.innerHTML='<h4 class="fsBtn">⛶ Fullscreen</h4><p>Fill the whole screen and keep it awake while you drive. On iPhone, Add to Home Screen hides the browser bars completely.</p>';
+  fb.addEventListener('click', toggleFullscreen);
+  sc.appendChild(fb);
+  sc.querySelectorAll('.volSlider').forEach(function(s){ s.addEventListener('input', function(){ setVolume(this.value/100); }); });
+  syncFsBtns();
+};
+document.querySelectorAll('.volSlider').forEach(function(s){ s.addEventListener('input', function(){ setVolume(this.value/100); }); });
+renderSettings();
+
+/* ---- save-code backup of all progress + operator stats ---- */
+var SAVE_KEYS=['subwayCareer','subwaySettings','subwayStory','subwayAch','subwayStats','subwayDaily','subwayRoutes','subwayU4','subwayLocalBoard','subwayLbName',RUN_KEY];
+function exportSaveCode(){
+  var data={}; SAVE_KEYS.forEach(function(k){ try{ var v=localStorage.getItem(k); if (v!=null) data[k]=v; }catch(e){} });
+  return 'STSAVE-'+btoa(unescape(encodeURIComponent(JSON.stringify({v:1, at:Date.now(), data:data}))));
+}
+function importSaveCode(code){
+  code=String(code||'').trim();
+  if (code.indexOf('STSAVE-')!==0) return 'That code does not start with STSAVE- — save codes begin with STSAVE-.';
+  var o; try{ o=JSON.parse(decodeURIComponent(escape(atob(code.slice(7))))); }catch(e){ return 'That save code is garbled and could not be decoded.'; }
+  if (!o || !o.data) return 'That code decoded but holds no save data.';
+  var n=0;
+  SAVE_KEYS.forEach(function(k){ if (typeof o.data[k]==='string'){ try{ localStorage.setItem(k, o.data[k]); n++; }catch(e){} } });
+  try{ CAREER=JSON.parse(localStorage.getItem('subwayCareer')||'{"xp":0,"runs":0,"best":{}}'); }catch(e){}
+  try{ U3.settings=JSON.parse(localStorage.getItem('subwaySettings')||'{}'); U3.story=JSON.parse(localStorage.getItem('subwayStory')||'{}');
+       U3.ach=JSON.parse(localStorage.getItem('subwayAch')||'{}'); U3.stats=JSON.parse(localStorage.getItem('subwayStats')||'{}'); }catch(e){}
+  if (!U3.stats.lines) U3.stats.lines={};
+  S.muted=!!U3.settings.muted; elById('muteBtn').textContent=S.muted?'🔇':'🔊'; applyVolume(); setVolume(volLevel());
+  applySettings(); renderSettings(); renderPickers(); renderMissions(); renderDaily(); renderSavedRoutes(); renderTrophies(); renderGhostBox();
+  refreshContinue(); renderStatsLine();
+  return '✅ Save imported ('+n+' sections) — career, trophies, story, settings, routes, paint and any autosaved shift are back. Tap CONTINUE SHIFT above to resume a saved run.';
+}
+function renderStatsLine(){
+  var box=elById('statsLine'); if (!box) return;
+  var trophies=Object.keys(U3.ach||{}).length;
+  box.innerHTML='⭐ Level <b style="color:var(--ink)">'+careerLevel()+'</b> · '+(CAREER.xp||0).toLocaleString()+' XP · '+(CAREER.runs||0)+' full shifts · 🏆 '+trophies+' trophies · 📖 '+Object.keys(U3.story||{}).length+'/6 chapters · 📸 '+(U3.stats.photos||0)+' photos · 🙋 '+(U3.stats.helped||0)+' riders helped · ♻ '+(U3.stats.regen||0)+' kWh regen · 📅 '+(U3.stats.dailyDone||0)+' dailies done';
+}
+(function(){
+  var scroll=document.querySelector('.start-scroll'); if (!scroll) return;
+  var sec=document.createElement('div');
+  sec.innerHTML='<div class="sec-label">💾 AUTOSAVE &amp; SAVE CODE</div>'+
+    '<p class="subtitle" style="margin:0 0 8px">Your shift autosaves every second — refresh or close the tab mid-route and <b>CONTINUE SHIFT</b> at the bottom brings you right back. Export a save code to back up your whole career (XP, trophies, story, settings, routes, paint, autosaved shift) or move it to another device. Photos and ghost recordings stay on this device.</p>'+
+    '<div id="statsLine" style="font-size:13px;color:var(--ink-dim);line-height:1.6;margin-bottom:8px"></div>'+
+    '<textarea class="ed-input" id="saveCode" placeholder="STSAVE-… — export your save as a code, or paste a code here and tap Import" style="min-height:64px"></textarea>'+
+    '<div class="ed-row"><button class="ghost-btn" id="saveExport" style="margin-top:0">⬆ Export save code</button>'+
+    '<button class="ghost-btn" id="saveCopy" style="margin-top:0">📋 Copy code</button>'+
+    '<button class="ghost-btn" id="saveImport" style="margin-top:0">⬇ Import pasted code</button></div>'+
+    '<div id="saveMsg" style="font-size:13px;color:var(--ink-dim);margin-top:6px;line-height:1.5"></div>';
+  scroll.appendChild(sec);
+  function msg(t){ elById('saveMsg').innerHTML=t; }
+  elById('saveExport').addEventListener('click', function(){ elById('saveCode').value=exportSaveCode(); elById('saveCode').select(); msg('⬆ Save code ready above — keep it somewhere safe, or tap Copy code.'); buzz(20); });
+  elById('saveCopy').addEventListener('click', function(){
+    if (!elById('saveCode').value) elById('saveCode').value=exportSaveCode();
+    var ta=elById('saveCode'); ta.select();
+    function done(){ msg('📋 Save code copied — paste it anywhere to keep it safe.'); buzz(20); }
+    if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(ta.value).then(done).catch(function(){ try{ document.execCommand('copy'); done(); }catch(e){ msg('Select the code above and copy it manually.'); } }); }
+    else { try{ document.execCommand('copy'); done(); }catch(e){ msg('Select the code above and copy it manually.'); } }
+  });
+  elById('saveImport').addEventListener('click', function(){ msg(importSaveCode(elById('saveCode').value)); buzz([25,40,25]); });
+  renderStatsLine();
+})();
+
+/* ---- richer sound: PA ding, haptics, rumble/rain loops, warnings, fanfares ---- */
+var _announce5=announce;
+announce=function(text, speakIt, hold){
+  if (speakIt && !S.muted && AC){ beep(1046, 0, .16, 'sine', .055); beep(784, .15, .22, 'sine', .055); }
+  if (/⚠|❌|🚨|⛔/.test(text)) buzz(45);
+  _announce5(text, speakIt, hold);
+};
+var _doorChime5=doorChime;
+doorChime=function(open){ _doorChime5(open); buzz(open?[20,30,20]:35); };
+var _emergency5=emergency;
+emergency=function(){ var was=S.emerg; _emergency5(); if (!was && S.emerg) buzz([70,40,140]); };
+function ensureLoops(){
+  if (!AC || U5.loops) return;
+  try{
+    var len=AC.sampleRate*2, buf=AC.createBuffer(1,len,AC.sampleRate), d=buf.getChannelData(0), last=0;
+    for (var i=0;i<len;i++){ var w=Math.random()*2-1; last=(last+0.04*w)/1.04; d[i]=last*3.2; }
+    var rumble=AC.createBufferSource(); rumble.buffer=buf; rumble.loop=true;
+    var rf=AC.createBiquadFilter(); rf.type='lowpass'; rf.frequency.value=170;
+    var rg=AC.createGain(); rg.gain.value=0;
+    rumble.connect(rf); rf.connect(rg); rg.connect(destNode()); rumble.start();
+    var buf2=AC.createBuffer(1,len,AC.sampleRate), d2=buf2.getChannelData(0);
+    for (var j=0;j<len;j++) d2[j]=Math.random()*2-1;
+    var rain=AC.createBufferSource(); rain.buffer=buf2; rain.loop=true;
+    var hf=AC.createBiquadFilter(); hf.type='highpass'; hf.frequency.value=1900;
+    var hg=AC.createGain(); hg.gain.value=0;
+    rain.connect(hf); hf.connect(hg); hg.connect(destNode()); rain.start();
+    U5.loops={rumble:rg, rain:hg};
+  }catch(e){ U5.loops=null; }
+}
+/* score popup */
+var popEl=document.createElement('div'); popEl.id='scorePop'; elById('hud').appendChild(popEl);
+function showPop(n){
+  popEl.textContent=(n>0?'+':'')+n+' pts';
+  popEl.style.color=n>0?'var(--green)':'var(--red)';
+  popEl.classList.remove('show'); void popEl.offsetWidth; popEl.classList.add('show');
+}
+setInterval(function(){
+  ensureLoops();
+  var running=(S.mode==='run');
+  if (U5.loops && AC){
+    var mph=S.speed*MPH, tunnel=S.route?!isOutdoorAt(S.pos):true;
+    var rTarget=(running&&!S.muted)?Math.min(0.15, mph/52*0.15)*(tunnel?1:0.42):0;
+    U5.loops.rumble.gain.setTargetAtTime(rTarget, AC.currentTime, 0.25);
+    var wId=X.weather?X.weather.id:'clear';
+    var rainTarget=(running&&!S.muted)?(wId==='rain'?0.045:(wId==='snow'?0.012:0)):0;
+    U5.loops.rain.gain.setTargetAtTime(rainTarget, AC.currentTime, 0.4);
+  }
+  if (!running) { U5.lastScore=S.score; U5.resLen=S.results?S.results.length:0; return; }
+  /* overspeed warning beeps + signal-clear chime + approach bell */
+  var now=Date.now(), mph2=S.speed*MPH;
+  if (mph2>currentLimit()+2 && now-U5.lastOverBeep>1500){ U5.lastOverBeep=now; beep(1560,0,.09,'square',.07); beep(1560,.14,.09,'square',.07); buzz(30); }
+  if (U5.prevRed>0 && S.redSignalT<=0){ beep(880,0,.14,'sine',.1); beep(1174,.13,.2,'sine',.1); }
+  U5.prevRed=S.redSignalT;
+  if (S.departed && !S.doorsOpen && S.nextIdx<S.route.stations.length){
+    var dist=stationDist();
+    if (dist<95 && dist>40 && U5.bellIdx!==S.nextIdx){ U5.bellIdx=S.nextIdx; beep(1318,0,.12,'sine',.08); beep(1318,.18,.16,'sine',.08); }
+  }
+  /* stop fanfare */
+  if (S.results.length>U5.resLen){
+    var last=S.results[S.results.length-1];
+    if (last && last.errTxt.indexOf('Perfect')>=0){ [784,988,1175,1568].forEach(function(f,i){ beep(f, i*0.11, .22, 'triangle', .12); }); buzz([30,40,30,40,60]); }
+    else if (last && last.errTxt.indexOf('Good')>=0){ beep(988,0,.16,'triangle',.1); beep(1318,.13,.2,'triangle',.1); }
+    else if (last && last.errTxt.indexOf('Skipped')>=0){ beep(392,0,.25,'sawtooth',.08); beep(311,.2,.35,'sawtooth',.08); buzz([60,40,60]); }
+  }
+  U5.resLen=S.results.length;
+  /* score popup (accumulate small ticks) */
+  if (U5.lastScore==null) U5.lastScore=S.score;
+  var diff=S.score-U5.lastScore; U5.lastScore=S.score;
+  if (diff!==0){ U5.popAcc+=diff; }
+  if (Math.abs(U5.popAcc)>=25 && now-U5.lastPop>650){ showPop(U5.popAcc); U5.popAcc=0; U5.lastPop=now; }
+  else if (U5.popAcc!==0 && now-U5.lastPop>2600){ U5.popAcc=0; }
+}, 220);
+
+/* ---- adaptive quality: keep it smooth on slower phones ---- */
+(function fpsLoop(){
+  requestAnimationFrame(fpsLoop);
+  U5.fpsFrames++;
+  var now=performance.now();
+  if (now-U5.fpsT>=2500){
+    var fps=U5.fpsFrames/((now-U5.fpsT)/1000);
+    U5.fpsFrames=0; U5.fpsT=now;
+    if (fps<27 && renderer && U5.prStep<3 && (S.mode==='run'||S.mode==='menu')){
+      U5.prStep++;
+      var pr=[Math.min(window.devicePixelRatio||1,2),1.5,1.25,1][U5.prStep];
+      try{ renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight); }catch(e){}
+    }
+  }
+})();
+refreshContinue();
 
 /* boot: build a backdrop scene behind the menu */
 S.route = ROUTES[0]; S.train = TRAINS[0];
