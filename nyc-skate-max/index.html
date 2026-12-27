@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <!-- max-app-mode v1 -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,7 +27,6 @@ if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))
 try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
 })();
 </script>
-<!-- /max-app-mode v1 -->
 
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
@@ -108,6 +107,9 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   .btnRow{display:flex;gap:8px;margin-top:14px}
   .btnRow button{flex:1;min-height:52px;border-radius:14px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);font-weight:900;font-size:15px}
   .btnRow .primary{background:linear-gradient(180deg,#ffb400,#ff8a00);color:#1c1200;border:none}
+  .volRow{display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 12px;border:1.5px solid rgba(255,255,255,.18);border-radius:14px;background:rgba(255,255,255,.05);font-size:13px;font-weight:800}
+  .volRow input[type=range]{flex:1;accent-color:#ffb400;height:28px;min-width:0}
+  .volRow .volVal{min-width:42px;text-align:right;font-variant-numeric:tabular-nums;color:#ffd34d}
   #errBox{position:fixed;left:10px;right:10px;bottom:10px;z-index:50;display:none;background:#7a1020;color:#fff;border-radius:12px;padding:12px 14px;font-size:13px;font-weight:700}
   @media (max-width:480px){
     .choices{grid-template-columns:repeat(3,1fr)} .choice b{font-size:12.5px} .choice span{font-size:10px}
@@ -181,6 +183,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
       <button class="choice" data-mode="race"><b>Checkpoint Race</b><span>8 gates, fastest time</span></button>
     </div>
     <button id="startBtn">▶ START SKATING</button>
+    <div class="volRow"><span aria-hidden="true">♪</span><label for="volMenu">Volume</label><input class="volRange" id="volMenu" type="range" min="0" max="100" value="80" aria-label="Sound volume"><span class="volVal">80%</span></div>
     <p class="how"><b>Hold PUSH</b> to roll · <b>◀ ▶</b> steer · <b>OLLIE</b> to jump<br>
     In the air: <b>FLIP</b> + <b>GRAB</b> · Land on a rail with <b>GRIND</b> · Hold <b>MANUAL</b> on the ground<br>
     Chain tricks without bailing to grow your combo multiplier. Keyboard: WASD / arrows, Space, J K L, Shift.</p>
@@ -193,6 +196,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
     <p class="tag" id="pauseInfo"></p>
     <div class="btnRow"><button class="primary" id="resumeBtn">▶ KEEP SKATING</button></div>
     <div class="btnRow"><button id="restartBtn">Restart run</button><button id="quitBtn">Change spot / mode</button></div>
+    <div class="volRow"><span aria-hidden="true">♪</span><label for="volPause">Volume</label><input class="volRange" id="volPause" type="range" min="0" max="100" value="80" aria-label="Sound volume"><span class="volVal">80%</span></div>
   </div>
 </div>
 
@@ -220,55 +224,253 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
 var errBox=document.getElementById('errBox');
 window.addEventListener('error',function(e){errBox.style.display='block';errBox.textContent='Something glitched: '+(e.message||'unknown error')+' — tap ⟲ or reload.';});
 
-/* ============================== AUDIO ============================== */
-var AC=null, soundOn=true, rollGain=null, rollSrc=null, grindGain=null;
+/* ============================== AUDIO ==============================
+   Detailed procedural sound only — no audio files.
+   Layers: master -> compressor; sfx bus + ambience bus.
+   Continuous: wheel roll (rumble + hiss + joint clicks), grind screech,
+   powerslide/brake squeal, air whoosh, city traffic bed + crowd murmur.
+   Scheduled city life: taxi horns, traffic pass-bys, pigeon coos/flutter.
+   One-shots are built from wood knocks, metal clanks, scrapes and thuds. */
+var AC=null, soundOn=true, volume=0.8;
+var masterGain=null, sfxGain=null, ambGain=null;
+var rollGain=null, rollFilter=null, hissGain=null, hissFilter=null;
+var grindGain=null, grindFilter=null, grindOsc=null, grindOscGain=null;
+var slideGain=null, slideFilter=null, airGain=null, airFilter=null;
+var cityGain=null, crowdGain=null, crowdFilter=null;
+var noiseBuf=null, brownBuf=null, lastJointClick=0, jointDist=0;
+var ambTimer=null, lastHorn=0, lastPass=0, lastPigeon=0;
+
+function makeNoiseBuffer(brown){
+  var len=AC.sampleRate*2, buf=AC.createBuffer(1,len,AC.sampleRate), d=buf.getChannelData(0), last=0;
+  for(var i=0;i<len;i++){
+    var w=Math.random()*2-1;
+    if(brown){ last=(last+0.02*w)/1.02; d[i]=last*3.2; } else d[i]=w;
+  }
+  return buf;
+}
+function loopNoise(buf,filterType,freq,q,dest){
+  var src=AC.createBufferSource(); src.buffer=buf; src.loop=true;
+  src.playbackRate.value=0.92+Math.random()*0.16;
+  var f=AC.createBiquadFilter(); f.type=filterType; f.frequency.value=freq; f.Q.value=q||0.7;
+  var g=AC.createGain(); g.gain.value=0;
+  src.connect(f); f.connect(g); g.connect(dest); src.start();
+  return {gain:g,filter:f};
+}
+function applyMaster(){
+  if(!masterGain)return;
+  var t=soundOn?Math.pow(volume,1.4)*0.95:0;
+  masterGain.gain.setTargetAtTime(t,AC.currentTime,0.03);
+}
 function initAudio(){
   if(AC){ if(AC.state==='suspended')AC.resume(); return; }
   try{
     AC=new (window.AudioContext||window.webkitAudioContext)();
-    var len=AC.sampleRate*1.2, buf=AC.createBuffer(1,len,AC.sampleRate), d=buf.getChannelData(0);
-    for(var i=0;i<len;i++)d[i]=Math.random()*2-1;
-    function noiseLoop(freq,type){
-      var src=AC.createBufferSource(); src.buffer=buf; src.loop=true;
-      var f=AC.createBiquadFilter(); f.type=type; f.frequency.value=freq;
-      var g=AC.createGain(); g.gain.value=0;
-      src.connect(f); f.connect(g); g.connect(AC.destination); src.start();
-      return g;
-    }
-    rollGain=noiseLoop(320,'lowpass');
-    grindGain=noiseLoop(2600,'bandpass');
+    var comp=AC.createDynamicsCompressor();
+    comp.threshold.value=-16; comp.knee.value=22; comp.ratio.value=7;
+    comp.attack.value=0.004; comp.release.value=0.18;
+    comp.connect(AC.destination);
+    masterGain=AC.createGain(); masterGain.connect(comp);
+    sfxGain=AC.createGain(); sfxGain.gain.value=1; sfxGain.connect(masterGain);
+    ambGain=AC.createGain(); ambGain.gain.value=0.9; ambGain.connect(masterGain);
+    noiseBuf=makeNoiseBuffer(false); brownBuf=makeNoiseBuffer(true);
+    var roll=loopNoise(brownBuf,'lowpass',240,0.6,sfxGain);
+    rollGain=roll.gain; rollFilter=roll.filter;
+    var hiss=loopNoise(noiseBuf,'bandpass',1100,0.55,sfxGain);
+    hissGain=hiss.gain; hissFilter=hiss.filter;
+    var grind=loopNoise(noiseBuf,'bandpass',2900,7,sfxGain);
+    grindGain=grind.gain; grindFilter=grind.filter;
+    grindOsc=AC.createOscillator(); grindOsc.type='sawtooth'; grindOsc.frequency.value=2350;
+    var gf=AC.createBiquadFilter(); gf.type='bandpass'; gf.frequency.value=2800; gf.Q.value=9;
+    grindOscGain=AC.createGain(); grindOscGain.gain.value=0;
+    grindOsc.connect(gf); gf.connect(grindOscGain); grindOscGain.connect(sfxGain); grindOsc.start();
+    var slide=loopNoise(noiseBuf,'bandpass',1900,2.4,sfxGain);
+    slideGain=slide.gain; slideFilter=slide.filter;
+    var air=loopNoise(noiseBuf,'bandpass',620,0.45,sfxGain);
+    airGain=air.gain; airFilter=air.filter;
+    var city=loopNoise(brownBuf,'lowpass',170,0.4,ambGain);
+    cityGain=city.gain;
+    var crowd=loopNoise(noiseBuf,'bandpass',520,0.35,ambGain);
+    crowdGain=crowd.gain; crowdFilter=crowd.filter;
+    // slow crowd swell so the murmur breathes instead of sitting flat
+    var lfo=AC.createOscillator(); lfo.frequency.value=0.13;
+    var lfoG=AC.createGain(); lfoG.gain.value=140;
+    lfo.connect(lfoG); lfoG.connect(crowdFilter.frequency); lfo.start();
+    applyMaster();
+    if(!ambTimer)ambTimer=setInterval(cityLife,650);
   }catch(e){ AC=null; }
 }
-function beep(freq,dur,type,vol,slideTo){
-  if(!AC||!soundOn)return;
-  var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
-  o.type=type||'sine'; o.frequency.setValueAtTime(freq,t);
-  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
-  g.gain.setValueAtTime(vol||0.16,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
-  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+dur+0.02);
+function panNode(pan,dest){
+  if(pan&&AC.createStereoPanner){
+    var p=AC.createStereoPanner(); p.pan.value=Math.max(-1,Math.min(1,pan));
+    p.connect(dest); return p;
+  }
+  return dest;
 }
-function noiseHit(dur,freq,vol){
+/* pitched layer: oscillator with glide + soft attack/decay */
+function tone(freq,dur,type,vol,slideTo,delay,pan,dest){
   if(!AC||!soundOn)return;
-  var len=Math.floor(AC.sampleRate*dur),buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
-  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
-  var s=AC.createBufferSource();s.buffer=buf;
-  var f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=freq;
-  var g=AC.createGain();g.gain.value=vol;
-  s.connect(f);f.connect(g);g.connect(AC.destination);s.start();
+  var t=AC.currentTime+(delay||0);
+  var o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||'sine'; o.frequency.setValueAtTime(Math.max(20,freq),t);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo),t+dur);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol||0.12),t+0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(panNode(pan,dest||sfxGain));
+  o.start(t); o.stop(t+dur+0.03);
+}
+/* filtered noise burst with optional frequency sweep */
+function burst(dur,filterType,freq,freq2,vol,q,delay,pan,dest,attack){
+  if(!AC||!soundOn)return;
+  var t=AC.currentTime+(delay||0);
+  var src=AC.createBufferSource(); src.buffer=noiseBuf; src.loop=true;
+  src.playbackRate.value=0.9+Math.random()*0.2;
+  var f=AC.createBiquadFilter(); f.type=filterType; f.Q.value=q||0.8;
+  f.frequency.setValueAtTime(freq,t);
+  if(freq2)f.frequency.exponentialRampToValueAtTime(Math.max(30,freq2),t+dur);
+  var g=AC.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol),t+(attack||0.006));
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  src.connect(f); f.connect(g); g.connect(panNode(pan,dest||sfxGain));
+  src.start(t,Math.random()*1.4); src.stop(t+dur+0.03);
+}
+/* wooden deck knock: low body + short woody partials + snap */
+function knock(vol,delay,pan,pitch){
+  var p=pitch||1;
+  tone(165*p,0.11,'sine',vol*0.9,72*p,delay,pan);
+  tone(430*p,0.05,'triangle',vol*0.35,300*p,delay,pan);
+  burst(0.045,'bandpass',1500*p,800*p,vol*0.55,1.1,delay,pan);
+}
+/* metallic truck/rail clank: inharmonic partials, fast decay */
+function clank(vol,delay,pan,pitch){
+  var p=pitch||1;
+  [1240,1870,2630,3520].forEach(function(f,i){
+    tone(f*p*(0.97+Math.random()*0.06),0.16-i*0.03,'sine',vol*(0.5-i*0.1),f*p*0.985,delay,pan);
+  });
+  burst(0.05,'highpass',3200,5200,vol*0.5,0.7,delay,pan);
+}
+function cheer(big){
+  if(!AC||!soundOn)return;
+  var v=big?0.16:0.09;
+  burst(big?1.5:0.9,'bandpass',640,980,v,0.4,0,0,ambGain,big?0.22:0.14);
+  burst(big?1.3:0.8,'bandpass',1150,1500,v*0.55,0.5,0.07,-0.35,ambGain,0.18);
+  burst(big?1.2:0.7,'bandpass',430,620,v*0.6,0.4,0.05,0.35,ambGain,0.16);
+  if(big){ tone(2090,0.5,'sine',0.028,2350,0.25,-0.4,ambGain); tone(1760,0.42,'sine',0.022,1980,0.42,0.45,ambGain); }
+}
+function crowdOoh(){
+  burst(0.75,'bandpass',520,340,0.10,1.6,0.05,0,ambGain,0.13);
+  burst(0.65,'bandpass',880,560,0.045,1.8,0.08,-0.3,ambGain,0.12);
 }
 var sfx={
-  push:function(){noiseHit(0.12,700,0.10);},
-  pop:function(){noiseHit(0.07,1800,0.28);beep(220,0.09,'triangle',0.10,90);},
-  land:function(hard){noiseHit(hard?0.2:0.11,hard?300:500,hard?0.4:0.22);},
-  flip:function(){beep(520,0.16,'sine',0.10,980);},
-  grab:function(){beep(340,0.14,'triangle',0.12,520);},
-  bank:function(mult){beep(660,0.1,'sine',0.14);setTimeout(function(){beep(880+mult*60,0.16,'sine',0.14);},70);},
-  bail:function(){noiseHit(0.35,240,0.45);beep(160,0.3,'sawtooth',0.10,60);},
-  star:function(){beep(1180,0.1,'sine',0.14);setTimeout(function(){beep(1560,0.16,'sine',0.14);},70);},
-  gate:function(){beep(740,0.1,'square',0.08);setTimeout(function(){beep(1100,0.18,'square',0.08);},80);},
-  win:function(){[523,659,784,1046].forEach(function(f,i){setTimeout(function(){beep(f,0.22,'triangle',0.16);},i*120);});},
-  click:function(){beep(600,0.06,'sine',0.10);}
+  /* shoe pushing off pavement: scrape + soft sole thump */
+  push:function(){
+    burst(0.16,'bandpass',760,380,0.10,0.9);
+    tone(105,0.09,'sine',0.05,64);
+  },
+  /* ollie tail pop: sharp snap, deck knock, wheels leave ground */
+  pop:function(){
+    burst(0.05,'highpass',1900,3600,0.30,0.7);
+    knock(0.34,0,0,1.15);
+    burst(0.13,'bandpass',900,2100,0.07,1.2,0.03);
+  },
+  /* landing: front+back wheels staggered, deck slap, truck rattle */
+  land:function(hard){
+    var v=hard?0.42:0.26;
+    knock(v,0,-0.12,hard?0.82:1);
+    knock(v*0.82,0.035,0.12,hard?0.78:0.94);
+    burst(hard?0.22:0.13,'lowpass',hard?520:760,240,v*0.85,0.6,0.01);
+    clank(hard?0.20:0.11,0.045,0.1,hard?0.9:1.05);
+    if(hard){ tone(72,0.24,'sine',0.30,42,0.01); crowdOoh(); }
+  },
+  grindStart:function(){ clank(0.30,0,0,1); burst(0.12,'bandpass',2400,3400,0.16,3,0.01); },
+  /* board spinning under feet: grip scrape + whoosh */
+  flip:function(){
+    burst(0.34,'bandpass',700,2300,0.13,1.4,0,0,sfxGain,0.05);
+    burst(0.2,'highpass',2600,4200,0.05,0.8,0.08);
+  },
+  /* hand slapping the deck + slight creak */
+  grab:function(){
+    burst(0.06,'bandpass',1100,650,0.18,1);
+    tone(240,0.13,'triangle',0.06,310,0.02);
+  },
+  bank:function(mult){
+    var base=620+Math.min(6,mult)*55;
+    [1,1.26,1.5].forEach(function(r,i){
+      tone(base*r,0.24,'sine',0.11,null,i*0.065);
+      tone(base*r*2,0.16,'triangle',0.035,null,i*0.065);
+    });
+    if(mult>=3)cheer(mult>=5);
+  },
+  /* bail: body thud, board clattering away, long scrape, crowd ooh */
+  bail:function(){
+    burst(0.30,'lowpass',420,140,0.42,0.6);
+    tone(84,0.30,'sine',0.32,40,0.01);
+    burst(0.55,'bandpass',1500,520,0.13,1.1,0.06,0.25,sfxGain,0.03);
+    for(var i=0;i<5;i++){
+      knock(0.30-i*0.045,0.10+i*0.13+Math.random()*0.05,-0.5+i*0.28,1.25-i*0.09);
+      if(i%2===0)clank(0.13-i*0.02,0.13+i*0.13,-0.4+i*0.25,1.1);
+    }
+    crowdOoh();
+  },
+  star:function(){
+    [1318,1760,2349].forEach(function(f,i){
+      tone(f,0.22,'sine',0.10,null,i*0.06);
+      tone(f*2,0.12,'sine',0.028,null,i*0.06);
+    });
+    cheer(false);
+  },
+  gate:function(){
+    burst(0.22,'bandpass',900,2400,0.08,1.2,0,0,sfxGain,0.04);
+    tone(880,0.16,'triangle',0.12); tone(1318,0.26,'triangle',0.12,null,0.08);
+    tone(1760,0.18,'sine',0.05,null,0.08);
+  },
+  win:function(){
+    [523,659,784,1046,1318].forEach(function(f,i){
+      tone(f,0.42,'triangle',0.14,null,i*0.115);
+      tone(f*2,0.26,'sine',0.04,null,i*0.115);
+    });
+    cheer(true);
+    setTimeout(function(){cheer(true);},650);
+  },
+  click:function(){ burst(0.035,'bandpass',1900,1200,0.10,1.4); tone(640,0.055,'sine',0.05,520); }
 };
+/* ---- scheduled NYC life: horns, pass-bys, pigeons (ambience bus) ---- */
+function taxiHorn(){
+  var pan=Math.random()*1.4-0.7, d=Math.random()<0.5?0.16:0.30;
+  [392,494].forEach(function(f){ tone(f,d,'sawtooth',0.020,null,0,pan,ambGain); });
+  burst(d,'bandpass',900,900,0.012,1.2,0,pan,ambGain,0.02);
+}
+function trafficPass(){
+  var dir=Math.random()<0.5?1:-1;
+  burst(2.4,'bandpass',dir>0?320:900,dir>0?900:320,0.055,0.7,0,-dir*0.8,ambGain,0.9);
+  burst(2.4,'lowpass',240,420,0.05,0.5,0,dir*0.4,ambGain,0.9);
+}
+function pigeon(){
+  var pan=Math.random()*1.2-0.6;
+  // soft two-note coo
+  tone(520,0.16,'sine',0.035,430,0,pan,ambGain);
+  tone(560,0.22,'sine',0.032,455,0.20,pan,ambGain);
+  if(Math.random()<0.45){ // wing flutter taking off
+    for(var i=0;i<7;i++)burst(0.07,'bandpass',900+i*160,1500,0.05,1,0.45+i*0.075,pan+(i-3)*0.08,ambGain,0.015);
+  }
+}
+function cityLife(){
+  if(!AC||!soundOn||typeof G==='undefined')return;
+  if(G.state!=='play'&&G.state!=='menu')return;
+  var now=performance.now(), spot=G.spot;
+  var park=spot==='park', busy=(spot==='times'||spot==='uws');
+  if(!park&&now-lastHorn>9000&&Math.random()<(busy?0.16:0.07)){ lastHorn=now; taxiHorn(); }
+  if(now-lastPass>7000&&Math.random()<(park?0.05:0.20)){ lastPass=now; trafficPass(); }
+  if(now-lastPigeon>6000&&Math.random()<(park?0.34:0.13)){ lastPigeon=now; pigeon(); }
+}
+function silenceLoops(){
+  if(!AC)return;
+  var t=AC.currentTime;
+  [rollGain,hissGain,grindGain,grindOscGain,slideGain,airGain].forEach(function(g){
+    if(g)g.gain.setTargetAtTime(0,t,0.04);
+  });
+}
 
 /* ============================== SCENE ============================== */
 var container=document.getElementById('game');
@@ -1185,8 +1387,7 @@ function endRun(title,sub){
   $('endCombo').textContent='×'+G.bestMult;
   controlsEl.classList.remove('on');
   $('endMenu').classList.remove('hidden');
-  if(rollGain)rollGain.gain.value=0;
-  if(grindGain)grindGain.gain.value=0;
+  silenceLoops();
 }
 function toMenu(){
   G.state='menu';
@@ -1195,8 +1396,7 @@ function toMenu(){
   $('menu').classList.remove('hidden');
   gates.forEach(function(g){g.group.visible=false;});
   resetSkater(true); snapCamera();
-  if(rollGain)rollGain.gain.value=0;
-  if(grindGain)grindGain.gain.value=0;
+  silenceLoops();
 }
 $('startBtn').addEventListener('click',startRun);
 $('againBtn').addEventListener('click',startRun);
@@ -1209,8 +1409,7 @@ $('btnPause').addEventListener('click',function(){
   G.state='pause'; controlsEl.classList.remove('on');
   $('pauseInfo').textContent=SPOTS[G.spot].name+' · Score '+fmt(G.score);
   $('pauseMenu').classList.remove('hidden');
-  if(rollGain)rollGain.gain.value=0;
-  if(grindGain)grindGain.gain.value=0;
+  silenceLoops();
 });
 $('btnReset').addEventListener('click',function(){
   if(G.state!=='play')return;
@@ -1219,12 +1418,37 @@ $('btnReset').addEventListener('click',function(){
   resetSkater(true); G.score=keepScore; snapCamera();
   trickPop('RESET','Back at the start');
 });
+function syncSoundUI(){
+  var b=$('btnSound');
+  b.textContent=soundOn?'♪':'✕';
+  b.style.opacity=soundOn?'1':'0.55';
+  b.setAttribute('aria-label',soundOn?'Mute sound':'Unmute sound');
+  document.querySelectorAll('.volRange').forEach(function(r){
+    r.value=Math.round(volume*100);
+    var v=r.parentNode.querySelector('.volVal');
+    if(v)v.textContent=Math.round(volume*100)+'%';
+  });
+}
 $('btnSound').addEventListener('click',function(){
   initAudio(); soundOn=!soundOn;
-  this.textContent=soundOn?'♪':'✕';
-  this.style.opacity=soundOn?'1':'0.55';
-  if(!soundOn){if(rollGain)rollGain.gain.value=0;if(grindGain)grindGain.gain.value=0;}
+  if(soundOn&&volume<=0)volume=0.8;
+  applyMaster();
+  if(!soundOn)silenceLoops();
+  syncSoundUI();
+  if(soundOn)sfx.click();
 });
+document.querySelectorAll('.volRange').forEach(function(r){
+  r.addEventListener('input',function(){
+    initAudio();
+    volume=Math.max(0,Math.min(1,this.value/100));
+    soundOn=volume>0;
+    applyMaster();
+    if(!soundOn)silenceLoops();
+    syncSoundUI();
+  });
+  r.addEventListener('change',function(){ if(soundOn)sfx.click(); });
+});
+syncSoundUI();
 
 /* ============================== TRICKS / SCORING ============================== */
 function addPending(name,pts){
@@ -1321,7 +1545,7 @@ function tryGrindSnap(){
       if(G.speed<4.5)G.speed=4.5;
       G.flipT=-1;
       addPending('50-50 Grind',200); growMult();
-      sfx.land(false);
+      sfx.grindStart();
       return true;
     }
   }
@@ -1552,11 +1776,47 @@ function emitSparks(){
   sparkGeo.attributes.position.needsUpdate=true;
 }
 function updateRollAudio(){
-  if(!AC)return;
-  var target=(soundOn&&G.state==='play'&&G.grounded&&G.bailT<=0)?Math.min(0.14,G.speed*0.011):0;
-  rollGain.gain.setTargetAtTime(target,AC.currentTime,0.08);
-  var gTarget=(soundOn&&G.grinding)?0.10:0;
-  grindGain.gain.setTargetAtTime(gTarget,AC.currentTime,0.05);
+  if(!AC||!rollGain)return;
+  var t=AC.currentTime, playing=(soundOn&&G.state==='play');
+  var sp=G.speed;
+  /* rolling wheels: pavement rumble + urethane hiss, both track speed;
+     manual rides on two wheels so it sits a little quieter/thinner */
+  var rolling=playing&&G.grounded&&G.bailT<=0&&sp>0.25;
+  var rollAmt=rolling?Math.min(1,sp/13):0;
+  rollGain.gain.setTargetAtTime(rollAmt*0.20*(G.manual?0.65:1),t,0.07);
+  rollFilter.frequency.setTargetAtTime(190+sp*38,t,0.09);
+  hissGain.gain.setTargetAtTime(rollAmt*0.045*(G.manual?0.7:1),t,0.07);
+  hissFilter.frequency.setTargetAtTime(750+sp*115,t,0.09);
+  /* expansion-joint clicks as the wheels cross pavement seams */
+  if(rolling&&sp>2){
+    jointDist+=sp/60;
+    if(jointDist>4.6&&t-lastJointClick>0.14){
+      jointDist=0; lastJointClick=t;
+      burst(0.035,'bandpass',1700,950,Math.min(0.13,0.035+sp*0.008),1.6,-0.15);
+      burst(0.035,'bandpass',1500,880,Math.min(0.11,0.03+sp*0.007),1.6,0.045,0.15);
+    }
+  }else jointDist=0;
+  /* grind: metal screech + singing partial, pitch wobbles with speed */
+  var grinding=playing&&!!G.grinding;
+  grindGain.gain.setTargetAtTime(grinding?0.085:0,t,0.045);
+  grindFilter.frequency.setTargetAtTime(2500+sp*95+Math.sin(t*31)*160,t,0.03);
+  grindOscGain.gain.setTargetAtTime(grinding?0.016:0,t,0.045);
+  grindOsc.frequency.setTargetAtTime(2050+sp*72+Math.sin(t*47)*90,t,0.03);
+  /* powerslide / brake squeal: hard braking or carving fast */
+  var steerAmt=Math.abs((input.left?1:0)-(input.right?1:0));
+  var sliding=playing&&G.grounded&&G.bailT<=0&&sp>3.2&&(input.brake||(steerAmt>0&&sp>9.5));
+  slideGain.gain.setTargetAtTime(sliding?Math.min(0.11,0.03+sp*0.007):0,t,0.05);
+  slideFilter.frequency.setTargetAtTime(1500+sp*85,t,0.06);
+  /* air whoosh while airborne */
+  var flying=playing&&!G.grounded&&!G.grinding&&G.bailT<=0;
+  airGain.gain.setTargetAtTime(flying?Math.min(0.075,0.02+sp*0.004+Math.abs(G.vy)*0.003):0,t,0.09);
+  airFilter.frequency.setTargetAtTime(480+sp*46,t,0.09);
+  /* city bed + crowd murmur by spot (park = quieter, Times Sq = loudest) */
+  var spot=G.spot;
+  var cityAmt=!playing?0:(spot==='park'?0.028:spot==='times'?0.085:spot==='uws'?0.07:0.05);
+  var crowdAmt=!playing?0:(spot==='park'?0.012:spot==='times'?0.05:spot==='uws'?0.034:0.022);
+  cityGain.gain.setTargetAtTime(cityAmt,t,0.6);
+  crowdGain.gain.setTargetAtTime(crowdAmt,t,0.6);
 }
 
 /* ============================== POSE / CAMERA ============================== */
