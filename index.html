@@ -1543,3 +1543,140 @@ setTimeout(syncAccountState,350);
 setTimeout(syncAccountState,1400);
 })();
 </script>
+
+<!-- MAX'S FAVORITES: Max's personal top 10 (repeats of games below; not counted in the hub total) -->
+<style>
+  #maxFavorites{scroll-margin-top:290px;margin-top:34px}
+  #maxFavorites .mghFavNote{color:#bdbdce;text-align:left;margin:5px 0 16px;line-height:1.45}
+  #maxFavorites .card{border-color:rgba(255,46,77,.38)}
+  .mghFavRank{position:absolute;left:8px;top:8px;z-index:55;background:linear-gradient(135deg,#ff2e4d,#ff8a3d);color:#fff;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:950;letter-spacing:.06em;pointer-events:none;box-shadow:0 8px 20px rgba(255,60,70,.35)}
+  @media(max-width:720px){#maxFavorites{scroll-margin-top:310px}}
+</style>
+<script>
+(function(){
+if(document.getElementById('maxFavorites'))return;
+var favorites=[
+  {title:'Racing Sim GP',href:'https://maxt1230.github.io/racing-sim-gp/'},
+  {title:'Scaled America Road Trip',href:'https://maxt1230.itch.io/scaled-america-road-trip'},
+  {title:'MAX BREAK',href:'https://sites.google.com/view/maxbreak/game'},
+  {title:'Max Kart 3D',href:'https://maxt1230.github.io/maxs-games-hub/max-kart-3d/'},
+  {title:'Max Hoops 3D',href:'https://maxt1230.github.io/maxs-games-hub/max-hoops-3d/'},
+  {title:'Max Mini Battle Royale',href:'https://maxt1230.github.io/maxs-games-hub/max-mini-battle-royale/'},
+  {title:'Rooftop Runner NYC',href:'https://maxt1230.github.io/maxs-games-hub/rooftop-runner-nyc/'},
+  {title:'Home Run Derby NYC',href:'https://maxt1230.github.io/maxs-games-hub/home-run-derby-nyc/'},
+  {title:'Alien Invasion',href:'https://maxt1230.github.io/maxs-games-hub/alien-invasion/'},
+  {title:'Wild West Duel',href:'https://maxt1230.github.io/maxs-games-hub/wild-west-duel/'}
+];
+function findSource(title){
+  var cards=document.querySelectorAll('#grid > a.card, #moreGrid > a.card, #featuredCard');
+  for(var i=0;i<cards.length;i++){
+    var h=cards[i].querySelector('h3');
+    if(h&&h.textContent.trim()===title)return cards[i];
+  }
+  return null;
+}
+var sec=document.createElement('section');
+sec.className='mghSection';
+sec.id='maxFavorites';
+sec.innerHTML='<div class="mghSectionHead"><div><h2>🔥 Max’s Favorites</h2><p class="mghFavNote">Max’s personal top 10 — these also appear in their sections below.</p></div><span class="mghSectionCount">10 favorites</span></div>';
+var grid=document.createElement('div');
+grid.className='grid';
+grid.id='maxFavoritesGrid';
+sec.appendChild(grid);
+favorites.forEach(function(fav,idx){
+  var src=findSource(fav.title);
+  if(!src)return;
+  var card=document.createElement('a');
+  card.className='card';
+  card.setAttribute('data-cat',src.getAttribute('data-cat')||'arcade');
+  card.href=fav.href;
+  card.target='_blank';
+  card.rel='noopener';
+  var art=src.querySelector('.art');
+  if(art)card.appendChild(art.cloneNode(true));
+  var genreEl=src.querySelector('.genre');
+  var descEl=src.querySelector('p');
+  var body=document.createElement('div');
+  body.className='body';
+  var genre=document.createElement('div');
+  genre.className='genre';
+  genre.textContent=genreEl?genreEl.textContent.trim():(src.getAttribute('data-cat')||'');
+  var h=document.createElement('h3');
+  h.textContent=fav.title;
+  var p=document.createElement('p');
+  p.textContent=descEl?descEl.textContent.trim():'';
+  var play=document.createElement('span');
+  play.className='play';
+  play.textContent='▶ PLAY';
+  body.appendChild(genre);
+  body.appendChild(h);
+  body.appendChild(p);
+  body.appendChild(play);
+  card.appendChild(body);
+  var rank=document.createElement('span');
+  rank.className='mghFavRank';
+  rank.textContent='#'+(idx+1);
+  card.appendChild(rank);
+  var heart=document.createElement('button');
+  heart.type='button';
+  heart.className='mghHeart';
+  heart.setAttribute('data-title',fav.title);
+  heart.setAttribute('aria-label','Like '+fav.title);
+  heart.textContent='♡';
+  heart.style.width='48px';
+  heart.style.height='48px';
+  heart.style.zIndex='999';
+  heart.style.touchAction='manipulation';
+  card.appendChild(heart);
+  card.addEventListener('click',function(ev){
+    if(ev.target.closest&&ev.target.closest('.mghHeart'))return;
+    try{
+      var key='mgh_recently_played_v1';
+      var titles=JSON.parse(localStorage.getItem(key)||'[]');
+      if(!Array.isArray(titles))titles=[];
+      titles=titles.filter(function(t){return t!==fav.title;});
+      titles.unshift(fav.title);
+      localStorage.setItem(key,JSON.stringify(titles.slice(0,8)));
+    }catch(e){}
+  });
+  grid.appendChild(card);
+});
+if(!grid.children.length)return;
+/* Sit right under the sticky finder, above Top Picks / Featured. */
+var finder=document.getElementById('mghFinder');
+var anchor=document.getElementById('topPicks')||document.getElementById('featuredCard');
+if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(sec,anchor);
+else if(finder&&finder.parentNode)finder.parentNode.insertBefore(sec,finder.nextSibling);
+else document.querySelector('.wrap').appendChild(sec);
+/* Jump link in the finder, first in line. */
+var jump=document.getElementById('mghJump');
+if(jump&&!jump.querySelector('[data-jump="maxFavorites"]')){
+  var link=document.createElement('a');
+  link.href='#maxFavorites';
+  link.setAttribute('data-jump','maxFavorites');
+  link.textContent='🔥 Max’s Favorites';
+  link.addEventListener('click',function(ev){
+    ev.preventDefault();
+    if(sec.classList.contains('hidden')){
+      var clear=document.getElementById('mghClearFilters');
+      var all=document.querySelector('.fbtn[data-filter="all"]');
+      if(clear&&!clear.hidden)clear.click();
+      else if(all)all.click();
+      syncVisibility();
+      setTimeout(function(){sec.scrollIntoView({behavior:'smooth',block:'start'});},90);
+    }else{
+      sec.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+  });
+  jump.insertBefore(link,jump.firstChild);
+}
+/* Hide while searching/filtering, same as Top Picks, so results are not duplicated. */
+function syncVisibility(){
+  var state=(typeof window.__mghHubState==='function')?window.__mghHubState():null;
+  var hide=!!(state&&(state.filter!=='all'||state.query));
+  sec.classList.toggle('hidden',hide);
+}
+syncVisibility();
+setInterval(syncVisibility,500);
+})();
+</script>
