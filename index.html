@@ -291,7 +291,7 @@ h1 span{background:linear-gradient(92deg,var(--gold),#ff8a3d 48%,var(--red));-we
 .mghSectionCount{background:rgba(255,210,63,.1);border-color:rgba(255,210,63,.4)}
 .mghSection,.more{margin-top:46px}
 /* finder */
-#mghFinder{top:72px;padding:14px;border-radius:24px;border-color:rgba(255,255,255,.14);background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.03)),rgba(8,10,24,.82);box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3)}
+#mghFinder{position:static;padding:14px;border-radius:24px;border-color:rgba(255,255,255,.14);background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.03)),rgba(8,10,24,.82);box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3)}
 #mghJump a{background:rgba(255,255,255,.055);border-color:var(--line);transition:.18s}
 #mghJump a:hover{transform:translateY(-1px);background:rgba(255,210,63,.12)}
 #mghSearch{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.16)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
@@ -339,7 +339,7 @@ footer{color:#8f96b2}footer a{color:var(--gold)}
  .wrap{padding:18px 12px 48px}body>div:first-of-type{max-width:270px!important}
  header{padding:34px 18px 30px;border-radius:26px;margin-top:16px}header::after{font-size:96px;bottom:-26px}
  .sub{font-size:16px}.mghHeroStats span{padding:8px 11px;font-size:12px}
- #mghFinder{top:66px;border-radius:20px;padding:11px}
+ #mghFinder{border-radius:20px;padding:11px}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
  .card{border-radius:18px}.card .art{height:92px}.card .body{min-height:148px;padding:13px}
  .card h3{font-size:16.5px}.card p{font-size:12.5px}.play{padding:9px 13px}
@@ -447,7 +447,7 @@ document.querySelectorAll('.fbtn[data-filter]').forEach(function(b){b.addEventLi
 })();
 </script>
 <script>(function(){var p=document.querySelector('#racingSimGpCard p');if(p)p.textContent='14 car modes, 70 tracks — Formula, NASCAR, rally, street cars with police chases and more.';})();</script>
-<script>(function(){if(document.getElementById('topPicks'))return;var f=document.getElementById('featuredCard');if(!f)return;var sec=document.createElement('section');sec.className='more';sec.id='topPicks';sec.style.marginTop='40px';sec.style.marginBottom='8px';var h=document.createElement('h2');h.textContent="Max's Top Picks";sec.appendChild(h);var grid=document.createElement('div');grid.className='grid';grid.id='topPicksGrid';sec.appendChild(grid);function find(sel,txt){var el=document.querySelector(sel);if(el)return el;var cs=document.querySelectorAll('a.card');for(var i=0;i<cs.length;i++){var t=cs[i].querySelector('h3');if(t&&t.textContent.trim()===txt)return cs[i];}return null;}var srcs=[find('#racingSimGpCard','Racing Sim GP'),find('#maxTriviaCard','Max Trivia'),find('#grid a[href="https://sites.google.com/view/maxbreak/game"]','MAX BREAK')];srcs.forEach(function(src,idx){if(!src)return;var c=src.cloneNode(true);c.id='topPick'+idx;c.classList.remove('hidden');c.classList.remove('picked');c.style.position='relative';var hb=c.querySelector('.mghHeart');if(hb){hb.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();hb.textContent=(hb.textContent==='♥'?'♡':'♥');});}grid.appendChild(c);});f.parentNode.insertBefore(sec,f.nextSibling);document.querySelectorAll('.fbtn[data-filter]').forEach(function(b){b.addEventListener('click',function(){var fl=b.getAttribute('data-filter');var any=false;grid.querySelectorAll('.card').forEach(function(c){var show=(fl==='all'||c.getAttribute('data-cat')===fl);c.classList.toggle('hidden',!show);if(show)any=true;});sec.classList.toggle('hidden',!any);});});})();</script>
+<script>(function(){if(document.getElementById('topPicks'))return;var f=document.getElementById('featuredCard');if(!f)return;var sec=document.createElement('section');sec.className='more';sec.id='topPicks';sec.style.marginTop='40px';sec.style.marginBottom='8px';var h=document.createElement('h2');h.textContent="Max's Top Picks";sec.appendChild(h);var grid=document.createElement('div');grid.className='grid';grid.id='topPicksGrid';sec.appendChild(grid);function find(sel,txt){var el=document.querySelector(sel);if(el)return el;var cs=document.querySelectorAll('a.card');for(var i=0;i<cs.length;i++){var t=cs[i].querySelector('h3');if(t&&t.textContent.trim()===txt)return cs[i];}return null;}var srcs=[find('#racingSimGpCard','Racing Sim GP'),find('#maxTriviaCard','Max Trivia'),find('#grid a[href="https://sites.google.com/view/maxbreak/game"]','MAX BREAK'),find('#grid a[href="flappy-max/"]','Flappy Max')];srcs.forEach(function(src,idx){if(!src)return;var c=src.cloneNode(true);c.id='topPick'+idx;c.classList.remove('hidden');c.classList.remove('picked');c.style.position='relative';var hb=c.querySelector('.mghHeart');if(hb){hb.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();hb.textContent=(hb.textContent==='♥'?'♡':'♥');});}grid.appendChild(c);});f.parentNode.insertBefore(sec,f.nextSibling);document.querySelectorAll('.fbtn[data-filter]').forEach(function(b){b.addEventListener('click',function(){var fl=b.getAttribute('data-filter');var any=false;grid.querySelectorAll('.card').forEach(function(c){var show=(fl==='all'||c.getAttribute('data-cat')===fl);c.classList.toggle('hidden',!show);if(show)any=true;});sec.classList.toggle('hidden',!any);});});})();</script>
 
 <script>(function(){var t=document.getElementById('topPicks'),f=document.getElementById('featuredCard');if(t&&f&&f.parentNode){f.parentNode.insertBefore(t,f);}})();</script>
 <script>
@@ -1013,11 +1013,11 @@ try{var r=indexedDB.open('mghSessionDB',1);r.onsuccess=function(){try{var g=r.re
 </script>
 
 
-<!-- MGH HUB OVERHAUL: liked filter, sticky finder, sorting, jump links, recent games -->
+<!-- MGH HUB OVERHAUL: liked filter, finder (not sticky — scrolls away with the page), sorting, jump links, recent games -->
 <style>
   html{scroll-behavior:smooth}
   .wrap{padding-top:22px}
-  #topPicks,#featuredCard,#officialGames,#moreGames,#mghRecent{scroll-margin-top:178px}
+  #topPicks,#featuredCard,#officialGames,#moreGames,#mghRecent{scroll-margin-top:76px}
   .mghSection{margin-top:34px}
   .mghSectionHead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:0 2px 16px}
   .mghSectionHead h2,.more>h2{margin:0;text-align:left}
@@ -1026,7 +1026,7 @@ try{var r=indexedDB.open('mghSessionDB',1);r.onsuccess=function(){try{var g=r.re
   .more .more-sub{text-align:left;margin:5px 0 18px;max-width:none}
   #topPicks{margin-top:26px!important}
   #topPicks .mghTopNote{color:#bdbdce;text-align:left;margin:5px 0 16px}
-  #mghFinder{position:sticky;top:62px;z-index:1000;margin:20px 0 8px;padding:12px;background:rgba(11,11,20,.94);border:1px solid #34344c;border-radius:20px;box-shadow:0 16px 44px rgba(0,0,0,.48);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  #mghFinder{position:static;margin:20px 0 8px;padding:12px;background:rgba(11,11,20,.94);border:1px solid #34344c;border-radius:20px;box-shadow:0 16px 44px rgba(0,0,0,.48);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
   #mghJump{display:flex;gap:7px;overflow-x:auto;padding:1px 1px 10px;scrollbar-width:none}
   #mghJump::-webkit-scrollbar,#mghFinder .toolbar::-webkit-scrollbar,#mghRecentList::-webkit-scrollbar{display:none}
   #mghJump a{flex:0 0 auto;color:#e8e8f2;background:#1a1a2b;border:1px solid #34344c;border-radius:999px;padding:10px 14px;text-decoration:none;font-size:13px;font-weight:850;min-height:44px;display:inline-flex;align-items:center}
@@ -1048,9 +1048,6 @@ try{var r=indexedDB.open('mghSessionDB',1);r.onsuccess=function(){try{var g=r.re
   #mghSort{min-height:44px;border-radius:999px;border:1px solid #34344c;background:#15151f;color:#f2f2f5;padding:8px 36px 8px 14px;font:inherit;font-size:15px;font-weight:800}
   #mghClearFilters{min-height:44px;border-radius:999px;border:1px solid #5a5a78;background:transparent;color:#fff;padding:8px 15px;font:inherit;font-size:14px;font-weight:900;cursor:pointer}
   #mghClearFilters[hidden]{display:none!important}
-  #mghFinder.isStuck{padding-top:9px;padding-bottom:9px}
-  #mghFinder.isStuck #mghJump{display:none}
-  #mghFinder.isStuck #mghSearch{padding-top:10px;padding-bottom:10px}
   #mghRecent{margin:22px 0 4px;padding:15px 16px;background:linear-gradient(120deg,rgba(83,181,249,.14),rgba(255,210,63,.09));border:1px solid #34344c;border-radius:18px}
   #mghRecentHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
   #mghRecent h2{font-size:21px;margin:0;text-transform:uppercase}
@@ -1069,8 +1066,8 @@ try{var r=indexedDB.open('mghSessionDB',1);r.onsuccess=function(){try{var g=r.re
   #mghNoResults{margin:8px 0 0}
   @media(max-width:720px){
     .wrap{padding:18px 12px 44px}
-    #topPicks,#featuredCard,#officialGames,#moreGames,#mghRecent{scroll-margin-top:166px}
-    #mghFinder{top:60px;margin-left:-2px;margin-right:-2px;padding:10px;border-radius:17px}
+    #topPicks,#featuredCard,#officialGames,#moreGames,#mghRecent{scroll-margin-top:76px}
+    #mghFinder{margin-left:-2px;margin-right:-2px;padding:10px;border-radius:17px}
     #mghResultCount{flex:1 1 100%;margin-right:0}
     #mghSort{flex:1 1 180px;font-size:16px}
     .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -1184,7 +1181,7 @@ if(moreSub)moreSub.textContent=bonusCards.length+' bonus games — search, filte
 if(topPicks&&!topPicks.querySelector('.mghTopNote')){
   var topNote=document.createElement('p');
   topNote.className='mghTopNote';
-  topNote.textContent='Three favorites to start with — these also appear in their sections below.';
+  topNote.textContent='Four favorites to start with — these also appear in their sections below.';
   var topHeading=topPicks.querySelector('h2');
   if(topHeading&&topHeading.nextSibling)topPicks.insertBefore(topNote,topHeading.nextSibling);
   else topPicks.appendChild(topNote);
@@ -1227,7 +1224,7 @@ chips.forEach(function(chip){
   chip.appendChild(count);
 });
 
-/* Sticky finder: jump links + existing search + chips + sort/clear/count. */
+/* Finder (not sticky — it scrolls away with the page): jump links + existing search + chips + sort/clear/count. */
 var finder=document.createElement('div');
 finder.id='mghFinder';
 finder.setAttribute('aria-label','Find games');
@@ -1525,16 +1522,6 @@ function syncAccountState(){
 window.addEventListener('click',function(){setTimeout(syncAccountState,80);},true);
 setInterval(syncAccountState,700);
 
-/* Compact the sticky finder once it sticks, so search/filters stay usable on phones. */
-var sentinel=document.createElement('div');
-sentinel.setAttribute('aria-hidden','true');
-finder.parentNode.insertBefore(sentinel,finder);
-if('IntersectionObserver' in window){
-  new IntersectionObserver(function(entries){
-    finder.classList.toggle('isStuck',!entries[0].isIntersecting);
-  },{rootMargin:'-63px 0px 0px 0px'}).observe(sentinel);
-}
-
 window.__mghHubState=function(){
   return {filter:state.filter,query:state.query,sort:state.sort,total:totalGames};
 };
@@ -1546,11 +1533,11 @@ setTimeout(syncAccountState,1400);
 
 <!-- MAX'S FAVORITES: Max's personal top 10 (repeats of games below; not counted in the hub total) -->
 <style>
-  #maxFavorites{scroll-margin-top:290px;margin-top:34px}
+  #maxFavorites{scroll-margin-top:76px;margin-top:34px}
   #maxFavorites .mghFavNote{color:#bdbdce;text-align:left;margin:5px 0 16px;line-height:1.45}
   #maxFavorites .card{border-color:rgba(255,46,77,.38)}
   .mghFavRank{position:absolute;left:8px;top:8px;z-index:55;background:linear-gradient(135deg,#ff2e4d,#ff8a3d);color:#fff;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:950;letter-spacing:.06em;pointer-events:none;box-shadow:0 8px 20px rgba(255,60,70,.35)}
-  @media(max-width:720px){#maxFavorites{scroll-margin-top:310px}}
+  @media(max-width:720px){#maxFavorites{scroll-margin-top:76px}}
 </style>
 <script>
 (function(){
@@ -1642,7 +1629,7 @@ favorites.forEach(function(fav,idx){
   grid.appendChild(card);
 });
 if(!grid.children.length)return;
-/* Sit right under the sticky finder, above Top Picks / Featured. */
+/* Sit right under the finder, above Top Picks / Featured. */
 var finder=document.getElementById('mghFinder');
 var anchor=document.getElementById('topPicks')||document.getElementById('featuredCard');
 if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(sec,anchor);
