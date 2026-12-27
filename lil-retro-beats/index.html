@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <!-- max-app-mode v1 -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -28,7 +28,6 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
 })();
 </script>
 <!-- /max-app-mode v1 -->
-
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>Lil Retro Beats</title>
@@ -217,6 +216,20 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   .newBest{display:none;color:var(--yellow);font-weight:800;margin-top:12px;font-size:14px;letter-spacing:.04em}
   .newBest.on{display:block}
   footer{margin-top:28px;color:#6f6791;font-size:13px;line-height:1.6;text-align:center}
+  html{touch-action:manipulation;overscroll-behavior:none}
+  body{user-select:none;-webkit-user-select:none}
+  .stage,.pad{touch-action:none}
+  .pad{min-height:88px}
+  .pad:active{transform:scale(.97)}
+  .settingsCol{display:flex;flex-direction:column;gap:10px}
+  .settings input[type=range]{width:170px;accent-color:var(--yellow);min-height:44px}
+  .statsBar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .achRow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .ach{font-size:12px;font-weight:700;padding:6px 9px;border-radius:999px;border:1px solid var(--line);color:#6f6791;background:var(--panel)}
+  .ach.on{color:#14101f;background:var(--yellow);border-color:transparent}
+  .timingPop{position:absolute;left:50%;top:43%;transform:translateX(-50%);font-size:13px;font-weight:800;letter-spacing:.14em;pointer-events:none;z-index:3;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+  .confetti{position:absolute;width:8px;height:13px;top:-16px;pointer-events:none;animation:fall 2.6s ease-in forwards;z-index:2}
+  @keyframes fall{to{transform:translateY(560px) rotate(720deg);opacity:.15}}
   @media (prefers-reduced-motion: reduce){
     .judgePop.show{animation:none;opacity:1}
     .track:active{transform:none}
@@ -230,10 +243,10 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   <section id="menuScreen">
     <div class="hero">
       <h1>LIL <span class="c1">RETRO</span><br><span class="c2">BEATS</span> <span class="c3">♪</span></h1>
-      <p>Notes drop. You tap <strong>exactly on the beat</strong>. Chain combos, fill the groove meter, and don't drop the track. Three original Lil Retro productions — from a chill cruise to a full-speed boss beat.</p>
+      <p>Notes drop. You tap <strong>exactly on the beat</strong>. Chain combos, fill the groove meter, and don't drop the track. Five original Lil Retro productions — from a sunset lo-fi groove to a full-speed boss beat. Hold long notes, chase FEVER, and earn every badge.</p>
       <div class="tagrow">
         <span class="tag"><b>4</b>&nbsp; lanes</span>
-        <span class="tag"><b>3</b>&nbsp; tracks</span>
+        <span class="tag"><b>5</b>&nbsp; tracks</span>
         <span class="tag">Phone + keyboard</span>
         <span class="tag">Synth audio — sound on 🔊</span>
       </div>
@@ -242,6 +255,27 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
     <div class="sectionLabel">Select track</div>
     <div class="tracks" id="trackList"></div>
 
+    <div id="statsBar" class="statsBar"></div>
+    <div id="achRow" class="achRow"></div>
+    <div class="sectionLabel">Settings · auto-saved</div>
+    <div class="settingsCol">
+    <div class="settings">
+      <label>Volume<small>Music + hit sounds together.</small></label>
+      <input type="range" id="volRange" min="0" max="100" value="90" aria-label="Volume">
+    </div>
+    <div class="settings">
+      <label>Timing offset <span id="offsetLabel">0ms</span><small>If hits feel consistently early or late on your device, nudge this.</small></label>
+      <input type="range" id="offsetRange" min="-100" max="100" step="10" value="0" aria-label="Timing offset milliseconds">
+    </div>
+    <div class="settings">
+      <label>Practice mode<small>Groove meter can't kill the track. Learn the boss safely.</small></label>
+      <div class="seg" id="practiceSeg"><button data-v="0" class="on">OFF</button><button data-v="1">ON</button></div>
+    </div>
+    <div class="settings">
+      <label>Vibration<small>Small buzz on hits, misses and FEVER (phones).</small></label>
+      <div class="seg" id="vibeSeg"><button data-v="1" class="on">ON</button><button data-v="0">OFF</button></div>
+    </div>
+    </div>
     <div class="sectionLabel">Note speed</div>
     <div class="settings">
       <label>Fall speed<small>Faster = less reaction time, same beat. Experts only past 1.5×.</small></label>
@@ -278,8 +312,8 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
           <p>Hits fill it, misses drain it. If it hits empty, the track dies. Gold notes are worth double — never skip one.</p>
         </div>
         <div>
-          <h3>FEVER mode</h3>
-          <p>Hold a 24-note combo and every hit scores <strong style="color:var(--yellow)">double</strong> until you miss. That's where the S-ranks live.</p>
+          <h3>FEVER + hold notes</h3>
+          <p>Hold a 24-note combo and every hit scores <strong style="color:var(--yellow)">double</strong> until you miss. Long glowing notes: press on the beat and <strong>keep holding</strong> for a bonus. That's where the S-ranks live.</p>
         </div>
       </div>
     </div>
@@ -296,7 +330,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
       </div>
       <div class="hudRight">
         <button class="iconBtn" id="muteBtn" aria-label="Mute or unmute music">🔊</button>
-        <button class="iconBtn" id="pauseBtn" aria-label="Pause game">❚❚</button>
+        <button class="iconBtn" id="fsBtn" aria-label="Fullscreen">⛶</button><button class="iconBtn" id="pauseBtn" aria-label="Pause game">❚❚</button>
       </div>
     </div>
 
@@ -314,7 +348,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
 
     <div class="stage" id="stage">
       <canvas id="gameCanvas" width="440" height="600"></canvas>
-      <div class="judgePop" id="judgePop">PERFECT</div>
+      <div class="judgePop" id="judgePop">PERFECT</div><div class="timingPop" id="timingPop"></div>
       <div class="countPop" id="countPop">3</div>
       <div class="pauseOverlay" id="pauseOverlay">
         <div class="pauseCard">
@@ -358,7 +392,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
       <div class="resultBtns">
         <button class="btnPrimary" id="retryBtn">↻ Play again</button>
         <button class="btnGhost" id="nextBtn">Next track →</button>
-        <button class="btnGhost" id="menuBtn">All tracks</button>
+        <button class="btnGhost" id="copyBtn">Copy score</button><button class="btnGhost" id="menuBtn">All tracks</button>
       </div>
     </div>
   </section>
@@ -413,6 +447,32 @@ var TRACKS = [
     kick:[1,0,0,1, 1,0,0,0, 1,0,1,0, 1,0,0,0],
     snare:[0,0,0,0, 1,0,0,1, 0,0,0,0, 1,0,1,0],
     hatEvery:1
+  },
+  {
+    title:"Sunset Lo-Fi",
+    desc:"Warm, slow and swung-feeling. The easiest clear on the tape — perfect first S-rank hunt.",
+    bpm:96, bars:14, difficulty:1, diffLabel:"LO-FI",
+    color:"#ff8a3d", density:0.34, chords:false,
+    root:48,
+    bass:[48,0,0,0, 45,0,0,0, 41,0,0,0, 43,0,0,0],
+    lead:[72,0,0,69, 0,0,67,0, 69,0,0,64, 0,0,0,0,
+          72,0,0,76, 0,0,74,0, 72,0,69,0, 67,0,0,0],
+    kick:[1,0,0,0, 0,0,1,0, 1,0,0,0, 0,0,0,0],
+    snare:[0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+    hatEvery:2
+  },
+  {
+    title:"Arcade Overdrive",
+    desc:"148 BPM chiptune sprint with chord hits. Between Pixel Rush and the boss — no warm-up lap.",
+    bpm:148, bars:19, difficulty:3, diffLabel:"OVERDRIVE",
+    color:"#7a5cff", density:0.66, chords:true,
+    root:46,
+    bass:[46,0,46,0, 46,0,49,0, 44,0,44,0, 51,0,49,0],
+    lead:[70,0,74,77, 0,74,70,0, 68,0,72,75, 0,72,68,0,
+          77,0,74,70, 74,0,77,82, 0,77,74,0, 70,0,0,0],
+    kick:[1,0,0,0, 1,0,1,0, 1,0,0,0, 1,0,0,1],
+    snare:[0,0,0,0, 1,0,0,0, 0,0,0,1, 1,0,0,0],
+    hatEvery:1
   }
 ];
 
@@ -420,11 +480,32 @@ var LANE_COLORS = ["#00e5cc","#ff2e7e","#ffd319","#7a5cff"];
 var LANE_NAMES  = ["KICK","SNARE","SYNTH","LEAD"];
 
 /* ================= STATE ================= */
-var bestScores = {}; // session-only personal bests
+var bestScores = {};
 var speedSetting = 1;
 var muted = false;
+var volumeSetting = 0.9, offsetMs = 0, practiceMode = false, vibeOn = true;
+var stats = {plays:0, clears:0, fullCombos:0, sRanks:0, bossBeaten:0, maxCombo:0, totalNotes:0, feverCount:0};
+var SAVE_KEY = "lil-retro-beats-v2";
+function saveGame(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({best:bestScores,speed:speedSetting,muted:muted,volume:volumeSetting,offset:offsetMs,practice:practiceMode,vibe:vibeOn,stats:stats})); }catch(e){}
+}
+function loadGame(){
+  try{
+    var d=JSON.parse(localStorage.getItem(SAVE_KEY)||"null"); if(!d) return;
+    if(d.best) bestScores=d.best;
+    if(d.speed) speedSetting=d.speed;
+    muted=!!d.muted; practiceMode=!!d.practice; vibeOn=d.vibe!==false;
+    if(typeof d.volume==="number") volumeSetting=d.volume;
+    if(typeof d.offset==="number") offsetMs=d.offset;
+    if(d.stats) for(var k in stats) if(typeof d.stats[k]==="number") stats[k]=d.stats[k];
+  }catch(e){}
+}
+function buzz(ms){ if(vibeOn && navigator.vibrate) try{navigator.vibrate(ms);}catch(e){} }
+var wakeLock=null;
+function requestWake(){ if(navigator.wakeLock) navigator.wakeLock.request("screen").then(function(w){wakeLock=w;}).catch(function(){}); }
+function releaseWake(){ if(wakeLock){ try{wakeLock.release();}catch(e){} wakeLock=null; } }
 
-var actx = null, masterGain = null, musicGain = null;
+var actx = null, masterGain = null, musicGain = null, delayNode = null;
 var noiseBuffer = null;
 
 var game = null; // active run state
@@ -452,6 +533,19 @@ function fmt(n){ return n.toLocaleString("en-US"); }
 function trackDuration(t){ return Math.round(t.bars*4*60/t.bpm); }
 
 function renderMenu(){
+  var sb=$("statsBar");
+  if(sb) sb.innerHTML =
+    '<span class="tag">Plays <b>'+stats.plays+'</b></span>'+
+    '<span class="tag">Clears <b>'+stats.clears+'</b></span>'+
+    '<span class="tag">Best combo <b>'+stats.maxCombo+'×</b></span>'+
+    '<span class="tag">Notes hit <b>'+fmt(stats.totalNotes)+'</b></span>';
+  var ach=[
+    ["First Clear",stats.clears>=1],["Full Combo",stats.fullCombos>=1],["S Rank",stats.sRanks>=1],
+    ["Boss Beaten",stats.bossBeaten>=1],["100 Combo",stats.maxCombo>=100],["FEVER ×5",stats.feverCount>=5],
+    ["All 5 Cleared",Object.keys(bestScores).length>=5]
+  ];
+  var ar=$("achRow");
+  if(ar) ar.innerHTML=ach.map(function(a){return '<span class="ach'+(a[1]?" on":"")+'">'+(a[1]?"★ ":"☆ ")+a[0]+'</span>';}).join("");
   var list=$("trackList"); list.innerHTML="";
   TRACKS.forEach(function(t,i){
     var btn=document.createElement("button");
@@ -480,15 +574,54 @@ $("speedSeg").addEventListener("click", function(e){
   speedSetting=parseFloat(b.getAttribute("data-speed"));
   var btns=$("speedSeg").querySelectorAll("button");
   for(var i=0;i<btns.length;i++) btns[i].classList.toggle("on", btns[i]===b);
+  saveGame();
 });
+function segWire(id, fn){
+  $(id).addEventListener("click", function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    var btns=$(id).querySelectorAll("button");
+    for(var i=0;i<btns.length;i++) btns[i].classList.toggle("on", btns[i]===b);
+    fn(b.getAttribute("data-v")==="1"); saveGame();
+  });
+}
+segWire("practiceSeg", function(v){ practiceMode=v; });
+segWire("vibeSeg", function(v){ vibeOn=v; if(v) buzz(15); });
+$("volRange").addEventListener("input", function(){
+  volumeSetting=parseInt(this.value,10)/100;
+  if(masterGain) masterGain.gain.value=muted?0:volumeSetting;
+  saveGame();
+});
+$("offsetRange").addEventListener("input", function(){
+  offsetMs=parseInt(this.value,10);
+  $("offsetLabel").textContent=(offsetMs>0?"+":"")+offsetMs+"ms";
+  saveGame();
+});
+function syncSettingsUI(){
+  $("volRange").value=Math.round(volumeSetting*100);
+  $("offsetRange").value=offsetMs;
+  $("offsetLabel").textContent=(offsetMs>0?"+":"")+offsetMs+"ms";
+  $("muteBtn").textContent=muted?"🔇":"🔊";
+  var sb=$("speedSeg").querySelectorAll("button");
+  for(var i=0;i<sb.length;i++) sb[i].classList.toggle("on", parseFloat(sb[i].getAttribute("data-speed"))===speedSetting);
+  function syncSeg(id,val){ var bs=$(id).querySelectorAll("button"); for(var j=0;j<bs.length;j++) bs[j].classList.toggle("on",(bs[j].getAttribute("data-v")==="1")===val); }
+  syncSeg("practiceSeg",practiceMode); syncSeg("vibeSeg",vibeOn);
+}
 
 /* ================= AUDIO ================= */
 function ensureAudio(){
   if(actx) { if(actx.state==="suspended" && game && !game.paused) actx.resume(); return; }
   var AC = window.AudioContext || window.webkitAudioContext;
   actx = new AC();
-  masterGain = actx.createGain(); masterGain.gain.value = muted?0:0.9; masterGain.connect(actx.destination);
+  masterGain = actx.createGain(); masterGain.gain.value = muted?0:volumeSetting;
+  var comp=actx.createDynamicsCompressor();
+  comp.threshold.value=-16; comp.ratio.value=5; comp.attack.value=0.003; comp.release.value=0.18;
+  masterGain.connect(comp); comp.connect(actx.destination);
   musicGain = actx.createGain(); musicGain.gain.value=0.8; musicGain.connect(masterGain);
+  // dotted-eighth style echo for the lead, tempo set per track
+  delayNode=actx.createDelay(1); delayNode.delayTime.value=0.28;
+  var fb=actx.createGain(); fb.gain.value=0.32;
+  var wet=actx.createGain(); wet.gain.value=0.22;
+  delayNode.connect(fb); fb.connect(delayNode); delayNode.connect(wet); wet.connect(musicGain);
   // shared noise buffer for drums
   var len = actx.sampleRate * 0.5;
   noiseBuffer = actx.createBuffer(1, len, actx.sampleRate);
@@ -533,15 +666,38 @@ function playBass(t, midi){
   playTone(t, midi-12, "sine", 0.22, 0.22);
 }
 function playLead(t, midi){
-  playTone(t, midi, "square", 0.19, 0.13);
+  playTone(t, midi, "square", 0.19, 0.12);
   playTone(t, midi, "triangle", 0.19, 0.10);
+  if(delayNode) playTone(t, midi, "square", 0.12, 0.05, delayNode);
 }
-function playHitSound(judge){
+function playCrash(t){
+  var n=noiseSrc(), f=actx.createBiquadFilter(), g=actx.createGain();
+  f.type="highpass"; f.frequency.value=5200;
+  g.gain.setValueAtTime(0.20,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.7);
+  n.connect(f); f.connect(g); g.connect(musicGain); n.start(t); n.stop(t+0.75);
+}
+function playJingle(win){
+  if(!actx||muted) return;
+  var t=actx.currentTime+0.05;
+  var seq=win?[72,76,79,84,79,84]:[64,60,55,48];
+  seq.forEach(function(m,i){ playTone(t+i*0.13,m,"square",0.24,0.14,masterGain); playTone(t+i*0.13,m-12,"triangle",0.24,0.10,masterGain); });
+}
+function playFeverRiser(){
+  if(!actx||muted) return;
+  var t=actx.currentTime, o=actx.createOscillator(), g=actx.createGain();
+  o.type="sawtooth"; o.frequency.setValueAtTime(320,t); o.frequency.exponentialRampToValueAtTime(1280,t+0.28);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.10,t+0.2); g.gain.exponentialRampToValueAtTime(0.001,t+0.34);
+  o.connect(g); g.connect(masterGain); o.start(t); o.stop(t+0.38);
+}
+function playHitSound(judge, lane){
   if(!actx || muted) return;
   var t=actx.currentTime;
-  if(judge==="PERFECT") playTone(t, 96, "sine", 0.12, 0.20, masterGain);
-  else if(judge==="GREAT") playTone(t, 91, "sine", 0.1, 0.16, masterGain);
-  else if(judge==="GOOD") playTone(t, 86, "sine", 0.09, 0.12, masterGain);
+  var lift=game?Math.min(12,Math.floor(game.combo/16)):0;
+  var dest=masterGain;
+  if(actx.createStereoPanner){ var pan=actx.createStereoPanner(); pan.pan.value=(lane-1.5)/2.4; pan.connect(masterGain); dest=pan; }
+  if(judge==="PERFECT") playTone(t, 93+lift, "sine", 0.13, 0.20, dest);
+  else if(judge==="GREAT") playTone(t, 89+lift, "sine", 0.11, 0.16, dest);
+  else if(judge==="GOOD") playTone(t, 84, "sine", 0.09, 0.12, dest);
 }
 function playMissSound(){
   if(!actx || muted) return;
@@ -559,6 +715,7 @@ function scheduleStep(step, t){
   var bar=Math.floor(step/barLen);
   // vary bass/lead by bar so it doesn't loop flat: transpose lead +0/+0/+3/+5 pattern on later bars
   var lift = (bar%4===3) ? 2 : 0;
+  if(s16===0 && bar%8===0 && bar>0) playCrash(t);
   if(tr.kick[s16]) playKick(t);
   if(tr.snare[s16]) playSnare(t);
   if(s16 % tr.hatEvery===0) playHat(t, s16===14);
@@ -596,7 +753,9 @@ function buildChart(track, trackIndex){
     if(rnd() < density+0.35){
       var lane=pickLane(rnd,lastLane,sameRun);
       sameRun = lane===lastLane ? sameRun+1 : 0; lastLane=lane;
-      notes.push(makeNote(beat*spb, lane, beat));
+      var mn=makeNote(beat*spb, lane, beat);
+      if(beat>6 && rnd()<0.13) mn.hold=spb*(rnd()<0.4?2:1);
+      notes.push(mn);
       // occasional chord on hard
       if(track.chords && rnd()<0.10){
         var lane2=(lane+1+Math.floor(rnd()*3))%4;
@@ -629,7 +788,10 @@ function buildChart(track, trackIndex){
     return lane;
   }
   function makeNote(time, lane, beat){
-    return { time:time, lane:lane, hit:false, missed:false, gold:(beat%16===8), judged:false };
+    return { time:time, lane:lane, hit:false, missed:false, gold:(beat%16===8 && isOnBeat(time)), judged:false, hold:0, holdDone:false, holdBroken:false };
+  }
+  function isOnBeat(time){
+    var spb2=60/track.bpm; var b=time/spb2; return Math.abs(b-Math.round(b))<0.01;
   }
 }
 
@@ -651,10 +813,13 @@ function startTrack(index){
     nextStep:0, nextStepTime: actx.currentTime + 1.0,
     totalSteps:totalSteps,
     duration: track.bars*4*spb,
-    laneFlash:[0,0,0,0], laneHit:[0,0,0,0],
-    particles:[], lastCount:99, finished:false
+    laneFlash:[0,0,0,0], laneHit:[0,0,0,0], held:[false,false,false,false],
+    particles:[], lastCount:99, finished:false, early:0, late:0, offsetSum:0, holdBonus:0, feverWas:false, shake:0, lastMilestone:0
   };
-  nowPlaying.textContent = "TRACK 0"+(index+1)+" · "+track.title+" · "+track.bpm+" BPM";
+  if(delayNode) delayNode.delayTime.value=(60/track.bpm)*0.75;
+  stats.plays++; saveGame();
+  requestWake();
+  nowPlaying.textContent = "TRACK 0"+(index+1)+" · "+track.title+" · "+track.bpm+" BPM"+(practiceMode?" · PRACTICE":"");
   updateHUD();
   show("game");
   pauseOverlay.classList.remove("on");
@@ -676,15 +841,40 @@ function endTrack(failed){
   var acc = total? ((game.counts.PERFECT + game.counts.GREAT*0.7 + game.counts.GOOD*0.4)/total*100) : 0;
   acc=Math.round(acc*10)/10;
   var grade = failed ? "F" : (acc>=95?"S":acc>=90?"A":acc>=80?"B":acc>=70?"C":"D");
+  releaseWake();
+  playJingle(!failed);
+  if(failed) buzz([60,40,90]); else buzz([25,40,25]);
   var isBest=false;
   if(!failed){
+    stats.clears++;
+    if(game.counts.MISS===0 && total>0) stats.fullCombos++;
+    if(grade==="S") stats.sRanks++;
+    if(game.index===2) stats.bossBeaten++;
+    if(game.maxCombo>stats.maxCombo) stats.maxCombo=game.maxCombo;
+    stats.totalNotes+=hit;
+    saveGame();
     var prev=bestScores[game.index];
     if(!prev || game.score>prev.score){ bestScores[game.index]={score:game.score, grade:grade, acc:acc}; isBest=true; }
   }
-  $("resultTitle").textContent = failed ? "TRACK FAILED" : (game.index===2 && grade!=="F" ? "BOSS BEATEN — TRACK CLEAR" : "TRACK CLEAR");
+  $("resultTitle").textContent = failed ? "TRACK FAILED" : (game.index===2 ? "BOSS BEATEN — TRACK CLEAR" : "TRACK CLEAR");
   var gEl=$("gradeEl"); gEl.textContent=grade; gEl.className="grade"+(grade==="S"?" s":"");
+  var avgOff=game.judged?Math.round(game.offsetSum/Math.max(1,hit)):0;
   $("resultSub").textContent = game.track.title+" · "+game.track.bpm+" BPM · "+game.track.diffLabel+
-    (failed ? " — the groove meter ran dry. Keep the streak alive to survive." : " — nice run, Lil Retro.");
+    (failed ? " — the groove meter ran dry. Keep the streak alive to survive."
+      : " — nice run, Lil Retro. Timing: "+game.early+" early · "+game.late+" late · avg "+(avgOff>0?"+":"")+avgOff+"ms"+(game.holdBonus?" · hold bonus +"+fmt(game.holdBonus):"")+".");
+  game.resultText="Lil Retro Beats — "+game.track.title+": Grade "+grade+", "+fmt(game.score)+" pts, "+game.maxCombo+"x max combo, "+acc+"% accuracy"+(game.counts.MISS===0&&!failed?" — FULL COMBO!":"");
+  // confetti for great runs
+  var card=document.querySelector(".resultCard");
+  card.querySelectorAll(".confetti").forEach(function(el){el.remove();});
+  if(!failed && (grade==="S"||grade==="A"||game.counts.MISS===0)){
+    var cols=["#00e5cc","#ff2e7e","#ffd319","#7a5cff","#3dff7a"];
+    for(var ci=0;ci<42;ci++){
+      var d=document.createElement("div"); d.className="confetti";
+      d.style.left=(Math.random()*96)+"%"; d.style.background=cols[ci%5];
+      d.style.animationDelay=(Math.random()*0.7)+"s"; d.style.transform="rotate("+(Math.random()*180)+"deg)";
+      card.appendChild(d);
+    }
+  }
   $("fcBadge").classList.toggle("on", !failed && game.counts.MISS===0 && total>0);
   $("failBadge").classList.toggle("on", !!failed);
   $("newBest").classList.toggle("on", isBest);
@@ -702,6 +892,7 @@ function endTrack(failed){
   renderMenu();
 }
 function quitToMenu(){
+  releaseWake();
   if(schedulerId){ clearInterval(schedulerId); schedulerId=null; }
   if(game){ game.over=true; }
   cancelAnimationFrame(rafId);
@@ -724,8 +915,9 @@ function showJudge(text, color){
 }
 function hitLane(lane){
   if(!game || game.paused || game.over) return;
-  var now=songTime();
+  var now=songTime()-offsetMs/1000;
   game.laneFlash[lane]=performance.now();
+  game.held[lane]=true;
   // find closest unhit, unmissed note in this lane
   var best=null, bestAbs=1e9;
   for(var i=0;i<game.notes.length;i++){
@@ -740,17 +932,26 @@ function hitLane(lane){
   if(!best || bestAbs>WINDOWS.GOOD) return; // empty tap: flash only, no penalty
   var judge = bestAbs<=WINDOWS.PERFECT ? "PERFECT" : bestAbs<=WINDOWS.GREAT ? "GREAT" : "GOOD";
   best.hit=true; best.judged=true;
+  var signedMs=Math.round((now-best.time)*1000);
+  game.offsetSum+=signedMs;
+  if(signedMs<-18) game.early++; else if(signedMs>18) game.late++;
+  var tp=$("timingPop");
+  tp.textContent = judge==="PERFECT" ? "" : (signedMs<0?"◀ EARLY "+Math.abs(signedMs)+"ms":"LATE "+signedMs+"ms ▶");
+  tp.style.color = signedMs<0 ? "#7a5cff" : "#ff8a3d";
   game.judged++;
   game.counts[judge]++;
   game.combo++;
   if(game.combo>game.maxCombo) game.maxCombo=game.combo;
   var fever = game.combo>=24;
+  if(fever && !game.feverWas){ game.feverWas=true; stats.feverCount++; saveGame(); playFeverRiser(); buzz([20,30,40]); showJudge("FEVER!","#ffd319"); }
+  if(game.combo>0 && game.combo%50===0 && game.lastMilestone!==game.combo){ game.lastMilestone=game.combo; buzz(35); }
+  buzz(judge==="PERFECT"?12:7);
   var pts = POINTS[judge] * (fever?2:1) * (best.gold?2:1);
   game.score += pts;
   game.groove = Math.min(100, game.groove + (judge==="PERFECT"?2.2:judge==="GREAT"?1.5:0.7));
   game.laneHit[lane]=performance.now();
   spawnParticles(lane, judge);
-  playHitSound(judge);
+  playHitSound(judge, lane);
   showJudge(best.gold && judge==="PERFECT" ? "GOLD PERFECT!" : judge,
             judge==="PERFECT"?"#00e5cc":judge==="GREAT"?"#3dff7a":"#ffd319");
   updateHUD();
@@ -759,15 +960,16 @@ function registerMiss(n){
   n.missed=true; n.judged=true;
   game.judged++;
   game.counts.MISS++;
-  game.combo=0;
+  game.combo=0; game.feverWas=false; game.shake=performance.now();
+  buzz(45);
   game.groove=Math.max(0, game.groove-6.5);
   playMissSound();
   showJudge("MISS","#ff3b3b");
   updateHUD();
-  if(game.groove<=0) endTrack(true);
+  if(game.groove<=0 && !practiceMode) endTrack(true);
 }
 function spawnParticles(lane, judge){
-  var W=canvas.width, laneW=W/4, x=laneW*lane+laneW/2, y=canvas.height-86;
+  var W=440, laneW=W/4, x=laneW*lane+laneW/2, y=600-86;
   var col=LANE_COLORS[lane];
   for(var i=0;i<(judge==="PERFECT"?12:7);i++){
     game.particles.push({x:x,y:y,vx:(Math.random()-0.5)*3.4,vy:-Math.random()*3.6-1.2,life:1,col:col});
@@ -793,7 +995,12 @@ function loop(){
   rafId=requestAnimationFrame(loop);
   if(game.paused) return;
   var now=songTime();
-  var W=canvas.width, H=canvas.height, laneW=W/4, hitY=H-86;
+  var W=440, H=600, laneW=W/4, hitY=H-86;
+  var dpr=Math.min(2, window.devicePixelRatio||1);
+  if(canvas.width!==W*dpr){ canvas.width=W*dpr; canvas.height=H*dpr; }
+  ctx2d.setTransform(dpr,0,0,dpr,0,0);
+  var shakeAge=performance.now()-(game.shake||0);
+  if(shakeAge<220) ctx2d.translate((Math.random()-0.5)*7*(1-shakeAge/220),(Math.random()-0.5)*5*(1-shakeAge/220));
   var approach=1.55/speedSetting; // seconds a note is visible falling
 
   // progress + end check
@@ -801,10 +1008,21 @@ function loop(){
   progressFill.style.width=(p*100)+"%";
   if(now > game.duration + 1.2){ endTrack(false); return; }
 
+  // hold-note completion / break
+  for(var hi=0;hi<game.notes.length;hi++){
+    var hn=game.notes[hi];
+    if(hn.hold && hn.hit && !hn.holdDone && !hn.holdBroken){
+      if(now>=hn.time+hn.hold){
+        if(game.held[hn.lane]){ hn.holdDone=true; var bonus=400*(game.combo>=24?2:1); game.holdBonus+=bonus; game.score+=bonus; game.groove=Math.min(100,game.groove+3); showJudge("HOLD +"+bonus,"#ffd319"); spawnParticles(hn.lane,"PERFECT"); updateHUD(); }
+        else hn.holdBroken=true;
+      } else if(now>hn.time+0.12 && !game.held[hn.lane]) hn.holdBroken=true;
+    }
+    if(hn.time>now+1) break;
+  }
   // misses
   for(var i=0;i<game.notes.length;i++){
     var n=game.notes[i];
-    if(!n.hit && !n.missed && now - n.time > WINDOWS.GOOD){ registerMiss(n); if(game.over) return; }
+    if(!n.hit && !n.missed && (now-offsetMs/1000) - n.time > WINDOWS.GOOD){ registerMiss(n); if(game.over) return; }
     if(n.time > now + approach + 0.3 && i>0) { /* still ahead */ }
   }
 
@@ -816,6 +1034,7 @@ function loop(){
     var beatsLeft=Math.ceil((spb*4-now)/spb);
     countPop.style.display="grid";
     countPop.textContent = beatsLeft>=2 ? String(beatsLeft-1) : "GO!";
+    if(beatsLeft!==game.lastCount){ game.lastCount=beatsLeft; if(actx&&!muted) playTone(actx.currentTime, beatsLeft===1?96:84, "square", 0.12, 0.10, masterGain); }
   } else countPop.style.display="none";
 
   /* ---- draw ---- */
@@ -823,7 +1042,18 @@ function loop(){
   // background
   var bg=ctx2d.createLinearGradient(0,0,0,H);
   bg.addColorStop(0,"#100c1e"); bg.addColorStop(1,"#0a0812");
-  ctx2d.fillStyle=bg; ctx2d.fillRect(0,0,W,H);
+  ctx2d.fillStyle=bg; ctx2d.fillRect(-10,-10,W+20,H+20);
+  // stars + skyline silhouette
+  ctx2d.fillStyle="rgba(255,255,255,0.5)";
+  for(var st=0;st<46;st++){ var sx=(st*97)%W, sy=(st*53)%190; ctx2d.globalAlpha=0.25+0.5*Math.abs(Math.sin(now*1.4+st)); ctx2d.fillRect(sx,sy,2,2); }
+  ctx2d.globalAlpha=1;
+  ctx2d.fillStyle="rgba(24,18,44,0.9)";
+  for(var bl=0;bl<11;bl++){ var bw=34+(bl%3)*10, bh=52+((bl*37)%86); ctx2d.fillRect(bl*42-4,H-bh,bw,bh); }
+  ctx2d.fillStyle="rgba(255,211,25,0.55)";
+  for(var wn=0;wn<34;wn++){ ctx2d.fillRect((wn*61)%W, H-30-((wn*43)%110), 3, 4); }
+  // beat pulse ring on receptors' line
+  var beatPhase=((now/(60/game.track.bpm))%1+1)%1;
+  if(now>0){ ctx2d.fillStyle="rgba(255,255,255,"+(0.16*(1-beatPhase)).toFixed(3)+")"; ctx2d.fillRect(0,hitY-2,W,4); }
   // equalizer bars backdrop (subtle, reacts to step)
   var stepFloat=Math.max(0, now/spb*4);
   ctx2d.globalAlpha=0.10;
@@ -836,6 +1066,7 @@ function loop(){
   // lanes
   for(var L=0;L<4;L++){
     var flashAge=performance.now()-game.laneFlash[L];
+    if(game.held[L]){ ctx2d.fillStyle=hexA(LANE_COLORS[L],0.13); ctx2d.fillRect(L*laneW,0,laneW,H); }
     if(flashAge<140){ ctx2d.fillStyle=hexA(LANE_COLORS[L], 0.20*(1-flashAge/140)); ctx2d.fillRect(L*laneW,0,laneW,H); }
     else if(L%2===1){ ctx2d.fillStyle="rgba(255,255,255,0.025)"; ctx2d.fillRect(L*laneW,0,laneW,H); }
     ctx2d.fillStyle="rgba(255,255,255,0.10)";
@@ -848,12 +1079,22 @@ function loop(){
   // notes
   for(var j=0;j<game.notes.length;j++){
     var note=game.notes[j];
-    if(note.hit || note.missed) continue;
+    if(note.missed) continue;
+    if(note.hit && !(note.hold && !note.holdDone && !note.holdBroken)) continue;
     var dt=note.time-now;
     if(dt>approach) continue;
     if(dt<-0.2) continue;
     var y=hitY - (dt/approach)*hitY;
     var x=note.lane*laneW;
+    if(note.hold && !note.holdDone && !note.holdBroken){
+      var tailY=hitY-((note.time+note.hold-now)/approach)*hitY;
+      ctx2d.save();
+      ctx2d.shadowColor=LANE_COLORS[note.lane]; ctx2d.shadowBlur=12;
+      ctx2d.fillStyle=hexA(LANE_COLORS[note.lane], game.held[note.lane]&&note.hit?0.85:0.45);
+      roundRect(ctx2d,x+laneW/2-13,Math.min(y,tailY),26,Math.abs(y-tailY)+10,12); ctx2d.fill();
+      ctx2d.restore();
+      if(note.hit) continue;
+    }
     var nw=laneW-16, nh=26, nx=x+8, ny=y-nh/2;
     ctx2d.save();
     if(note.gold){
@@ -923,7 +1164,8 @@ $("quitBtn2").addEventListener("click", function(){ pauseOverlay.classList.remov
 $("muteBtn").addEventListener("click", function(){
   muted=!muted;
   $("muteBtn").textContent = muted?"🔇":"🔊";
-  if(masterGain) masterGain.gain.value = muted?0:0.9;
+  if(masterGain) masterGain.gain.value = muted?0:volumeSetting;
+  saveGame();
 });
 
 /* ================= RESULT BUTTONS ================= */
@@ -935,7 +1177,10 @@ $("nextBtn").addEventListener("click", function(){ if(game && game.index<TRACKS.
 var pads=document.querySelectorAll(".pad");
 for(var pi=0; pi<pads.length; pi++){
   (function(pad){
-    pad.addEventListener("pointerdown", function(e){ e.preventDefault(); hitLane(parseInt(pad.getAttribute("data-lane"),10)); });
+    pad.addEventListener("pointerdown", function(e){ e.preventDefault(); try{pad.setPointerCapture(e.pointerId);}catch(err){} hitLane(parseInt(pad.getAttribute("data-lane"),10)); });
+    function release(){ if(game) game.held[parseInt(pad.getAttribute("data-lane"),10)]=false; }
+    pad.addEventListener("pointerup", release);
+    pad.addEventListener("pointercancel", release);
   })(pads[pi]);
 }
 // tap directly on a lane in the stage
@@ -946,7 +1191,29 @@ $("stage").addEventListener("pointerdown", function(e){
   var lane=Math.max(0, Math.min(3, Math.floor(x*4)));
   hitLane(lane);
 });
+$("stage").addEventListener("pointerup", function(){ if(game) game.held=[false,false,false,false]; });
+$("stage").addEventListener("pointercancel", function(){ if(game) game.held=[false,false,false,false]; });
 var KEYMAP={ "d":0,"f":1,"j":2,"k":3, "arrowleft":0,"arrowdown":1,"arrowup":2,"arrowright":3 };
+document.addEventListener("keyup", function(e){
+  var key=e.key.toLowerCase();
+  if(game && (key in KEYMAP)) game.held[KEYMAP[key]]=false;
+});
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden && game && !game.over && !game.paused) pauseGame();
+});
+$("fsBtn").addEventListener("click", function(){
+  try{
+    if(document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }catch(e){}
+});
+$("copyBtn").addEventListener("click", function(){
+  var txt=(game&&game.resultText)||"Lil Retro Beats";
+  var btn=this;
+  function done(){ btn.textContent="Copied ✓"; setTimeout(function(){btn.textContent="Copy score";},1600); }
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(done);
+  else done();
+});
 document.addEventListener("keydown", function(e){
   if(e.repeat) return;
   var key=e.key.toLowerCase();
@@ -960,6 +1227,8 @@ document.addEventListener("keydown", function(e){
 document.addEventListener("touchmove", function(e){ if(gameScreen.style.display==="block") e.preventDefault(); }, {passive:false});
 
 /* ================= INIT ================= */
+loadGame();
+syncSettingsUI();
 renderMenu();
 show("menu");
 })();
