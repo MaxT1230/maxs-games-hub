@@ -27,7 +27,7 @@ if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))
 try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
 })();
 </script>
-
+<!-- /max-app-mode v1 -->
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>Fire Truck Simulator — MAX 11</title>
@@ -132,6 +132,14 @@ h1 .red{color:#ff4638}h1 .blue{color:#3d9bff}
 .swatch.sel{border-color:#fff;box-shadow:0 0 0 2px #ffb020}
 #startBtn{width:100%;margin-top:18px;padding:16px;border:none;border-radius:15px;background:linear-gradient(180deg,#ff5a2a,#d81f14);font-family:"Arial Narrow","HelveticaNeue-CondensedBold",system-ui,sans-serif;font-weight:800;font-size:27px;letter-spacing:1.5px;box-shadow:0 10px 30px rgba(230,51,41,.5)}
 #startBtn:active{transform:scale(.98)}
+#continueBtn{width:100%;margin-top:14px;padding:15px;border:2px solid #6fe3ff;border-radius:15px;background:linear-gradient(180deg,#1f6fff,#0b3fa8);font-family:"Arial Narrow","HelveticaNeue-CondensedBold",system-ui,sans-serif;font-weight:800;font-size:24px;letter-spacing:1.2px;box-shadow:0 10px 30px rgba(31,111,255,.45)}
+#continueBtn:active{transform:scale(.98)}
+#careerLine{font-size:13px;font-weight:700;color:#ffd98f;margin:0 0 4px;line-height:1.4}
+.saveRow{display:flex;gap:7px;margin-top:7px}
+.saveRow input{flex:1;min-width:0;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.3);border-radius:10px;color:#fff;padding:11px;font-size:13px}
+.saveRow button{border:none;border-radius:10px;background:#ffb020;color:#1a1200;font-weight:800;padding:11px 13px;font-size:13.5px;min-height:44px}
+.saveRow button.ghost{background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.35)}
+#saveMsg{font-size:12.5px;color:#8fe3a8;min-height:17px;margin-top:5px;font-weight:700}
 .garageRow{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:11px;padding:7px 10px;margin-top:6px}
 .garageRow .grow{flex:1}.garageRow b{font-size:14px}.garageRow div{font-size:11.5px;opacity:.8}
 .pips{display:flex;gap:3px}.pip{width:15px;height:7px;border-radius:3px;background:rgba(255,255,255,.2)}.pip.on{background:#ffb020}
@@ -207,6 +215,7 @@ input[type=range]{width:130px;accent-color:#e63329;height:32px}
     <h1>Fire Truck<br><span class="red">Simu</span><span class="blue">lator</span></h1>
     <p class="tag">Drive Engine 11 through the city, answer dispatch calls, spray down fires, raise the ladder and rescue people. Finish your shift with the best grade you can.</p>
 
+    <p id="careerLine"></p>
     <div id="loading" style="font-weight:800;color:#ffb020;margin:2px 0 6px">Loading the city…</div>
     <div class="secLab">Mode</div>
     <div class="chips" id="modeChips">
@@ -225,6 +234,7 @@ input[type=range]{width:130px;accent-color:#e63329;height:32px}
       <button class="chip" data-v="elevator">Stuck Elevator</button>
     </div>
 
+    <button id="continueBtn" class="hidden">▶ CONTINUE SHIFT</button>
     <button id="startBtn">▶ START SHIFT</button>
 
     <div class="secLab">Truck paint</div>
@@ -254,6 +264,14 @@ input[type=range]{width:130px;accent-color:#e63329;height:32px}
     <div class="volRow"><span>Mute</span><button class="chip" id="btnMute">🔊 Sound on — tap to mute</button></div>
 
 
+    <div class="volRow"><span>Fullscreen</span><button class="chip" id="btnFull">⛶ Go fullscreen</button></div>
+    <div class="volRow"><span>Vibration</span><button class="chip" id="btnVib">📳 Vibration on</button></div>
+
+    <div class="secLab">Save code — progress autosaves on this device</div>
+    <div class="saveRow"><input id="saveCode" placeholder="Your save code appears here" autocomplete="off"><button id="btnCopyCode">Copy</button></div>
+    <div class="saveRow"><button class="ghost" id="btnShowCode" style="flex:1">Show my code</button><button class="ghost" id="btnImportCode" style="flex:1">Import pasted code</button></div>
+    <div id="saveMsg"></div>
+
     <div class="help">
       <b>Drive:</b> ◀ ▶ steer, GAS / BRAKE pedals (keyboard WASD or arrows).<br>
       <b>WATER:</b> hold near a fire — drag on screen to aim the cannon.<br>
@@ -281,9 +299,11 @@ input[type=range]{width:130px;accent-color:#e63329;height:32px}
       <button class="chip" data-v="high">High</button>
       <button class="chip" data-v="low">Low</button>
     </div>
+    <div class="volRow"><span>Fullscreen</span><button class="chip" id="btnFull2">⛶ Go fullscreen</button></div>
+    <div class="volRow"><span>Vibration</span><button class="chip" id="btnVib2">📳 Vibration on</button></div>
     <button class="bigBtn" id="btnResume">RESUME</button>
     <button class="ghostBtn" id="btnRestart">RESTART SHIFT</button>
-    <button class="ghostBtn" id="btnQuit">BACK TO STATION (MENU)</button>
+    <button class="ghostBtn" id="btnQuit">SAVE &amp; BACK TO STATION</button>
   </div>
 </div>
 
@@ -292,6 +312,7 @@ input[type=range]{width:130px;accent-color:#e63329;height:32px}
     <h2 style="text-align:center">Shift Complete</h2>
     <div id="grade">S</div>
     <div style="text-align:center;opacity:.9" id="gradeText">Chief material.</div>
+    <div style="text-align:center;font-weight:800;color:#ffd98f;margin-top:6px" id="bestLine"></div>
     <div class="statGrid">
       <div class="stat"><b id="stScore">0</b><span>Score</span></div>
       <div class="stat"><b id="stCalls">0</b><span>Calls done</span></div>
@@ -342,6 +363,118 @@ var UPDEF=[
 var input={left:false,right:false,gas:false,brake:false,water:false};
 var truck={pos:new THREE.Vector3(3.4,0,90),yaw:Math.PI,speed:0,steer:0,group:null,wheels:[],frontPivots:[],ladder:null,ladderBase:null,turret:null,nozzle:null,lightR:null,lightB:null,beacon:null,bodyMats:[]};
 var aim={yaw:0,pitch:0.32,manual:0};
+G.career={shifts:0,calls:0,rescued:0,best:0,sGrades:0};
+G.ach={};G.vib=true;G.run=null;
+
+/* ================= AUTOSAVE + SAVE CODES =================
+   Progress (points, upgrades, paints, settings, career, achievements)
+   and any shift in progress autosave to this device. A save code
+   carries the same progress to another device/browser. */
+var SAVE_KEY="fireTruckSimMax11.v1";
+function saveData(){
+  return {v:1,pts:G.pts,up:G.up,paint:G.paint,
+    owned:G.paints.map(function(p){return !!p.owned}),
+    playMode:G.playMode,firstCall:G.firstCall,cam:G.cam,env:G.env,quality:G.quality,
+    vol:AU.vol,sfxVol:AU.sfxVol,muted:AU.muted,vib:G.vib,
+    career:G.career,ach:G.ach,run:G.run};
+}
+function persist(){
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(saveData()))}catch(e){}
+}
+function snapshotRun(){
+  if(G.mode!=="play")return;
+  G.run={playMode:G.playMode,score:G.score,callsDone:G.callsDone,rescued:G.rescued,
+    damage:G.damage,combo:G.combo,shiftLeft:Math.round(G.shiftLeft),elapsed:Math.round(G.elapsed),
+    tank:Math.round(G.tank),x:Math.round(truck.pos.x*10)/10,z:Math.round(truck.pos.z*10)/10,
+    yaw:Math.round(truck.yaw*1000)/1000,siren:G.siren,
+    callType:G.call?G.call.type:null,
+    callIntensity:G.call?Math.round(G.call.intensity):100,
+    callProgress:G.call?Math.round(G.call.progress*100)/100:0,
+    callTimer:Math.round(G.callTimer)};
+  persist();refreshContinue();
+}
+function applySave(d){
+  if(!d||typeof d!=="object")return false;
+  if(typeof d.pts==="number")G.pts=Math.max(0,Math.round(d.pts));
+  if(d.up)["engine","tank","ladder","armor"].forEach(function(k){
+    if(typeof d.up[k]==="number")G.up[k]=clamp(Math.round(d.up[k]),0,3)});
+  if(Array.isArray(d.owned))G.paints.forEach(function(p,i){p.owned=!!d.owned[i]||p.cost===0});
+  if(typeof d.paint==="number"&&G.paints[d.paint]&&G.paints[d.paint].owned)G.paint=d.paint;
+  if(d.playMode==="shift"||d.playMode==="free")G.playMode=d.playMode;
+  if(typeof d.firstCall==="string")G.firstCall=d.firstCall;
+  if(["chase","cockpit","top"].indexOf(d.cam)>=0)G.cam=d.cam;
+  if(["day","sunset","night","rain"].indexOf(d.env)>=0)G.env=d.env;
+  if(["auto","high","low"].indexOf(d.quality)>=0)G.quality=d.quality;
+  if(typeof d.vol==="number")AU.vol=clamp(d.vol,0,1);
+  if(typeof d.sfxVol==="number")AU.sfxVol=clamp(d.sfxVol,0,1);
+  AU.muted=!!d.muted;G.vib=d.vib!==false;
+  if(d.career)["shifts","calls","rescued","best","sGrades"].forEach(function(k){
+    if(typeof d.career[k]==="number")G.career[k]=Math.max(0,Math.round(d.career[k]))});
+  if(d.ach&&typeof d.ach==="object")G.ach=d.ach;
+  G.run=(d.run&&typeof d.run==="object"&&(d.run.playMode==="shift"||d.run.playMode==="free"))?d.run:null;
+  G.tankMax=100+G.up.tank*35;G.tank=G.tankMax;
+  return true;
+}
+function loadSave(){
+  try{var raw=localStorage.getItem(SAVE_KEY);if(raw)applySave(JSON.parse(raw))}catch(e){}
+}
+function makeSaveCode(){
+  try{return "FT11-"+btoa(unescape(encodeURIComponent(JSON.stringify(saveData()))))}catch(e){return ""}
+}
+function importSaveCode(code){
+  try{
+    code=String(code||"").trim();
+    if(code.indexOf("FT11-")===0)code=code.slice(5);
+    var d=JSON.parse(decodeURIComponent(escape(atob(code))));
+    if(!applySave(d))return false;
+    persist();syncAllUI();
+    if(G.ready){applyPaint();applyEnv(G.env);applyQuality()}
+    return true;
+  }catch(e){return false}
+}
+function refreshContinue(){
+  var b=$("continueBtn");if(!b)return;
+  if(G.run){
+    b.classList.remove("hidden");
+    b.textContent="▶ CONTINUE "+(G.run.playMode==="shift"?"SHIFT — "+fmtTime(G.run.shiftLeft)+" LEFT":"FREE ROAM")+
+      " • "+(G.run.score||0).toLocaleString()+" PTS • "+(G.run.callsDone||0)+" CALLS";
+  }else b.classList.add("hidden");
+  var c=G.career,cl=$("careerLine");
+  if(cl)cl.textContent=c.shifts||c.calls?
+    "🏆 Career: "+c.calls+" calls • "+c.rescued+" rescued • best shift "+c.best.toLocaleString()+
+    (c.sGrades?" • "+c.sGrades+"× S grade":"")+" • "+c.shifts+" shifts":"";
+}
+function syncAllUI(){
+  syncChips("modeChips",G.playMode);syncChips("callChips",G.firstCall);
+  syncChips("camChips",G.cam);syncChips("camChips2",G.cam);
+  syncChips("envChips",G.env);syncChips("qualChips",G.quality);
+  $("startBtn").textContent=G.playMode==="shift"?"▶ START SHIFT":"▶ START FREE ROAM";
+  ["volMaster","volMaster2"].forEach(function(id){$(id).value=Math.round(AU.vol*100)});
+  ["volSfx","volSfx2"].forEach(function(id){$(id).value=Math.round(AU.sfxVol*100)});
+  syncMuteBtns();syncVibBtns();updateGarage();renderPaints();refreshContinue();
+}
+function buzz(ms){if(G.vib&&navigator.vibrate)try{navigator.vibrate(ms||35)}catch(e){}}
+function syncVibBtns(){
+  ["btnVib","btnVib2"].forEach(function(id){var b=$(id);
+    if(b)b.textContent=G.vib?"📳 Vibration on":"📴 Vibration off"});
+}
+var wakeLock=null;
+function grabWakeLock(){
+  try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){wakeLock=w}).catch(function(){})}catch(e){}
+}
+function goFullscreen(){
+  try{
+    if(document.fullscreenElement){document.exitFullscreen();return}
+    var el=document.documentElement;
+    if(el.requestFullscreen)el.requestFullscreen().catch(function(){});
+  }catch(e){}
+}
+var ACHDEF={first:"First Call Done",five:"5 Calls in a Shift",sgrade:"S-Grade Shift",
+  rescue10:"10 People Rescued",clean:"Clean Shift — No Damage",rich:"5,000 Career Points Banked"};
+function unlockAch(k){
+  if(G.ach[k])return;G.ach[k]=1;persist();
+  toast("🏅 ACHIEVEMENT: "+ACHDEF[k].toUpperCase(),3000);beep(880,.2,"triangle",.16);beep(1318,.3,"triangle",.16,.14);
+}
 
 /* ================= AUDIO =================
    All procedural Web Audio — no audio files.
@@ -380,7 +513,7 @@ function syncMuteBtns(){
     var b=$(id);if(b)b.textContent=AU.muted?"🔇 Sound off — tap to unmute":"🔊 Sound on — tap to mute";
   });
 }
-function setMuted(m){AU.muted=m;applyMaster();syncMuteBtns()}
+function setMuted(m){AU.muted=m;applyMaster();syncMuteBtns();persist()}
 
 function initAudio(){
   if(AU.ctx){if(AU.ctx.state==="suspended")AU.ctx.resume();return}
@@ -1641,7 +1774,8 @@ function completeCall(success,note){
   var base=success?{building:500,car:350,rescue:550,cat:300,gas:400,elevator:380}[call.type]:120;
   var pts=Math.round((base+(success?timeBonus:0))*G.combo);
   G.score+=pts;G.pts+=pts;
-  if(success){G.callsDone++;G.combo=Math.min(2.5,G.combo+0.25)}
+  if(success){G.callsDone++;G.career.calls++;G.combo=Math.min(2.5,G.combo+0.25);
+    unlockAch("first");if(G.callsDone>=5)unlockAch("five");buzz(45)}
   else G.combo=1;
   toast(success?(note||"CALL COMPLETE")+"  +"+pts:(note||"CALL LOST")+"  +"+pts);
   if(success)sfxSuccess();else sfxFail();
@@ -1653,7 +1787,8 @@ function completeCall(success,note){
   }
   clearCall();
   G.nextCallIn=G.mode==="play"?3.2:0;
-  updateObjective();updateGarage();
+  if(G.pts>=5000)unlockAch("rich");
+  updateObjective();updateGarage();snapshotRun();
 }
 </script>
 <script>
@@ -1795,7 +1930,7 @@ function updateTruck(dt){
           G.damage+=dmg;G.score=Math.max(0,G.score-dmg*2);
           G.shake=Math.min(0.7,Math.abs(truck.speed)*0.03);
           sfxThud(Math.abs(truck.speed)*0.02);
-          toast("CRASH! -"+(dmg*2)+" pts",1500);
+          toast("CRASH! -"+(dmg*2)+" pts",1500);buzz(70);
           crashCooldown=0.9;
           for(var s=0;s<14;s++)sparkPS.spawn(cx,1.2,cz,rand(-4,4),rand(1,5),rand(-4,4),rand(.3,.8),1,.75,.3);
         }
@@ -1809,7 +1944,7 @@ function updateTruck(dt){
     if(d<3.6&&Math.abs(truck.speed)>3&&crashCooldown<=0){
       var dmg2=Math.round(Math.abs(truck.speed)*(1.3-G.up.armor*0.3));
       G.damage+=dmg2;G.score=Math.max(0,G.score-dmg2*2);
-      G.shake=0.45;sfxThud(0.3);toast("YOU HIT A CAR! -"+(dmg2*2),1600);
+      G.shake=0.45;sfxThud(0.3);toast("YOU HIT A CAR! -"+(dmg2*2),1600);buzz(70);
       crashCooldown=1;truck.speed*=0.3;car.speed=0;
     }
   });
@@ -2025,7 +2160,7 @@ function updateCall(dt){
         }
       }
       if(call.progress>=1){
-        G.rescued++;
+        G.rescued++;G.career.rescued++;if(G.career.rescued>=10)unlockAch('rescue10');
         completeCall(true,call.type==="cat"?"CAT RESCUED! 🐱":"RESCUED! 🎉");
         return;
       }
@@ -2050,7 +2185,7 @@ function updateCall(dt){
         call.person.userData.arms[0].rotation.x=sw;call.person.userData.arms[1].rotation.x=-sw;
       }
     }
-    if(call.progress>=1){G.rescued++;completeCall(true,"PASSENGER FREE! 🎉");return}
+    if(call.progress>=1){G.rescued++;G.career.rescued++;if(G.career.rescued>=10)unlockAch('rescue10');completeCall(true,"PASSENGER FREE! 🎉");return}
   }
   // objective bar
   var bar=$("objBar");
@@ -2269,8 +2404,8 @@ function startShift(){
   if(!G.ready){G.pendingStart=true;toast("LOADING CITY…",1600);return}
   G.score=0;G.callsDone=0;G.rescued=0;G.damage=0;G.combo=1;
   G.shiftLeft=300;G.elapsed=0;G.tankMax=100+G.up.tank*35;G.tank=G.tankMax;
-  G.mode="play";G.paused=false;
-  resetTruck();clearCall();setGps(false);
+  G.mode="play";G.paused=false;G.run=null;
+  resetTruck();clearCall();setGps(false);grabWakeLock();
   $("menu").classList.add("hidden");
   $("endMenu").classList.add("hidden");
   $("pauseMenu").classList.add("hidden");
@@ -2279,9 +2414,49 @@ function startShift(){
   sfxEngineStart();
   newCall(G.firstCall);
   toast(G.playMode==="shift"?"SHIFT START — 5:00 ON THE CLOCK":"FREE ROAM — ANSWER CALLS OR CRUISE",2600);
+  snapshotRun();
+}
+function continueShift(){
+  initAudio();
+  if(!G.ready){G.pendingContinue=true;toast("LOADING CITY…",1600);return}
+  var r=G.run;if(!r){startShift();return}
+  G.playMode=r.playMode;syncChips("modeChips",G.playMode);
+  G.score=r.score||0;G.callsDone=r.callsDone||0;G.rescued=r.rescued||0;
+  G.damage=r.damage||0;G.combo=r.combo||1;
+  G.shiftLeft=r.playMode==="shift"?clamp(r.shiftLeft||300,1,300):300;
+  G.elapsed=r.elapsed||0;G.tankMax=100+G.up.tank*35;
+  G.tank=clamp(typeof r.tank==="number"?r.tank:G.tankMax,0,G.tankMax);
+  G.mode="play";G.paused=false;
+  resetTruck();clearCall();setGps(false);grabWakeLock();
+  if(typeof r.x==="number"&&typeof r.z==="number"){
+    truck.pos.set(clamp(r.x,-124,124),0,clamp(r.z,-124,124));
+    truck.yaw=typeof r.yaw==="number"?r.yaw:Math.PI;truck.speed=0;
+    truck.group.position.copy(truck.pos);truck.group.rotation.y=truck.yaw;
+    updateCamera.head=truck.yaw;
+    camPos.set(truck.pos.x-Math.sin(truck.yaw)*15,7.4,truck.pos.z-Math.cos(truck.yaw)*15);
+  }
+  $("menu").classList.add("hidden");
+  $("endMenu").classList.add("hidden");
+  $("pauseMenu").classList.add("hidden");
+  $("hud").classList.add("on");
+  setSiren(r.siren!==false);
+  sfxEngineStart();
+  newCall(r.callType||"random");
+  if(G.call){
+    if(typeof r.callIntensity==="number"&&G.call.intensity>0)
+      G.call.intensity=clamp(r.callIntensity,1,100);
+    if(typeof r.callProgress==="number")G.call.progress=clamp(r.callProgress,0,0.98);
+    G.callTimer=r.callTimer||0;
+  }
+  toast("SHIFT RESTORED — BACK ON THE JOB 🚒",2600);
+  snapshotRun();
 }
 function endShift(){
   G.mode="end";setSiren(false);sfxHornStop();sfxEngineStop();setGps(false);clearCall();
+  G.career.shifts++;
+  var isBest=G.score>G.career.best;
+  if(isBest)G.career.best=G.score;
+  G.run=null;
   var s=G.score,grade=s>=2400?"S":s>=1700?"A":s>=1100?"B":s>=600?"C":"D";
   $("grade").textContent=grade;
   $("gradeText").textContent={S:"Chief material. The city is safe with you.",
@@ -2291,21 +2466,27 @@ function endShift(){
   $("stCalls").textContent=G.callsDone;
   $("stRescue").textContent=G.rescued;
   $("stDamage").textContent=G.damage;
+  if(grade==="S"){G.career.sGrades++;unlockAch("sgrade")}
+  if(G.damage===0&&G.callsDone>0)unlockAch("clean");
+  $("bestLine").textContent=(isBest?"⭐ NEW BEST SHIFT! ":"Best shift: ")+
+    G.career.best.toLocaleString()+" • Career: "+G.career.calls+" calls, "+G.career.rescued+" rescued";
   $("endMenu").classList.remove("hidden");
-  sfxSuccess();
+  persist();refreshContinue();
+  sfxSuccess();buzz(60);
 }
 function quitToMenu(){
+  snapshotRun();
   G.mode="menu";G.paused=false;setSiren(false);sfxHornStop();sfxEngineStop();setGps(false);clearCall();
   resetTruck();
   $("hud").classList.remove("on");
   $("pauseMenu").classList.add("hidden");
   $("endMenu").classList.add("hidden");
   $("menu").classList.remove("hidden");
-  updateGarage();renderPaints();
+  updateGarage();renderPaints();refreshContinue();
 }
 function setPaused(on){
   if(G.mode!=="play")return;
-  G.paused=on;if(on)sfxHornStop();
+  G.paused=on;if(on){sfxHornStop();snapshotRun()}
   $("pauseMenu").classList.toggle("hidden",!on);
 }
 function setSiren(on){
@@ -2320,7 +2501,7 @@ function setGps(on){
 }
 function cycleCam(){
   var order=["chase","cockpit","top"];
-  G.cam=order[(order.indexOf(G.cam)+1)%3];
+  G.cam=order[(order.indexOf(G.cam)+1)%3];persist();
   syncChips("camChips",G.cam);syncChips("camChips2",G.cam);
   toast("CAMERA: "+G.cam.toUpperCase(),1200);
 }
@@ -2344,7 +2525,7 @@ function updateGarage(){
       btn.onclick=function(){
         initAudio();
         if(G.pts<upCost(lv))return;
-        G.pts-=upCost(lv);G.up[def.k]++;
+        G.pts-=upCost(lv);G.up[def.k]++;persist();
         if(def.k==="tank"){G.tankMax=100+G.up.tank*35;G.tank=G.tankMax}
         beep(784,.16,"triangle",.16);beep(1174,.22,"triangle",.16,.1);
         updateGarage();
@@ -2365,9 +2546,9 @@ function renderPaints(){
       initAudio();
       if(!p.owned){
         if(G.pts<p.cost){toast("NEED "+p.cost+" PTS FOR "+p.name.toUpperCase(),1800);return}
-        G.pts-=p.cost;p.owned=true;updateGarage();
+        G.pts-=p.cost;p.owned=true;updateGarage();persist();
       }
-      G.paint=i;applyPaint();renderPaints();
+      G.paint=i;applyPaint();renderPaints();persist();
       beep(659,.14,"triangle",.14);
     };
     row.appendChild(b);
@@ -2383,7 +2564,7 @@ function chipGroup(id,fn){
   var el=$(id);
   Array.prototype.forEach.call(el.children,function(ch){
     ch.addEventListener("click",function(){
-      initAudio();syncChips(id,ch.dataset.v);fn(ch.dataset.v);
+      initAudio();syncChips(id,ch.dataset.v);fn(ch.dataset.v);persist();
     });
   });
 }
@@ -2469,12 +2650,43 @@ function bindControls(){
   $("btnAgain").addEventListener("click",function(){startShift()});
   $("btnEndMenu").addEventListener("click",function(){quitToMenu()});
   $("startBtn").addEventListener("click",function(){startShift()});
+  $("continueBtn").addEventListener("click",function(){continueShift()});
+  ["btnFull","btnFull2"].forEach(function(id){$(id).addEventListener("click",function(){initAudio();goFullscreen()})});
+  ["btnVib","btnVib2"].forEach(function(id){$(id).addEventListener("click",function(){
+    initAudio();G.vib=!G.vib;syncVibBtns();persist();if(G.vib)buzz(45);
+    toast(G.vib?"📳 VIBRATION ON":"📴 VIBRATION OFF",1100)})});
+  $("btnShowCode").addEventListener("click",function(){
+    initAudio();persist();
+    $("saveCode").value=makeSaveCode();
+    $("saveMsg").textContent="Code ready — copy it somewhere safe. It carries points, upgrades, paints, career and any shift in progress.";
+  });
+  $("btnCopyCode").addEventListener("click",function(){
+    initAudio();persist();
+    var code=makeSaveCode();$("saveCode").value=code;
+    var done=function(){$("saveMsg").textContent="✅ Save code copied!"};
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(code).then(done,function(){$("saveCode").select();$("saveMsg").textContent="Code selected — copy it now."});
+    else{$("saveCode").select();try{document.execCommand("copy");done()}catch(e){$("saveMsg").textContent="Code selected — copy it now."}}
+  });
+  $("btnImportCode").addEventListener("click",function(){
+    initAudio();
+    if(importSaveCode($("saveCode").value)){
+      $("saveMsg").textContent="✅ Save imported — progress restored!";
+      toast("SAVE IMPORTED 🚒",2200);sfxSuccess();
+    }else $("saveMsg").textContent="⚠️ That code didn't work — paste the full FT11- code and try again.";
+  });
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden){snapshotRun();persist();
+      if(G.mode==="play"&&!G.paused)setPaused(true);}
+    else if(G.mode==="play")grabWakeLock();
+  });
+  addEventListener("pagehide",function(){snapshotRun();persist()});
   chipGroup("modeChips",function(v){G.playMode=v;
     $("startBtn").textContent=v==="shift"?"▶ START SHIFT":"▶ START FREE ROAM"});
   chipGroup("callChips",function(v){G.firstCall=v});
   chipGroup("camChips",function(v){G.cam=v;syncChips("camChips2",v)});
   chipGroup("camChips2",function(v){G.cam=v;syncChips("camChips",v)});
-  chipGroup("envChips",function(v){applyEnv(v)});
+  chipGroup("envChips",function(v){G.env=v;applyEnv(v)});
   chipGroup("qualChips",function(v){G.quality=v;applyQuality()});
   ["btnMute","btnMute2"].forEach(function(id){$(id).addEventListener("click",function(){initAudio();setMuted(!AU.muted);if(!AU.muted)sfxRadioChirp()})});
   [["volMaster","volMaster2"],["volSfx","volSfx2"]].forEach(function(pair,idx){
@@ -2484,7 +2696,7 @@ function bindControls(){
         initAudio();
         if(idx===0){AU.vol=v;if(v>0&&AU.muted)setMuted(false);applyMaster()}
         else{AU.sfxVol=v;applySfx()}
-        $(pair[0]).value=this.value;$(pair[1]).value=this.value;
+        $(pair[0]).value=this.value;$(pair[1]).value=this.value;persist();
       });
     });
   });
@@ -2556,17 +2768,20 @@ buildTruck();
 buildTraffic();
 buildPeds();
 resetTruck();
+applyPaint();
 applyEnv(G.env);
+applyQuality();
 updateObjective();
 window.__game={G:G,truck:truck,input:input};
 G.ready=true;
 var ld=$("loading");if(ld)ld.style.display="none";
 requestAnimationFrame(loop);
-if(G.pendingStart){G.pendingStart=false;startShift()}
+if(G.pendingContinue){G.pendingContinue=false;continueShift()}
+else if(G.pendingStart){G.pendingStart=false;startShift()}
 }
-updateGarage();
-renderPaints();
+loadSave();
 bindControls();
+syncAllUI();
 setTimeout(initGame,40);
 
 var lastT=performance.now(),frameEMA=16,adaptTimer=0;
@@ -2592,6 +2807,8 @@ function loop(now){
       updatePeds(dt);
       if(G.mode==="play"){
         G.elapsed+=dt;
+        G.saveTick=(G.saveTick||0)+dt;
+        if(G.saveTick>2){G.saveTick=0;snapshotRun()}
         if(G.playMode==="shift"){
           G.shiftLeft-=dt;
           if(G.shiftLeft<=0){G.shiftLeft=0;endShift()}
