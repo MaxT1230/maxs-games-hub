@@ -11,7 +11,7 @@
 <title>Helicopter Rescue</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#0a1626;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;color:#fff;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a1626;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;color:#fff;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #gl{position:fixed;inset:0;display:block;touch-action:none}
 button{font-family:inherit;cursor:pointer;border:0;color:#fff;min-height:36px}
 .hidden{display:none!important}
@@ -32,7 +32,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:#fff;min-height:36px}
 #hullFill{background:linear-gradient(90deg,#2ec4b6,#7bf1a8)}
 #mapBox{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:8px;padding:6px;text-align:center}
 #minimap{display:block;width:clamp(84px,16vmin,128px);height:clamp(84px,16vmin,128px);border-radius:10px}
-#pauseBtn{pointer-events:auto;margin-top:6px;width:100%;background:rgba(255,255,255,.14);border-radius:10px;font-weight:900;font-size:15px;padding:7px 0}
+#pauseBtn{pointer-events:auto;margin-top:6px;width:100%;min-height:46px;background:rgba(255,255,255,.14);border-radius:10px;font-weight:900;font-size:15px;padding:10px 0}
 #radio{position:absolute;left:50%;bottom:calc(24vmin + 18px);transform:translateX(-50%);max-width:88vw;padding:8px 16px;border-radius:999px;background:rgba(6,18,34,.78);border:1px solid rgba(255,209,102,.55);font-weight:700;font-size:clamp(13px,2.2vmin,16px);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
 #radio.show{opacity:1}
 #altBox{position:absolute;right:8px;top:calc(16vmin + 64px);padding:6px 10px;font-weight:800;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
@@ -40,7 +40,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:#fff;min-height:36px}
 /* controls */
 #stickZone{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(12px + var(--bottom-padding,0px) + env(safe-area-inset-bottom,0px));pointer-events:auto;text-align:center}
 #turnRow{display:flex;gap:8px;justify-content:center;margin-bottom:8px}
-.turnBtn{width:56px;height:48px;border-radius:14px;background:rgba(10,30,55,.8);border:1px solid rgba(140,200,255,.5);font-size:20px;font-weight:900}
+.turnBtn{width:66px;height:56px;border-radius:14px;background:rgba(10,30,55,.8);border:1px solid rgba(140,200,255,.5);font-size:20px;font-weight:900}
 .turnBtn:active,.bigBtn:active{background:rgba(22,119,255,.85)}
 #stick{width:clamp(118px,24vmin,158px);height:clamp(118px,24vmin,158px);border-radius:50%;background:radial-gradient(circle at 50% 42%,rgba(90,160,230,.35),rgba(8,24,46,.82) 70%);border:2px solid rgba(150,205,255,.55);position:relative;touch-action:none;margin:0 auto}
 #nub{position:absolute;left:50%;top:50%;width:44%;height:44%;border-radius:50%;background:radial-gradient(circle at 38% 32%,#7cc0ff,#1677ff 65%,#0b4fa8);border:2px solid rgba(255,255,255,.75);transform:translate(-50%,-50%);box-shadow:0 6px 16px rgba(0,0,0,.45);pointer-events:none}
@@ -113,7 +113,7 @@ textarea{width:100%;min-height:56px;border-radius:10px;border:1px solid rgba(140
 }
 @media (orientation:landscape) and (max-height:520px){
  #stick{width:104px;height:104px}.bigBtn{height:56px;width:84px}
- .turnBtn{height:40px;width:48px}
+ .turnBtn{height:46px;width:58px}
  #minimap{width:76px;height:76px}
  #radio{bottom:150px}
 }
@@ -264,27 +264,33 @@ function fmtTime(s){s=Math.floor(s);return Math.floor(s/60)+':'+('0'+(s%60)).sli
 /* ================= SAVE ================= */
 var SAVE_KEY='helicopterRescueSaveV1';
 var S={coins:150,upg:{engine:0,winch:0,tank:0,armor:0},stars:{},best:{},mission:0,weather:'day',vol:80,fx:80,muted:false,run:null,ts:0};
+var idb=null,lastIdbWrite=0,idbPending=false;
+function writeIdb(){
+  if(!idb)return;
+  lastIdbWrite=Date.now();idbPending=false;
+  try{idb.transaction('kv','readwrite').objectStore('kv').put(JSON.stringify(S),'save');}catch(e){}
+}
 function saveGame(){
   S.ts=Date.now();
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}
-  try{
-    var req=indexedDB.open('helicopterRescueDB',1);
-    req.onupgradeneeded=function(){req.result.createObjectStore('kv');};
-    req.onsuccess=function(){try{var tx=req.result.transaction('kv','readwrite');tx.objectStore('kv').put(JSON.stringify(S),'save');}catch(e){}};
-  }catch(e){}
+  if(Date.now()-lastIdbWrite>4000)writeIdb();
+  else if(!idbPending){idbPending=true;setTimeout(writeIdb,4100);}
 }
 function applySave(o){
   if(!o||typeof o!=='object')return false;
-  S.coins=+o.coins||0; S.upg=Object.assign({engine:0,winch:0,tank:0,armor:0},o.upg||{});
+  S.coins=Math.max(0,+o.coins||0);
+  S.upg=Object.assign({engine:0,winch:0,tank:0,armor:0},o.upg||{});
+  ['engine','winch','tank','armor'].forEach(function(k){S.upg[k]=clamp(Math.floor(+S.upg[k]||0),0,5);});
   S.stars=o.stars||{};S.best=o.best||{};S.mission=clamp(+o.mission||0,0,5);
-  S.weather=o.weather||'day';S.vol=o.vol==null?80:o.vol;S.fx=o.fx==null?80:o.fx;S.muted=!!o.muted;
+  S.weather=['day','sunset','night','rain','storm'].indexOf(o.weather)>=0?o.weather:'day';
+  S.vol=clamp(o.vol==null?80:+o.vol||0,0,100);S.fx=clamp(o.fx==null?80:+o.fx||0,0,100);S.muted=!!o.muted;
   S.run=o.run||null;S.ts=o.ts||0;return true;
 }
 try{var raw=localStorage.getItem(SAVE_KEY);if(raw)applySave(JSON.parse(raw));}catch(e){}
 try{
   var rq=indexedDB.open('helicopterRescueDB',1);
   rq.onupgradeneeded=function(){rq.result.createObjectStore('kv');};
-  rq.onsuccess=function(){try{var g=rq.result.transaction('kv').objectStore('kv').get('save');
+  rq.onsuccess=function(){idb=rq.result;try{var g=rq.result.transaction('kv').objectStore('kv').get('save');
     g.onsuccess=function(){if(g.result){try{var o=JSON.parse(g.result);if((o.ts||0)>S.ts){applySave(o);refreshMenu();}}catch(e){}}}}catch(e){}};
 }catch(e){}
 function saveCode(){
@@ -727,7 +733,7 @@ function updateAudio(dt){
 
 /* ================= WORLD DATA ================= */
 var BASE={x:-145,z:125,y:0},HOSP={x:75,z:-55,y:44};
-var buildings=[],mountains=[{x:-30,z:-185,r:62,h:60},{x:70,z:-200,r:70,h:72},{x:-130,z:-195,r:58,h:52},{x:160,z:-175,r:55,h:46}];
+var buildings=[],buildingMats=[],mountains=[{x:-30,z:-185,r:62,h:60},{x:70,z:-200,r:70,h:72},{x:-130,z:-195,r:58,h:52},{x:160,z:-175,r:55,h:46}];
 var MISSIONS=[
  {name:'Rooftop Rescue',desc:'Winch a stranded worker off a roof, land at the hospital.',weather:'day',par:150},
  {name:'Coast Rescue',desc:'A sailor is stranded on a boat. Winch them up, hospital drop-off.',weather:'sunset',par:170},
@@ -759,7 +765,8 @@ var hemi=new THREE.HemisphereLight(0xcfe8ff,0x4a6b4a,.95);scene.add(hemi);
 var sun=new THREE.DirectionalLight(0xfff2d8,2.2);
 sun.position.set(120,180,60);sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);
-sun.shadow.camera.left=-160;sun.shadow.camera.right=160;sun.shadow.camera.top=160;sun.shadow.camera.bottom=-160;
+sun.shadow.camera.left=-95;sun.shadow.camera.right=95;sun.shadow.camera.top=95;sun.shadow.camera.bottom=-95;
+sun.shadow.bias=-0.0004;sun.shadow.normalBias=1.6;
 sun.shadow.camera.far=520;scene.add(sun);scene.add(sun.target);
 function resize(){
   var w=window.innerWidth,h=window.innerHeight;
@@ -807,7 +814,8 @@ for(var ri=-2;ri<=2;ri++){
 var bTex=[windowTexture('#9aa7b4',.25),windowTexture('#b8a58e',.2),windowTexture('#7e93a8',.3),windowTexture('#a89bb0',.22)];
 var rngSeed=7;function rnd(){rngSeed=(rngSeed*16807)%2147483647;return rngSeed/2147483647;}
 function addBuilding(x,z,w,d,h,texI){
-  var m=new THREE.MeshStandardMaterial({map:bTex[texI%4],roughness:.8});
+  var m=new THREE.MeshStandardMaterial({map:bTex[texI%4],roughness:.8,emissive:0xffdf9e,emissiveMap:bTex[texI%4],emissiveIntensity:.06});
+  buildingMats.push(m);
   var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
   b.position.set(x,h/2+.6,z);b.castShadow=true;b.receiveShadow=true;scene.add(b);
   box(w+1.2,1,d+1.2,0x4c5560,x,h+1,z);
@@ -929,6 +937,26 @@ function dotTexture(){
 var dotTex=dotTexture();
 var rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xaed6f5,size:.8,map:dotTex,transparent:true,opacity:.75,depthWrite:false}));
 rain.visible=false;scene.add(rain);
+
+/* stars (night) */
+var stars=(function(){
+  var n=700,pos=new Float32Array(n*3);
+  for(var i=0;i<n;i++){
+    var a=Math.random()*Math.PI*2,e=Math.random()*Math.PI*.46+.06,r=760;
+    pos[i*3]=Math.cos(a)*Math.cos(e)*r;pos[i*3+1]=Math.sin(e)*r;pos[i*3+2]=Math.sin(a)*Math.cos(e)*r;
+  }
+  var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  var pts=new THREE.Points(g,new THREE.PointsMaterial({color:0xdceeff,size:2.2,sizeAttenuation:false,map:dotTex,transparent:true,opacity:.9,depthWrite:false,fog:false}));
+  pts.visible=false;scene.add(pts);return pts;
+})();
+/* shoreline foam */
+var foam=new THREE.Mesh(new THREE.PlaneGeometry(7,760),
+  new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false}));
+foam.rotation.x=-Math.PI/2;foam.position.set(146,.42,0);scene.add(foam);
+/* rotor wash disc under the heli when low */
+var wash=new THREE.Mesh(new THREE.RingGeometry(4,11,28),
+  new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
+wash.rotation.x=-Math.PI/2;scene.add(wash);
 
 /* ================= HELICOPTER ================= */
 var heli=new THREE.Group();scene.add(heli);
@@ -1117,7 +1145,13 @@ function buildSteps(mi){
   return steps;
 }
 function clearDyn(){
-  while(dynGroup.children.length)dynGroup.remove(dynGroup.children[0]);
+  while(dynGroup.children.length){
+    var o=dynGroup.children[0];dynGroup.remove(o);
+    o.traverse(function(n){
+      if(n.geometry)n.geometry.dispose();
+      if(n.material){(Array.isArray(n.material)?n.material:[n.material]).forEach(function(m){m.dispose();});}
+    });
+  }
 }
 function startMission(mi,restore){
   clearDyn();
@@ -1132,7 +1166,7 @@ function startMission(mi,restore){
     R.step=clamp(r.step||0,0,steps.length-1);R.time=r.time||0;R.score=r.score||0;
     R.fuel=clamp(r.fuel==null?maxFuel():r.fuel,5,maxFuel());
     R.hull=clamp(r.hull==null?maxHull():r.hull,5,maxHull());
-    R.aboard=r.aboard||0;R.bucketFull=!!r.bucketFull;R.rescues=r.rescues||0;
+    R.aboard=r.aboard||0;R.bucketFull=!!r.bucketFull;R.bucketOut=!!r.bucketOut||R.bucketFull;R.rescues=r.rescues||0;
     if(r.pos)heliPos.set(r.pos[0],r.pos[1],r.pos[2]);
     heading=r.heading||.6;R.landed=false;
     /* hide people/fires already completed */
@@ -1159,7 +1193,7 @@ function startMission(mi,restore){
 function saveRun(){
   if(R&&!R.over){
     S.run={mi:R.mi,step:R.step,time:R.time,score:R.score,fuel:R.fuel,hull:R.hull,
-      aboard:R.aboard,bucketFull:R.bucketFull,rescues:R.rescues,
+      aboard:R.aboard,bucketFull:R.bucketFull,bucketOut:R.bucketOut,rescues:R.rescues,
       pos:[heliPos.x,heliPos.y,heliPos.z],heading:heading};
   }
   saveGame();
@@ -1245,6 +1279,9 @@ function applyWeather(w){
   scene.fog.near=w==='storm'?110:180;scene.fog.far=w==='storm'?380:520;
   sun.intensity=cfg.sun;sun.color.setHex(cfg.sunC);sun.position.set(cfg.sunPos[0],cfg.sunPos[1],cfg.sunPos[2]);
   hemi.intensity=cfg.hemi;rain.visible=cfg.rain;searchCone.visible=cfg.search;
+  var glow=(w==='night'||w==='storm')?.85:(w==='sunset'||w==='rain')?.38:.06;
+  buildingMats.forEach(function(m){m.emissiveIntensity=glow;});
+  if(typeof stars!=='undefined')stars.visible=(w==='night');
   renderer.toneMappingExposure=cfg.exp;
   clouds.forEach(function(c){c.children.forEach(function(s){
     s.material.color.setHex(w==='night'||w==='storm'?0x3d4c5e:(w==='sunset'?0xffd9b8:0xffffff));
@@ -1329,10 +1366,12 @@ function updateHud(){
   var ready=false;
   if(st){
     var p=objectivePos(),d=dist2d(heliPos.x,heliPos.z,p.x,p.z);
+    beacon.position.set(p.x,p.y+45,p.z);
+    beaconRing.position.set(p.x,p.y+1.2,p.z);
     $('distTxt').textContent=Math.round(d)+' m';
     var bearing=Math.atan2(p.x-heliPos.x,p.z-heliPos.z);
     var rel=bearing-heading;
-    $('arrow').style.transform='rotate('+(-rel*180/Math.PI-90+180)+'deg)';
+    $('arrow').style.transform='rotate('+(-rel*180/Math.PI-90)+'deg)';
     if((st.type==='winch'||st.type==='pickupCrate')&&d<winchRange())ready=true;
     if(st.type==='fill'&&overWater()&&heliPos.y<24)ready=true;
     if(st.type==='dropWater'&&R.bucketFull&&d<26)ready=true;
@@ -1387,7 +1426,8 @@ function stickMove(e){
   var dx=(e.clientX-(r.left+r.width/2))/(r.width/2);
   var dy=(e.clientY-(r.top+r.height/2))/(r.height/2);
   var len=Math.sqrt(dx*dx+dy*dy);
-  if(len>1){dx/=len;dy/=len;}
+  if(len>1){dx/=len;dy/=len;len=1;}
+  if(len<.09){dx=0;dy=0;}
   stick.x=dx;stick.y=dy;
   nub.style.transform='translate(calc(-50% + '+(dx*r.width*.3)+'px),calc(-50% + '+(dy*r.height*.3)+'px))';
 }
@@ -1397,13 +1437,25 @@ function stickEnd(e){if(e.pointerId!==stickId)return;stick.active=false;stick.x=
 stickEl.addEventListener('pointerup',stickEnd);stickEl.addEventListener('pointercancel',stickEnd);
 window.addEventListener('keydown',function(e){
   keys[e.key.toLowerCase()]=true;initAudio();
-  if(e.key===' '){e.preventDefault();hold.up=true;}
+  if(e.key===' '||e.key.indexOf('Arrow')===0)e.preventDefault();
+  if(e.key===' ')hold.up=true;
   if(e.key==='Shift')hold.down=true;
+  if(e.repeat)return;
   if(e.key.toLowerCase()==='e')pressWinch();
   if(e.key.toLowerCase()==='q')pressWater();
   if(e.key.toLowerCase()==='p'||e.key==='Escape')togglePause();
   if(e.key.toLowerCase()==='m'){initAudio();setMuted(!S.muted);}
 });
+function resetInputs(){
+  keys={};hold.up=hold.down=hold.left=hold.right=false;
+  stick.active=false;stick.x=stick.y=0;stickId=null;
+  nub.style.transform='translate(-50%,-50%)';
+}
+window.addEventListener('blur',resetInputs);
+document.addEventListener('contextmenu',function(e){e.preventDefault();});
+document.addEventListener('dragstart',function(e){e.preventDefault();});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',resize);
+window.addEventListener('orientationchange',function(){setTimeout(resize,120);setTimeout(resize,450);});
 window.addEventListener('keyup',function(e){
   keys[e.key.toLowerCase()]=false;
   if(e.key===' ')hold.up=false;
@@ -1415,7 +1467,7 @@ document.addEventListener('touchmove',function(e){
   if(e.target.closest&&e.target.closest('.panel'))return;
   e.preventDefault();
 },{passive:false});
-document.addEventListener('visibilitychange',function(){if(document.hidden)saveRun();});
+document.addEventListener('visibilitychange',function(){if(document.hidden){resetInputs();saveRun();}});
 window.addEventListener('pagehide',saveRun);
 
 /* ================= MENU UI ================= */
@@ -1486,12 +1538,16 @@ $('importCode').addEventListener('click',function(){
   if(importCode($('codeTxt').value)){radio('Save imported!');}
   else{$('codeTxt').value='That code did not work — check it and try again.';}
 });
+var volSaveTimer=null;
 function bindVol(id,key){
   $(id).addEventListener('input',function(){
     initAudio();
     S[key]=+this.value;
-    if(S.muted&&S[key]>0)S.muted=false;
-    saveGame();applyVolume();refreshMenu();
+    if(S.muted&&S[key]>0){S.muted=false;updateMuteBtns();}
+    ['volMain','volMain2'].forEach(function(i){$(i).value=S.vol;});
+    ['volFx','volFx2'].forEach(function(i){$(i).value=S.fx;});
+    applyVolume();
+    clearTimeout(volSaveTimer);volSaveTimer=setTimeout(saveGame,300);
   });
 }
 bindVol('volMain','vol');bindVol('volMain2','vol');bindVol('volFx','fx');bindVol('volFx2','fx');
@@ -1500,7 +1556,7 @@ bindVol('volMain','vol');bindVol('volMain2','vol');bindVol('volFx','fx');bindVol
 });
 function togglePause(){
   if(!R||R.over)return;
-  R.paused=!R.paused;
+  R.paused=!R.paused;resetInputs();
   $('pauseMenu').classList.toggle('hidden',!R.paused);
   if(R.paused){saveRun();$('pauseInfo').textContent=MISSIONS[R.mi].name+' · '+fmtTime(R.time)+' · flight autosaved.';}
 }
@@ -1523,7 +1579,7 @@ $('endMenuBtn').addEventListener('click',function(){
 });
 
 /* ================= SIMULATION ================= */
-var clock=new THREE.Clock(),elapsed=0,saveTimer=0,mapTimer=0,qualityTimer=0,frameCount=0;
+var clock=new THREE.Clock(),elapsed=0,saveTimer=0,mapTimer=0,qualityTimer=0,frameCount=0,hudTimer=1;
 var camTarget=new THREE.Vector3();
 function update(dt){
   elapsed+=dt;
@@ -1570,6 +1626,22 @@ function update(dt){
     }
     dropGeo.attributes.position.needsUpdate=true;dropActive=any;
   }
+  foam.position.x=146+Math.sin(elapsed*.55)*3.2;
+  foam.material.opacity=.26+Math.sin(elapsed*.55)*.12;
+  (function(){
+    var ghW=groundHeight(heliPos.x,heliPos.z);
+    var surfY=heliPos.x>140?0.4:Math.max(ghW,.25);
+    var altW=heliPos.y-surfY;
+    var k=clamp(1-altW/30,0,1)*(rotorSpeed/30);
+    wash.visible=k>.04;
+    if(wash.visible){
+      wash.position.set(heliPos.x,surfY+.3,heliPos.z);
+      var sc=1+(1-k)*1.5+Math.sin(elapsed*9)*.06;
+      wash.scale.set(sc,sc,1);
+      wash.material.color.setHex(overWater()&&ghW===0?0xbfe6ff:0xe8dcc0);
+      wash.material.opacity=k*.3;
+    }
+  })();
   beaconRing.scale.setScalar(1+Math.sin(elapsed*4)*.14);
   beacon.material.opacity=.2+Math.sin(elapsed*4)*.09;
   navL.material.emissiveIntensity=(Math.floor(elapsed*1.6)%2)?2.4:.2;
@@ -1583,16 +1655,15 @@ function update(dt){
     if(keys['w']||keys['arrowup'])iy+=1;
     if(keys['s']||keys['arrowdown'])iy-=1;
     if(keys['a'])ix-=1; if(keys['d'])ix+=1;
-    if(keys['arrowleft'])hold.left=true; else if(!keys['arrowleft']&&hold.left&&!turnHeldL)hold.left=false;
     ix=clamp(ix,-1,1);iy=clamp(iy,-1,1);
     var turn=0;
-    if(hold.left||keys['arrowleft']||keys['q']&&false)turn+=1;
+    if(hold.left||keys['arrowleft'])turn+=1;
     if(hold.right||keys['arrowright'])turn-=1;
     heading+=turn*dt*1.35;
     var engine=1+S.upg.engine*.14;
     var maxSpd=30*engine,accel=26*engine;
     var fwd=new THREE.Vector3(Math.sin(heading),0,Math.cos(heading));
-    var right=new THREE.Vector3(fwd.z,0,-fwd.x);
+    var right=new THREE.Vector3(-fwd.z,0,fwd.x); /* screen-right when camera is behind the nose */
     var want=new THREE.Vector3()
       .addScaledVector(fwd,iy*maxSpd)
       .addScaledVector(right,ix*maxSpd*.72);
@@ -1611,6 +1682,18 @@ function update(dt){
     heliVel.y=lerp(heliVel.y,vyWant,1-Math.exp(-dt*2.6));
     heliPos.addScaledVector(heliVel,dt);
     heliPos.x=clamp(heliPos.x,-265,300);heliPos.z=clamp(heliPos.z,-265,265);
+    for(var bi2=0;bi2<buildings.length;bi2++){
+      var bb=buildings[bi2];
+      if(heliPos.y<bb.h+1.2&&Math.abs(heliPos.x-bb.x)<bb.w/2+2.2&&Math.abs(heliPos.z-bb.z)<bb.d/2+2.2){
+        var px=bb.w/2+2.2-Math.abs(heliPos.x-bb.x),pz=bb.d/2+2.2-Math.abs(heliPos.z-bb.z);
+        if(px<pz){heliPos.x=bb.x+(heliPos.x<bb.x?-1:1)*(bb.w/2+2.2);heliVel.x*=-.25;}
+        else{heliPos.z=bb.z+(heliPos.z<bb.z?-1:1)*(bb.d/2+2.2);heliVel.z*=-.25;}
+        if(R.damageCd<=0&&heliVel.length()>9){
+          R.hull-=4*(1.6-S.upg.armor*.18);R.damageCd=1;clank(.12);thud(.2);
+          radio('Scraped a building! Hull '+Math.max(0,Math.round(R.hull))+'%');
+        }
+      }
+    }
     heliPos.y=Math.min(heliPos.y,150);
     /* ground / building collision */
     var gh=groundHeight(heliPos.x,heliPos.z);
@@ -1627,7 +1710,10 @@ function update(dt){
       if(impact>13&&R.damageCd<=0){
         var dmg=(impact-10)*(1.6-S.upg.armor*.18);
         R.hull-=dmg;R.damageCd=1;landingSound(impact);radio('Hard landing! Hull '+Math.max(0,Math.round(R.hull))+'%');
-      }else if(impact>2.8&&R.touchCd<=0){landingSound(impact);R.touchCd=.8;}
+      }else if(impact>2.8&&R.touchCd<=0){
+        if(overWater()&&gh===0)splash(false);else landingSound(impact);
+        R.touchCd=.8;
+      }
       if(heliVel.y<0)heliVel.y=0;
       R.landed=true;
       heliVel.x*=Math.pow(.02,dt);heliVel.z*=Math.pow(.02,dt);
@@ -1645,6 +1731,8 @@ function update(dt){
     if(R.touchCd>0)R.touchCd-=dt;
     /* fuel */
     if(!R.landed||heliVel.length()>2)R.fuel=Math.max(0,R.fuel-dt*(.62+heliVel.length()*.012));
+    if(R.fuel>0&&R.fuel<22&&!R.lowWarned){R.lowWarned=true;radio('Low fuel — refuel at base or the hospital roof.');}
+    if(R.fuel>=30)R.lowWarned=false;
     if(R.fuel===0&&!R.landed&&!R.fuelWarned){R.fuelWarned=true;alarmBeep(880);radio('Out of fuel — glide to a pad!');}
     if(R.hull<=0){R.hull=0;failMission('The hull gave out. The crew is safe — try the mission again.');}
     if(R.fuel<=0&&R.landed&&!onPad)failMission('Out of fuel away from a pad. Refuel at base or the hospital roof.');
@@ -1658,7 +1746,8 @@ function update(dt){
     /* autosave */
     saveTimer+=dt;
     if(saveTimer>2){saveTimer=0;saveRun();}
-    updateHud();
+    hudTimer+=dt;
+    if(hudTimer>.1){hudTimer=0;updateHud();}
   }else{
     rotorSpeed=lerp(rotorSpeed,R&&R.paused?rotorSpeed:7,1-Math.exp(-dt*1.2));
     tiltX=lerp(tiltX,0,dt*2);tiltZ=lerp(tiltZ,0,dt*2);
@@ -1711,13 +1800,19 @@ function update(dt){
     var pr=renderer.getPixelRatio();
     if(fps<28&&pr>1)renderer.setPixelRatio(Math.max(1,pr-.35));
     else if(fps>55&&pr<Math.min(window.devicePixelRatio||1,2))renderer.setPixelRatio(Math.min(2,pr+.25));
+    if(fps<23&&sun.castShadow)sun.castShadow=false;
+    else if(fps>55&&!sun.castShadow)sun.castShadow=true;
   }
 }
 var turnHeldL=false,turnHeldR=false;
 $('turnL').addEventListener('pointerdown',function(){turnHeldL=true;});
 $('turnL').addEventListener('pointerup',function(){turnHeldL=false;});
+$('turnL').addEventListener('pointerleave',function(){turnHeldL=false;});
+$('turnL').addEventListener('pointercancel',function(){turnHeldL=false;});
 $('turnR').addEventListener('pointerdown',function(){turnHeldR=true;});
 $('turnR').addEventListener('pointerup',function(){turnHeldR=false;});
+$('turnR').addEventListener('pointerleave',function(){turnHeldR=false;});
+$('turnR').addEventListener('pointercancel',function(){turnHeldR=false;});
 
 function updateCable(dt){
   if(!R)return;
