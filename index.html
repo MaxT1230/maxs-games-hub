@@ -729,10 +729,7 @@ rq.onupgradeneeded=function(){try{rq.result.createObjectStore('s')}catch(e){}};
 rq.onsuccess=function(){try{var tx=rq.result.transaction('s','readwrite');var r=tx.objectStore('s').put('1','k');r.onsuccess=function(){diag.idb='rw';showDiag()};r.onerror=function(){diag.idb='no';showDiag()}}catch(e){diag.idb='blocked';showDiag()}};
 rq.onerror=function(){diag.idb='blocked';showDiag()};
 }catch(e){diag.idb='blocked'}
-function showDiag(){
-var el=document.getElementById('mghNoResults');
-if(el)el.textContent='😕 No games found — try a different search! [diag origin='+diag.origin+' ls='+diag.ls+' ss='+diag.ss+' ck='+diag.ck+' idb='+diag.idb+' name='+diag.namePrev+' hist='+diag.histPrev+']';
-}
+function showDiag(){} /* diagnostic text removed 2026-12-27 hub overhaul */
 setTimeout(showDiag,800);
 function saveAll(u,t){
 if(!u||!t)return;var v=JSON.stringify({u:u,t:t});
@@ -826,10 +823,7 @@ try{p.push('name='+((window.name&&window.name.indexOf('mghSession:')===0)?1:0))}
 try{p.push('hist='+((history.state&&history.state.mghSession)?1:0))}catch(e){p.push('hist=x')}
 return p.join(' ');
 }
-function showDiag(){
-var el=document.getElementById('mghNoResults');
-if(el)el.textContent='😕 No games found — try a different search! [diag3 sess '+presence()+' hash='+(lastHash?1:0)+']';
-}
+function showDiag(){} /* diagnostic text removed 2026-12-27 hub overhaul */
 setInterval(showDiag,1000);setTimeout(showDiag,300);
 function saveAll(u,t){
 if(!u||!t)return;var v=JSON.stringify({u:u,t:t});
@@ -910,3 +904,533 @@ try{var r=indexedDB.open('mghSessionDB',1);r.onsuccess=function(){try{var g=r.re
 })();
 </script>
 
+
+<!-- MGH HUB OVERHAUL: liked filter, sticky finder, sorting, jump links, recent games -->
+<style>
+  html{scroll-behavior:smooth}
+  .wrap{padding-top:22px}
+  #topPicks,#featuredCard,#officialGames,#moreGames,#mghRecent{scroll-margin-top:178px}
+  .mghSection{margin-top:34px}
+  .mghSectionHead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:0 2px 16px}
+  .mghSectionHead h2,.more>h2{margin:0;text-align:left}
+  .mghSectionHead p{margin:5px 0 0;color:#bdbdce;line-height:1.45}
+  .mghSectionCount{flex:0 0 auto;background:#1b1b2a;border:1px solid #3a3a55;color:#ffd23f;border-radius:999px;padding:7px 12px;font-weight:900;font-size:13px;white-space:nowrap}
+  .more .more-sub{text-align:left;margin:5px 0 18px;max-width:none}
+  #topPicks{margin-top:26px!important}
+  #topPicks .mghTopNote{color:#bdbdce;text-align:left;margin:5px 0 16px}
+  #mghFinder{position:sticky;top:62px;z-index:1000;margin:20px 0 8px;padding:12px;background:rgba(11,11,20,.94);border:1px solid #34344c;border-radius:20px;box-shadow:0 16px 44px rgba(0,0,0,.48);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  #mghJump{display:flex;gap:7px;overflow-x:auto;padding:1px 1px 10px;scrollbar-width:none}
+  #mghJump::-webkit-scrollbar,#mghFinder .toolbar::-webkit-scrollbar,#mghRecentList::-webkit-scrollbar{display:none}
+  #mghJump a{flex:0 0 auto;color:#e8e8f2;background:#1a1a2b;border:1px solid #34344c;border-radius:999px;padding:10px 14px;text-decoration:none;font-size:13px;font-weight:850;min-height:44px;display:inline-flex;align-items:center}
+  #mghJump a:hover,#mghJump a:focus-visible{border-color:#ffd23f;color:#ffd23f}
+  #mghFinder #mghSearchWrap{max-width:none;margin:0}
+  #mghFinder #mghSearch{padding-top:13px;padding-bottom:13px;font-size:17px}
+  #mghFinder #mghSearchClear{width:44px;height:44px}
+  #mghFinder .fbtn{min-height:48px;padding:12px 18px}
+  #mghLoginBtn{min-height:44px}
+  #mghPts{min-height:44px;display:inline-flex;align-items:center}
+  #mghFinder .toolbar{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;margin:10px 0 0;padding:1px 1px 5px;scrollbar-width:none}
+  #mghFinder .fbtn{flex:0 0 auto;white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
+  #mghFinder .fbtn:focus-visible,#mghClearFilters:focus-visible,#mghSort:focus-visible,.card:focus-visible{outline:3px solid #8fd0ff;outline-offset:2px}
+  .mghCount{display:inline-flex;align-items:center;justify-content:center;min-width:25px;height:22px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.13);color:inherit;font-size:12px;font-weight:950}
+  .fbtn.active .mghCount{background:rgba(20,16,10,.16)}
+  #mghFinderControls{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:9px}
+  #mghResultCount{margin-right:auto;color:#d8d8e8;font-size:14px;font-weight:800}
+  #mghSortLabel{color:#bdbdce;font-size:13px;font-weight:850}
+  #mghSort{min-height:44px;border-radius:999px;border:1px solid #34344c;background:#15151f;color:#f2f2f5;padding:8px 36px 8px 14px;font:inherit;font-size:15px;font-weight:800}
+  #mghClearFilters{min-height:44px;border-radius:999px;border:1px solid #5a5a78;background:transparent;color:#fff;padding:8px 15px;font:inherit;font-size:14px;font-weight:900;cursor:pointer}
+  #mghClearFilters[hidden]{display:none!important}
+  #mghFinder.isStuck{padding-top:9px;padding-bottom:9px}
+  #mghFinder.isStuck #mghJump{display:none}
+  #mghFinder.isStuck #mghSearch{padding-top:10px;padding-bottom:10px}
+  #mghRecent{margin:22px 0 4px;padding:15px 16px;background:linear-gradient(120deg,rgba(83,181,249,.14),rgba(255,210,63,.09));border:1px solid #34344c;border-radius:18px}
+  #mghRecentHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  #mghRecent h2{font-size:21px;margin:0;text-transform:uppercase}
+  #mghClearRecent{border:0;background:transparent;color:#ffd23f;font:inherit;font-size:13px;font-weight:900;cursor:pointer;min-height:44px;padding:0 8px}
+  #mghRecentList{display:flex;gap:8px;overflow-x:auto;margin-top:11px;padding-bottom:2px;scrollbar-width:none}
+  #mghRecentList a{flex:0 0 auto;color:#fff;text-decoration:none;background:#191924;border:1px solid #3a3a55;border-radius:999px;padding:12px 16px;font-weight:850;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+  #mghRecentList a:hover{border-color:#ffd23f}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(225px,1fr))}
+  .card{position:relative}
+  .card .body{min-height:150px;display:flex;flex-direction:column}
+  .card .play{align-self:flex-start;margin-top:auto}
+  .card p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .mghKindBadge{position:absolute;left:8px;top:8px;z-index:55;background:rgba(10,8,24,.82);border:1px solid rgba(255,210,63,.75);color:#ffd23f;border-radius:999px;padding:5px 8px;font-size:10px;font-weight:950;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
+  .mghKindBadge.new{border-color:rgba(117,249,76,.8);color:#a7ff8f}
+  .mghHeart{width:48px!important;height:48px!important}
+  #mghNoResults{margin:8px 0 0}
+  @media(max-width:720px){
+    .wrap{padding:18px 12px 44px}
+    #topPicks,#featuredCard,#officialGames,#moreGames,#mghRecent{scroll-margin-top:166px}
+    #mghFinder{top:60px;margin-left:-2px;margin-right:-2px;padding:10px;border-radius:17px}
+    #mghResultCount{flex:1 1 100%;margin-right:0}
+    #mghSort{flex:1 1 180px;font-size:16px}
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .card{border-radius:15px}
+    .card .art{height:88px}
+    .featured .art{min-height:180px;height:auto}
+    .card .body{min-height:142px;padding:12px}
+    .card h3{font-size:16px;line-height:1.16;margin-top:3px}
+    .card p{font-size:12.5px;line-height:1.42;min-height:0;margin-top:6px}
+    .genre{font-size:9.5px}
+    .play{padding:8px 12px;font-size:12.5px}
+    .mghSectionHead{align-items:flex-start}
+    .mghSectionHead p{font-size:14px}
+    .more h2,.mghSectionHead h2{font-size:30px}
+  }
+  @media(max-width:380px){
+    .card .art{height:78px}
+    .card .body{min-height:136px;padding:10px}
+    .card h3{font-size:15px}
+    .mghKindBadge{font-size:9px;padding:4px 6px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .card{transition:none}
+  }
+</style>
+<script>
+(function(){
+if(window.__mghHubOverhaul)return;
+window.__mghHubOverhaul=1;
+
+var wrap=document.querySelector('.wrap');
+var toolbar=document.querySelector('.toolbar');
+var searchWrap=document.getElementById('mghSearchWrap');
+var search=document.getElementById('mghSearch');
+var searchClear=document.getElementById('mghSearchClear');
+var officialGrid=document.getElementById('grid');
+var moreGrid=document.getElementById('moreGrid');
+var moreGames=document.getElementById('moreGames');
+var featured=document.getElementById('featuredCard');
+var topPicks=document.getElementById('topPicks');
+var topGrid=document.getElementById('topPicksGrid');
+var noResults=document.getElementById('mghNoResults');
+if(!wrap||!toolbar||!searchWrap||!search||!officialGrid||!moreGrid||!moreGames||!featured)return;
+
+function norm(v){
+  return String(v||'').toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();
+}
+function titleOf(card){
+  var h=card.querySelector('h3,h2,h1,h4,.t,strong');
+  return h?h.textContent.trim():'Game';
+}
+function aliasesOf(card,title){
+  var heart=card.querySelector('.mghHeart');
+  var href=card.getAttribute('href')||'';
+  var slug=href.replace(/\/+$/,'').split('/').pop()||'';
+  var vals=[title,slug];
+  if(heart){
+    vals.push(heart.getAttribute('data-title'));
+    vals.push(heart.getAttribute('data-game'));
+  }
+  if(card.id)vals.push(card.id.replace(/Card$/,''));
+  return vals.filter(Boolean).map(norm);
+}
+function setupCard(card,kind,order){
+  var title=titleOf(card);
+  card.dataset.mghTitle=title;
+  card.dataset.mghKind=kind;
+  card.dataset.mghOrder=String(order);
+  card.dataset.mghAliases=aliasesOf(card,title).join('|');
+  var genre=(card.querySelector('.genre')||{}).textContent||'';
+  var desc=(card.querySelector('p')||{}).textContent||'';
+  card.dataset.mghSearch=norm([title,genre,desc,card.getAttribute('data-cat')||'',kind,card.dataset.mghAliases].join(' '));
+  if(getComputedStyle(card).position==='static')card.style.position='relative';
+  return card;
+}
+
+var officialCards=Array.prototype.slice.call(officialGrid.querySelectorAll(':scope > a.card'));
+var bonusCards=Array.prototype.slice.call(moreGrid.querySelectorAll(':scope > a.card'));
+officialCards.forEach(function(card,i){setupCard(card,'official',i);});
+bonusCards.forEach(function(card,i){setupCard(card,'bonus',officialCards.length+i);});
+setupCard(featured,'featured',officialCards.length+bonusCards.length);
+var topCards=topGrid?Array.prototype.slice.call(topGrid.querySelectorAll(':scope > a.card')):[];
+topCards.forEach(function(card,i){setupCard(card,'top pick',i);});
+
+var uniqueCards=officialCards.concat(bonusCards,[featured]);
+var allCards=uniqueCards.concat(topCards);
+var totalGames=uniqueCards.length;
+
+/* Small kind/new badges help scanning without changing any game link. */
+officialCards.forEach(function(card){
+  var b=document.createElement('span');b.className='mghKindBadge';b.textContent='Official';card.appendChild(b);
+});
+bonusCards.slice(-10).forEach(function(card){
+  var b=document.createElement('span');b.className='mghKindBadge new';b.textContent='New';card.appendChild(b);
+});
+
+/* Give the official 12 their own labelled section. */
+var officialGames=document.createElement('section');
+officialGames.id='officialGames';
+officialGames.className='mghSection';
+officialGames.innerHTML='<div class="mghSectionHead"><div><h2>The Official 12</h2><p>Max’s original official games.</p></div><span class="mghSectionCount">'+officialCards.length+' games</span></div>';
+officialGrid.parentNode.insertBefore(officialGames,officialGrid);
+officialGames.appendChild(officialGrid);
+
+var moreHeading=moreGames.querySelector('h2');
+var moreSub=moreGames.querySelector('.more-sub');
+if(moreHeading)moreHeading.textContent='Even More Games :)';
+if(moreSub)moreSub.textContent=bonusCards.length+' bonus games — search, filter by category, or tap ❤️ Liked to find your favorites fast.';
+if(topPicks&&!topPicks.querySelector('.mghTopNote')){
+  var topNote=document.createElement('p');
+  topNote.className='mghTopNote';
+  topNote.textContent='Three favorites to start with — these also appear in their sections below.';
+  var topHeading=topPicks.querySelector('h2');
+  if(topHeading&&topHeading.nextSibling)topPicks.insertBefore(topNote,topHeading.nextSibling);
+  else topPicks.appendChild(topNote);
+}
+
+/* Add the missing Simulation chip and the account-backed Liked chip. */
+function makeChip(filter,label){
+  var b=document.createElement('button');
+  b.type='button';b.className='fbtn';b.setAttribute('data-filter',filter);
+  b.setAttribute('aria-pressed','false');b.textContent=label;
+  return b;
+}
+var likedBtn=makeChip('liked','❤️ Liked');
+var officialBtn=makeChip('official','🏆 Official');
+var simulationBtn=makeChip('simulation','🧭 Simulation');
+var randomBtn=document.getElementById('randomBtn');
+toolbar.insertBefore(likedBtn,toolbar.children[1]||randomBtn||null);
+toolbar.insertBefore(officialBtn,likedBtn.nextSibling);
+if(randomBtn)toolbar.insertBefore(simulationBtn,randomBtn);
+else toolbar.appendChild(simulationBtn);
+
+/* Put the useful chip order first: All, Liked, categories, Random. */
+['all','liked','official','arcade','racing','sports','action','horror','simulation'].forEach(function(filter){
+  var b=toolbar.querySelector('[data-filter="'+filter+'"]');
+  if(b)toolbar.appendChild(b);
+});
+if(randomBtn)toolbar.appendChild(randomBtn);
+
+var categoryCounts={all:totalGames,liked:0,official:officialCards.length};
+uniqueCards.forEach(function(card){
+  var cat=card.getAttribute('data-cat')||'arcade';
+  categoryCounts[cat]=(categoryCounts[cat]||0)+1;
+});
+var chips=Array.prototype.slice.call(toolbar.querySelectorAll('.fbtn[data-filter]'));
+chips.forEach(function(chip){
+  chip.setAttribute('aria-pressed',chip.classList.contains('active')?'true':'false');
+  var count=document.createElement('span');
+  count.className='mghCount';
+  count.textContent=String(categoryCounts[chip.getAttribute('data-filter')]||0);
+  chip.appendChild(count);
+});
+
+/* Sticky finder: jump links + existing search + chips + sort/clear/count. */
+var finder=document.createElement('div');
+finder.id='mghFinder';
+finder.setAttribute('aria-label','Find games');
+finder.innerHTML=
+  '<nav id="mghJump" aria-label="Jump to a section">'+
+    '<a href="#topPicks" data-jump="topPicks">⭐ Top Picks</a>'+
+    '<a href="#featuredCard" data-jump="featuredCard">🚕 Featured</a>'+
+    '<a href="#officialGames" data-jump="officialGames">🏆 Official '+officialCards.length+'</a>'+
+    '<a href="#moreGames" data-jump="moreGames">🎮 Even More '+bonusCards.length+'</a>'+
+    '<a href="#mghFinder" data-jump="liked">❤️ Liked</a>'+
+    '<a href="#mghRecent" data-jump="mghRecent" id="mghRecentJump" hidden>🕘 Recent</a>'+
+  '</nav>';
+officialGames.parentNode.insertBefore(finder,topPicks||featured);
+finder.appendChild(searchWrap);
+finder.appendChild(toolbar);
+
+var controls=document.createElement('div');
+controls.id='mghFinderControls';
+controls.innerHTML=
+  '<div id="mghResultCount" aria-live="polite"></div>'+
+  '<label id="mghSortLabel" for="mghSort">Sort</label>'+
+  '<select id="mghSort" aria-label="Sort games">'+
+    '<option value="default">Featured order</option>'+
+    '<option value="az">A–Z</option>'+
+    '<option value="newest">Newest first</option>'+
+    '<option value="official">Official first</option>'+
+    '<option value="bonus">Bonus first</option>'+
+  '</select>'+
+  '<button id="mghClearFilters" type="button" hidden>Clear filters</button>';
+finder.appendChild(controls);
+if(noResults)finder.parentNode.insertBefore(noResults,finder.nextSibling);
+
+var resultCount=document.getElementById('mghResultCount');
+var sortSelect=document.getElementById('mghSort');
+var clearFilters=document.getElementById('mghClearFilters');
+var recentJump=document.getElementById('mghRecentJump');
+
+/* Recently played is local to this browser and does not duplicate game cards. */
+var recentSection=document.createElement('section');
+recentSection.id='mghRecent';
+recentSection.hidden=true;
+recentSection.innerHTML='<div id="mghRecentHead"><h2>🕘 Recently Played</h2><button id="mghClearRecent" type="button">Clear</button></div><div id="mghRecentList"></div>';
+finder.parentNode.insertBefore(recentSection,noResults?noResults.nextSibling:officialGames);
+var recentList=document.getElementById('mghRecentList');
+var recentKey='mgh_recently_played_v1';
+function readRecent(){
+  try{
+    var v=JSON.parse(localStorage.getItem(recentKey)||'[]');
+    return Array.isArray(v)?v.filter(function(x){return typeof x==='string';}).slice(0,8):[];
+  }catch(e){return[];}
+}
+function cardByTitle(title){
+  var n=norm(title);
+  for(var i=0;i<uniqueCards.length;i++){
+    if(norm(uniqueCards[i].dataset.mghTitle)===n)return uniqueCards[i];
+  }
+  return null;
+}
+function renderRecent(){
+  var titles=readRecent().filter(function(title){return !!cardByTitle(title);});
+  recentList.innerHTML='';
+  titles.forEach(function(title){
+    var card=cardByTitle(title);
+    var a=document.createElement('a');
+    a.href=card.getAttribute('href');
+    a.target='_blank';a.rel='noopener';
+    a.textContent='▶ '+title;
+    a.addEventListener('click',function(){recordRecent(title);});
+    recentList.appendChild(a);
+  });
+  recentSection.hidden=!titles.length;
+  if(recentJump)recentJump.hidden=!titles.length;
+}
+function recordRecent(title){
+  var titles=readRecent().filter(function(x){return norm(x)!==norm(title);});
+  titles.unshift(title);
+  try{localStorage.setItem(recentKey,JSON.stringify(titles.slice(0,8)));}catch(e){}
+  renderRecent();
+}
+document.getElementById('mghClearRecent').addEventListener('click',function(){
+  try{localStorage.removeItem(recentKey);}catch(e){}
+  renderRecent();
+});
+allCards.forEach(function(card){
+  card.addEventListener('click',function(ev){
+    if(ev.target.closest&&ev.target.closest('.mghHeart'))return;
+    recordRecent(card.dataset.mghTitle);
+  });
+});
+renderRecent();
+
+var state={filter:'all',query:'',sort:'default',pendingLiked:false};
+
+function isLoggedIn(){
+  var btn=document.getElementById('mghLoginBtn');
+  return !!(btn&&btn.textContent.trim()&&btn.textContent.trim()!=='Login');
+}
+function favoriteSet(){
+  var set={};
+  if(!isLoggedIn()||typeof window.__mghFavs!=='function')return set;
+  window.__mghFavs().forEach(function(title){set[norm(title)]=1;});
+  return set;
+}
+function isLiked(card,favs){
+  return (card.dataset.mghAliases||'').split('|').some(function(alias){return !!favs[alias];});
+}
+function likedUniqueCount(favs){
+  return uniqueCards.filter(function(card){return isLiked(card,favs);}).length;
+}
+function updateLikedChip(favs){
+  var count=likedBtn.querySelector('.mghCount');
+  if(count)count.textContent=isLoggedIn()?String(likedUniqueCount(favs)):'🔒';
+  likedBtn.title=isLoggedIn()?'Show games you liked':'Log in to see your liked games';
+}
+function matchesQuery(card){
+  if(!state.query)return true;
+  var hay=card.dataset.mghSearch||'';
+  return norm(state.query).split(' ').every(function(token){return hay.indexOf(token)!==-1;});
+}
+function sectionHasVisible(section){
+  if(!section)return false;
+  return Array.prototype.some.call(section.querySelectorAll('a.card'),function(card){
+    return !card.classList.contains('hidden')&&!card.classList.contains('mghSearchHidden');
+  });
+}
+function apply(){
+  var favs=favoriteSet();
+  var visible=0;
+  allCards.forEach(function(card){
+    var filterMatch=
+      state.filter==='all' ||
+      (state.filter==='liked' ? isLiked(card,favs) :
+       state.filter==='official' ? card.dataset.mghKind==='official' :
+       card.getAttribute('data-cat')===state.filter);
+    var show=filterMatch&&matchesQuery(card);
+    card.classList.toggle('hidden',!show);
+    card.classList.toggle('mghSearchHidden',!show);
+    if(show&&uniqueCards.indexOf(card)!==-1)visible++;
+  });
+
+  if(topPicks)topPicks.classList.toggle('hidden',state.filter!=='all'||!!state.query||!sectionHasVisible(topPicks));
+  officialGames.classList.toggle('hidden',!sectionHasVisible(officialGames));
+  moreGames.classList.toggle('hidden',!sectionHasVisible(moreGames));
+  moreGames.classList.toggle('mghSearchHidden',!sectionHasVisible(moreGames));
+
+  if(isLoggedIn()){
+    allCards.forEach(function(card){
+      var heart=card.querySelector('.mghHeart');
+      if(heart)heart.textContent=isLiked(card,favs)?'❤️':'♡';
+    });
+  }
+  chips.forEach(function(chip){
+    var active=chip.getAttribute('data-filter')===state.filter;
+    chip.classList.toggle('active',active);
+    chip.setAttribute('aria-pressed',active?'true':'false');
+  });
+  updateLikedChip(favs);
+
+  var label='Showing '+visible+' of '+totalGames+' games';
+  if(state.filter==='liked')label+=' · ❤️ Liked';
+  else if(state.filter!=='all'){
+    var activeChip=toolbar.querySelector('[data-filter="'+state.filter+'"]');
+    if(activeChip)label+=' · '+activeChip.textContent.replace(/\s*\d+\s*$/,'').trim();
+  }
+  if(state.query)label+=' · “'+state.query+'”';
+  resultCount.textContent=label;
+
+  if(noResults){
+    noResults.textContent=state.filter==='liked'&&!state.query
+      ? '❤️ No liked games yet — tap the ♡ on any game to add it here.'
+      : '😕 No games found — try a different search or clear the filters.';
+    noResults.style.display=visible?'none':'block';
+  }
+  clearFilters.hidden=state.filter==='all'&&!state.query&&state.sort==='default';
+  if(randomBtn)randomBtn.disabled=!visible;
+  return visible;
+}
+function settleApply(){
+  apply();
+  setTimeout(apply,0);
+  setTimeout(apply,70);
+}
+
+function sortGrid(grid,reverseForNewest){
+  if(!grid)return;
+  var cards=Array.prototype.slice.call(grid.querySelectorAll(':scope > a.card'));
+  cards.sort(function(a,b){
+    if(state.sort==='az')return a.dataset.mghTitle.localeCompare(b.dataset.mghTitle,undefined,{sensitivity:'base'});
+    if(state.sort==='newest'&&reverseForNewest)return Number(b.dataset.mghOrder)-Number(a.dataset.mghOrder);
+    return Number(a.dataset.mghOrder)-Number(b.dataset.mghOrder);
+  });
+  cards.forEach(function(card){grid.appendChild(card);});
+}
+function applySort(){
+  sortGrid(officialGrid,false);
+  sortGrid(moreGrid,true);
+  if(state.sort==='bonus'){
+    officialGames.parentNode.insertBefore(moreGames,officialGames);
+  }else{
+    moreGames.parentNode.insertBefore(officialGames,moreGames);
+  }
+  settleApply();
+}
+
+function openLogin(){
+  var btn=document.getElementById('mghLoginBtn');
+  if(btn)btn.click();
+}
+function activateFilter(filter){
+  if(filter==='liked'&&!isLoggedIn()){
+    state.pendingLiked=true;
+    openLogin();
+    return;
+  }
+  state.pendingLiked=false;
+  state.filter=filter;
+  settleApply();
+}
+chips.forEach(function(chip){
+  chip.addEventListener('click',function(){
+    activateFilter(chip.getAttribute('data-filter'));
+  });
+});
+search.addEventListener('input',function(){
+  state.query=search.value.trim();
+  settleApply();
+});
+if(searchClear){
+  searchClear.addEventListener('click',function(){
+    state.query='';
+    settleApply();
+  });
+}
+sortSelect.addEventListener('change',function(){
+  state.sort=sortSelect.value;
+  applySort();
+});
+clearFilters.addEventListener('click',function(){
+  state.filter='all';state.query='';state.sort='default';state.pendingLiked=false;
+  search.value='';sortSelect.value='default';
+  applySort();
+});
+
+/* Jump links clear a hiding filter when needed; Liked activates its filter. */
+finder.querySelectorAll('[data-jump]').forEach(function(link){
+  link.addEventListener('click',function(ev){
+    var target=link.getAttribute('data-jump');
+    if(target==='liked'){
+      ev.preventDefault();
+      activateFilter('liked');
+      finder.scrollIntoView({behavior:'smooth',block:'start'});
+      return;
+    }
+    var el=document.getElementById(target);
+    if(el&&(el.classList.contains('hidden')||el.classList.contains('mghSearchHidden'))){
+      ev.preventDefault();
+      state.filter='all';state.query='';search.value='';
+      settleApply();
+      setTimeout(function(){el.scrollIntoView({behavior:'smooth',block:'start'});},80);
+    }
+  });
+});
+
+/* Random now chooses from every currently visible unique game. */
+if(randomBtn){
+  randomBtn.addEventListener('click',function(){
+    setTimeout(function(){
+      var visible=uniqueCards.filter(function(card){
+        return !card.classList.contains('hidden')&&!card.classList.contains('mghSearchHidden');
+      });
+      if(!visible.length)return;
+      allCards.forEach(function(card){card.classList.remove('picked');});
+      var pick=visible[Math.floor(Math.random()*visible.length)];
+      pick.classList.add('picked');
+      pick.scrollIntoView({behavior:'smooth',block:'center'});
+    },30);
+  });
+}
+
+/* Keep Liked/counts in sync after hearts, login, logout, or session restore. */
+var lastSignature='';
+function syncAccountState(){
+  var favs=favoriteSet();
+  var signature=(isLoggedIn()?'in':'out')+':'+Object.keys(favs).sort().join('|');
+  if(signature===lastSignature)return;
+  lastSignature=signature;
+  if(state.pendingLiked&&isLoggedIn()){
+    state.pendingLiked=false;
+    state.filter='liked';
+  }else if(state.filter==='liked'&&!isLoggedIn()){
+    state.filter='all';
+  }
+  settleApply();
+}
+window.addEventListener('click',function(){setTimeout(syncAccountState,80);},true);
+setInterval(syncAccountState,700);
+
+/* Compact the sticky finder once it sticks, so search/filters stay usable on phones. */
+var sentinel=document.createElement('div');
+sentinel.setAttribute('aria-hidden','true');
+finder.parentNode.insertBefore(sentinel,finder);
+if('IntersectionObserver' in window){
+  new IntersectionObserver(function(entries){
+    finder.classList.toggle('isStuck',!entries[0].isIntersecting);
+  },{rootMargin:'-63px 0px 0px 0px'}).observe(sentinel);
+}
+
+window.__mghHubState=function(){
+  return {filter:state.filter,query:state.query,sort:state.sort,total:totalGames};
+};
+applySort();
+setTimeout(syncAccountState,350);
+setTimeout(syncAccountState,1400);
+})();
+</script>
