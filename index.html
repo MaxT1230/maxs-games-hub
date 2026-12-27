@@ -1089,6 +1089,38 @@ try{var r=indexedDB.open('mghSessionDB',1);r.onsuccess=function(){try{var g=r.re
     .card h3{font-size:15px}
     .mghKindBadge{font-size:9px;padding:4px 6px}
   }
+  /* Organize: collections / genre links, A-Z jump, display toggles, compact cards */
+  #mghCollections{margin:18px 0 4px;padding:15px 16px;background:linear-gradient(120deg,rgba(255,210,63,.10),rgba(139,92,246,.10)),rgba(255,255,255,.03);border:1px solid #34344c;border-radius:18px;scroll-margin-top:76px}
+  #mghCollections h2{font-size:21px;margin:0;text-transform:uppercase}
+  #mghCollections p{margin:5px 0 0;color:#bdbdce;line-height:1.45}
+  #mghCollectionList{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding:1px 1px 5px;scrollbar-width:none}
+  #mghCollectionList::-webkit-scrollbar,#mghAZ::-webkit-scrollbar{display:none}
+  .mghCollectionBtn{flex:0 0 auto;min-height:48px;display:inline-flex;align-items:center;gap:7px;color:#fff;text-decoration:none;background:#191924;border:1px solid #3a3a55;border-radius:999px;padding:11px 15px;font:inherit;font-size:14px;font-weight:850;cursor:pointer}
+  .mghCollectionBtn:hover,.mghCollectionBtn:focus-visible{border-color:#ffd23f;color:#ffd23f;outline:none}
+  .mghCollectionBtn.active{background:linear-gradient(135deg,#ffd23f,#ff8a3d);border-color:transparent;color:#201304}
+  #mghAZ{display:flex;gap:5px;overflow-x:auto;margin-top:10px;padding:1px 1px 5px;scrollbar-width:none}
+  #mghAZLabel{flex:0 0 auto;align-self:center;color:#bdbdce;font-size:13px;font-weight:850;margin-right:2px}
+  .mghAZBtn{flex:0 0 auto;min-width:40px;min-height:44px;border-radius:12px;border:1px solid #3a3a55;background:#15151f;color:#f2f2f5;font:inherit;font-size:14px;font-weight:900;cursor:pointer}
+  .mghAZBtn:hover:not(:disabled),.mghAZBtn:focus-visible:not(:disabled){border-color:#ffd23f;color:#ffd23f;outline:none}
+  .mghAZBtn:disabled{opacity:.28;cursor:default}
+  .mghToggleBtn{min-height:44px;border-radius:999px;border:1px solid #5a5a78;background:transparent;color:#fff;padding:8px 14px;font:inherit;font-size:14px;font-weight:900;cursor:pointer}
+  .mghToggleBtn.active{background:linear-gradient(135deg,#ffd23f,#ff8a3d);border-color:transparent;color:#201304}
+  .mghToggleBtn:focus-visible{outline:3px solid #8fd0ff;outline-offset:2px}
+  body.mghCompact .grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+  body.mghCompact .card .art{height:72px}
+  body.mghCompact .featured .art{min-height:150px;height:auto}
+  body.mghCompact .card .body{min-height:0;padding:10px}
+  body.mghCompact .card p{display:none}
+  body.mghCompact .card h3{font-size:15px;line-height:1.15}
+  body.mghCompact .play{padding:7px 10px;font-size:12px}
+  @media(max-width:720px){
+    body.mghCompact .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    body.mghCompact .card .art{height:54px}
+    body.mghCompact .card .body{padding:8px}
+    body.mghCompact .card h3{font-size:13px}
+    body.mghCompact .genre{display:none}
+    #mghCollections{padding:13px}
+  }
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     .card{transition:none}
@@ -1250,11 +1282,33 @@ controls.innerHTML=
     '<option value="default">Featured order</option>'+
     '<option value="az">A–Z</option>'+
     '<option value="newest">Newest first</option>'+
+    '<option value="played">Most played</option>'+
+    '<option value="updated">Recently updated</option>'+
     '<option value="official">Official first</option>'+
     '<option value="bonus">Bonus first</option>'+
   '</select>'+
+  '<button id="mghHideDup" class="mghToggleBtn" type="button" aria-pressed="false" title="Hide the Top Picks duplicates">👯 Hide duplicates</button>'+
+  '<button id="mghCompact" class="mghToggleBtn" type="button" aria-pressed="false" title="Switch between compact and big cards">▦ Compact</button>'+
   '<button id="mghClearFilters" type="button" hidden>Clear filters</button>';
 finder.appendChild(controls);
+/* A-Z jump: sorts A-Z, then scrolls to the first visible game with that letter. */
+var azBar=document.createElement('nav');
+azBar.id='mghAZ';
+azBar.setAttribute('aria-label','Jump to a letter');
+azBar.innerHTML='<span id="mghAZLabel">A–Z</span>';
+'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').forEach(function(letter){
+  var has=uniqueCards.some(function(card){
+    var first=(card.dataset.mghTitle||'').trim().charAt(0).toUpperCase();
+    return letter==='#' ? !/[A-Z]/.test(first) : first===letter;
+  });
+  var b=document.createElement('button');
+  b.type='button';b.className='mghAZBtn';b.textContent=letter;
+  b.setAttribute('data-letter',letter);
+  b.disabled=!has;
+  b.setAttribute('aria-label','Jump to games starting with '+letter);
+  azBar.appendChild(b);
+});
+finder.appendChild(azBar);
 if(noResults)finder.parentNode.insertBefore(noResults,finder.nextSibling);
 
 var resultCount=document.getElementById('mghResultCount');
@@ -1308,15 +1362,77 @@ document.getElementById('mghClearRecent').addEventListener('click',function(){
   try{localStorage.removeItem(recentKey);}catch(e){}
   renderRecent();
 });
+var playCounts={};
+try{
+  var parsedCounts=JSON.parse(localStorage.getItem('mgh_play_counts_v1')||'{}');
+  if(parsedCounts&&typeof parsedCounts==='object')playCounts=parsedCounts;
+}catch(e){playCounts={};}
+function playCountOf(card){
+  return Number(playCounts[norm(card.dataset.mghTitle)])||0;
+}
+function recordPlay(title){
+  var key=norm(title);
+  playCounts[key]=(Number(playCounts[key])||0)+1;
+  try{localStorage.setItem('mgh_play_counts_v1',JSON.stringify(playCounts));}catch(e){}
+}
 allCards.forEach(function(card){
   card.addEventListener('click',function(ev){
     if(ev.target.closest&&ev.target.closest('.mghHeart'))return;
     recordRecent(card.dataset.mghTitle);
+    recordPlay(card.dataset.mghTitle);
   });
 });
 renderRecent();
 
-var state={filter:'all',query:'',sort:'default',pendingLiked:false};
+/* Collections + genre links. Thematic collections (Tycoon/NYC) match card text;
+   genre links activate the matching filter; Favorites goes to its own page.
+   Collection cards are navigation only — they never duplicate/count as games. */
+function collectionMatch(card,key){
+  var hay=card.dataset.mghSearch||'';
+  if(key==='tycoon')return hay.indexOf('tycoon')!==-1;
+  if(key==='nyc')return hay.indexOf('nyc')!==-1||hay.indexOf('new york')!==-1;
+  return true;
+}
+var collectionDefs=[
+  {key:'racing',label:'🏎️ Racing',kind:'genre'},
+  {key:'sports',label:'⚽ Sports',kind:'genre'},
+  {key:'tycoon',label:'🏗️ Tycoon',kind:'collection'},
+  {key:'horror',label:'🌙 Horror',kind:'genre'},
+  {key:'nyc',label:'🗽 NYC',kind:'collection'},
+  {key:'arcade',label:'🕹️ Arcade',kind:'genre'},
+  {key:'action',label:'💥 Action',kind:'genre'},
+  {key:'simulation',label:'🧭 Simulation',kind:'genre'},
+  {key:'official',label:'🏆 Official 12',kind:'genre'},
+  {key:'liked',label:'❤️ Liked',kind:'genre'}
+];
+var collectionsSection=document.createElement('section');
+collectionsSection.id='mghCollections';
+collectionsSection.innerHTML='<h2>🧺 Collections</h2><p>Jump straight to a genre or theme — or open Max’s Favorites.</p><div id="mghCollectionList"></div>';
+finder.parentNode.insertBefore(collectionsSection,recentSection);
+var collectionList=document.getElementById('mghCollectionList');
+collectionDefs.forEach(function(def){
+  var count=def.kind==='collection'
+    ? uniqueCards.filter(function(card){return collectionMatch(card,def.key);}).length
+    : (categoryCounts[def.key]||0);
+  var b=document.createElement('button');
+  b.type='button';b.className='mghCollectionBtn';
+  b.setAttribute('data-collection',def.key);
+  b.setAttribute('data-kind',def.kind);
+  b.setAttribute('aria-pressed','false');
+  b.innerHTML=def.label+' <span class="mghCount">'+count+'</span>';
+  collectionList.appendChild(b);
+});
+var favCollection=document.createElement('a');
+favCollection.className='mghCollectionBtn';
+favCollection.href='favorites/';
+favCollection.innerHTML='🔥 Max’s Favorites <span class="mghCount">10</span>';
+collectionList.appendChild(favCollection);
+
+function storedFlag(key){
+  try{return localStorage.getItem(key)==='1';}catch(e){return false;}
+}
+var state={filter:'all',query:'',sort:'default',pendingLiked:false,collection:'',
+  hideDup:storedFlag('mgh_hide_duplicates_v1'),compact:storedFlag('mgh_compact_cards_v1')};
 
 function isLoggedIn(){
   var btn=document.getElementById('mghLoginBtn');
@@ -1337,6 +1453,8 @@ function likedUniqueCount(favs){
 function updateLikedChip(favs){
   var count=likedBtn.querySelector('.mghCount');
   if(count)count.textContent=isLoggedIn()?String(likedUniqueCount(favs)):'🔒';
+  var collectionLiked=collectionList.querySelector('[data-collection="liked"] .mghCount');
+  if(collectionLiked)collectionLiked.textContent=isLoggedIn()?String(likedUniqueCount(favs)):'🔒';
   likedBtn.title=isLoggedIn()?'Show games you liked':'Log in to see your liked games';
 }
 function matchesQuery(card){
@@ -1359,13 +1477,13 @@ function apply(){
       (state.filter==='liked' ? isLiked(card,favs) :
        state.filter==='official' ? card.dataset.mghKind==='official' :
        card.getAttribute('data-cat')===state.filter);
-    var show=filterMatch&&matchesQuery(card);
+    var show=filterMatch&&matchesQuery(card)&&(!state.collection||collectionMatch(card,state.collection));
     card.classList.toggle('hidden',!show);
     card.classList.toggle('mghSearchHidden',!show);
     if(show&&uniqueCards.indexOf(card)!==-1)visible++;
   });
 
-  if(topPicks)topPicks.classList.toggle('hidden',state.filter!=='all'||!!state.query||!sectionHasVisible(topPicks));
+  if(topPicks)topPicks.classList.toggle('hidden',state.hideDup||state.filter!=='all'||!!state.query||!!state.collection||!sectionHasVisible(topPicks));
   officialGames.classList.toggle('hidden',!sectionHasVisible(officialGames));
   moreGames.classList.toggle('hidden',!sectionHasVisible(moreGames));
   moreGames.classList.toggle('mghSearchHidden',!sectionHasVisible(moreGames));
@@ -1389,6 +1507,10 @@ function apply(){
     var activeChip=toolbar.querySelector('[data-filter="'+state.filter+'"]');
     if(activeChip)label+=' · '+activeChip.textContent.replace(/\s*\d+\s*$/,'').trim();
   }
+  if(state.collection){
+    var def=collectionDefs.filter(function(d){return d.key===state.collection;})[0];
+    if(def)label+=' · '+def.label;
+  }
   if(state.query)label+=' · “'+state.query+'”';
   resultCount.textContent=label;
 
@@ -1398,7 +1520,13 @@ function apply(){
       : '😕 No games found — try a different search or clear the filters.';
     noResults.style.display=visible?'none':'block';
   }
-  clearFilters.hidden=state.filter==='all'&&!state.query&&state.sort==='default';
+  clearFilters.hidden=state.filter==='all'&&!state.query&&!state.collection&&state.sort==='default';
+  collectionList.querySelectorAll('[data-collection]').forEach(function(btn){
+    var active=(btn.getAttribute('data-kind')==='collection'&&btn.getAttribute('data-collection')===state.collection)||
+      (btn.getAttribute('data-kind')==='genre'&&!state.collection&&btn.getAttribute('data-collection')===state.filter);
+    btn.classList.toggle('active',active);
+    btn.setAttribute('aria-pressed',active?'true':'false');
+  });
   if(randomBtn)randomBtn.disabled=!visible;
   return visible;
 }
@@ -1413,6 +1541,11 @@ function sortGrid(grid,reverseForNewest){
   var cards=Array.prototype.slice.call(grid.querySelectorAll(':scope > a.card'));
   cards.sort(function(a,b){
     if(state.sort==='az')return a.dataset.mghTitle.localeCompare(b.dataset.mghTitle,undefined,{sensitivity:'base'});
+    if(state.sort==='played'){
+      var diff=playCountOf(b)-playCountOf(a);
+      return diff||a.dataset.mghTitle.localeCompare(b.dataset.mghTitle,undefined,{sensitivity:'base'});
+    }
+    if(state.sort==='updated')return Number(b.dataset.mghOrder)-Number(a.dataset.mghOrder);
     if(state.sort==='newest'&&reverseForNewest)return Number(b.dataset.mghOrder)-Number(a.dataset.mghOrder);
     return Number(a.dataset.mghOrder)-Number(b.dataset.mghOrder);
   });
@@ -1441,8 +1574,28 @@ function activateFilter(filter){
   }
   state.pendingLiked=false;
   state.filter=filter;
+  state.collection='';
   settleApply();
 }
+function activateCollection(key,kind){
+  if(kind==='genre'){
+    activateFilter(key);
+  }else{
+    state.pendingLiked=false;
+    state.filter='all';
+    state.collection=(state.collection===key?'':key);
+    settleApply();
+  }
+  try{
+    history.replaceState(null,'',state.collection?'#collection-'+state.collection:(state.filter!=='all'?'#genre-'+state.filter:location.pathname+location.search));
+  }catch(e){}
+  finder.scrollIntoView({behavior:'smooth',block:'start'});
+}
+collectionList.querySelectorAll('[data-collection]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    activateCollection(btn.getAttribute('data-collection'),btn.getAttribute('data-kind'));
+  });
+});
 chips.forEach(function(chip){
   chip.addEventListener('click',function(){
     activateFilter(chip.getAttribute('data-filter'));
@@ -1462,9 +1615,56 @@ sortSelect.addEventListener('change',function(){
   state.sort=sortSelect.value;
   applySort();
 });
+var hideDupBtn=document.getElementById('mghHideDup');
+var compactBtn=document.getElementById('mghCompact');
+function syncToggles(){
+  document.body.classList.toggle('mghCompact',state.compact);
+  if(hideDupBtn){
+    hideDupBtn.classList.toggle('active',state.hideDup);
+    hideDupBtn.setAttribute('aria-pressed',state.hideDup?'true':'false');
+    hideDupBtn.textContent=state.hideDup?'👯 Duplicates hidden':'👯 Hide duplicates';
+  }
+  if(compactBtn){
+    compactBtn.classList.toggle('active',state.compact);
+    compactBtn.setAttribute('aria-pressed',state.compact?'true':'false');
+    compactBtn.textContent=state.compact?'▢ Big cards':'▦ Compact';
+  }
+}
+if(hideDupBtn)hideDupBtn.addEventListener('click',function(){
+  state.hideDup=!state.hideDup;
+  try{localStorage.setItem('mgh_hide_duplicates_v1',state.hideDup?'1':'0');}catch(e){}
+  syncToggles();settleApply();
+});
+if(compactBtn)compactBtn.addEventListener('click',function(){
+  state.compact=!state.compact;
+  try{localStorage.setItem('mgh_compact_cards_v1',state.compact?'1':'0');}catch(e){}
+  syncToggles();
+});
+syncToggles();
+azBar.querySelectorAll('[data-letter]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var letter=btn.getAttribute('data-letter');
+    state.sort='az';sortSelect.value='az';
+    applySort();
+    setTimeout(function(){
+      var target=uniqueCards.filter(function(card){
+        if(card.classList.contains('hidden')||card.classList.contains('mghSearchHidden'))return false;
+        var first=(card.dataset.mghTitle||'').trim().charAt(0).toUpperCase();
+        return letter==='#' ? !/[A-Z]/.test(first) : first===letter;
+      }).sort(function(a,b){
+        return a.dataset.mghTitle.localeCompare(b.dataset.mghTitle,undefined,{sensitivity:'base'});
+      })[0];
+      if(!target)return;
+      allCards.forEach(function(card){card.classList.remove('picked');});
+      target.classList.add('picked');
+      target.scrollIntoView({behavior:'smooth',block:'center'});
+    },90);
+  });
+});
 clearFilters.addEventListener('click',function(){
-  state.filter='all';state.query='';state.sort='default';state.pendingLiked=false;
+  state.filter='all';state.query='';state.sort='default';state.pendingLiked=false;state.collection='';
   search.value='';sortSelect.value='default';
+  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
   applySort();
 });
 
@@ -1481,7 +1681,7 @@ finder.querySelectorAll('[data-jump]').forEach(function(link){
     var el=document.getElementById(target);
     if(el&&(el.classList.contains('hidden')||el.classList.contains('mghSearchHidden'))){
       ev.preventDefault();
-      state.filter='all';state.query='';search.value='';
+      state.filter='all';state.query='';state.collection='';search.value='';
       settleApply();
       setTimeout(function(){el.scrollIntoView({behavior:'smooth',block:'start'});},80);
     }
@@ -1523,9 +1723,17 @@ window.addEventListener('click',function(){setTimeout(syncAccountState,80);},tru
 setInterval(syncAccountState,700);
 
 window.__mghHubState=function(){
-  return {filter:state.filter,query:state.query,sort:state.sort,total:totalGames};
+  return {filter:state.filter,query:state.query,sort:state.sort,total:totalGames,
+    collection:state.collection,hideDup:state.hideDup,compact:state.compact};
 };
 applySort();
+/* Shareable genre/collection links: #genre-racing, #collection-tycoon, #collection-nyc */
+(function(){
+  var m=/^#(genre|collection)-([a-z]+)$/.exec(location.hash||'');
+  if(!m)return;
+  var def=collectionDefs.filter(function(d){return d.key===m[2];})[0];
+  if(def)activateCollection(def.key,def.kind);
+})();
 setTimeout(syncAccountState,350);
 setTimeout(syncAccountState,1400);
 })();
@@ -1565,7 +1773,7 @@ if(jump&&!jump.querySelector('[data-jump="maxFavorites"]')){
 /* Hide while searching/filtering, same as Top Picks, so results stay clean. */
 function syncVisibility(){
   var state=(typeof window.__mghHubState==='function')?window.__mghHubState():null;
-  var hide=!!(state&&(state.filter!=='all'||state.query));
+  var hide=!!(state&&(state.filter!=='all'||state.query||state.collection));
   banner.classList.toggle('hidden',hide);
 }
 syncVisibility();
