@@ -1358,14 +1358,16 @@ function updatePlayer(dt){
   var gas=input.gas||save.autoGas||keys.gas;
   var brake=input.brake||keys.brake;
   var turboIn=input.turbo||keys.turbo;
-  var steerIn=(input.left||keys.left?-1:0)+(input.right||keys.right?1:0);
+  // Heading is atan2(x,z) with forward=(sin,cos), so a SMALLER heading turns
+  // toward screen-right: right input must be negative, left positive.
+  var steerIn=(input.left||keys.left?1:0)+(input.right||keys.right?-1:0);
   // gamepad
   try{
     var pads=navigator.getGamepads?navigator.getGamepads():[];
     for(var gi=0;gi<pads.length;gi++){
       var gp=pads[gi];if(!gp)continue;
       var ax=gp.axes[0]||0;
-      if(Math.abs(ax)>0.18)steerIn=clamp(ax*1.4,-1,1);
+      if(Math.abs(ax)>0.18)steerIn=clamp(-ax*1.4,-1,1); // stick right = turn right (see steerIn sign above)
       if(gp.buttons[7]&&gp.buttons[7].value>0.15)gas=true;
       if(gp.buttons[6]&&gp.buttons[6].value>0.15)brake=true;
       if(gp.buttons[0]&&gp.buttons[0].pressed)turboIn=true;
