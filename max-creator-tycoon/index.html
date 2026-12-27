@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"/>
 <!-- max-app-mode v1 -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,12 +27,17 @@ if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))
 try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
 })();
 </script>
+<!-- /max-app-mode v1 -->
+<meta name="theme-color" content="#0b1530"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="color-scheme" content="dark"/>
 <link rel="icon" href="data:,"/>
 <title>Max Creator Tycoon</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#0b1530;font-family:"Trebuchet MS",system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-touch-callout:none;background:#0b1530;font-family:"Trebuchet MS",system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
 #gl{position:fixed;inset:0;touch-action:none}
 #gl canvas{display:block}
 button{font-family:inherit;cursor:pointer;border:0;color:#fff}
@@ -43,7 +48,7 @@ button:active{transform:scale(.96)}
 #topbar{position:absolute;top:calc(6px + env(safe-area-inset-top,0px));left:8px;right:8px;display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
 .stat{background:rgba(8,18,44,.82);border:2px solid rgba(96,190,255,.55);border-radius:14px;padding:5px 10px;font-weight:900;font-size:15px;line-height:1.15;box-shadow:0 3px 10px rgba(0,0,0,.35);white-space:nowrap}
 .stat small{display:block;font-size:9px;letter-spacing:.12em;color:#9fd8ff;font-weight:800}
-.stat .gain{color:#5dff8f;font-size:12px}
+.stat .gain{color:#5dff8f;font-size:12px;transition:opacity .5s}
 #levelBox{min-width:118px;flex:0 1 170px}
 #levelBarWrap{height:8px;background:rgba(255,255,255,.18);border-radius:99px;margin-top:4px;overflow:hidden}
 #levelBar{height:100%;width:10%;background:linear-gradient(90deg,#25b6ff,#5dff8f,#ffd23f);border-radius:99px;transition:width .6s}
@@ -51,10 +56,10 @@ button:active{transform:scale(.96)}
 #objective b{color:#ffd23f}
 #trend{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));right:8px;background:linear-gradient(135deg,#ff2e88,#ff8a00);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:900;box-shadow:0 3px 12px rgba(255,46,136,.45);white-space:nowrap}
 #sideBtns{position:absolute;right:8px;top:calc(112px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:8px;pointer-events:auto}
-.sideBtn{width:58px;min-height:52px;border-radius:16px;background:rgba(10,26,60,.88);border:2px solid rgba(96,190,255,.6);font-size:20px;font-weight:900;line-height:1.05;padding:4px 2px}
+.sideBtn{width:62px;min-height:56px;border-radius:16px;background:rgba(10,26,60,.88);border:2px solid rgba(96,190,255,.6);font-size:20px;font-weight:900;line-height:1.05;padding:4px 2px}
 .sideBtn small{display:block;font-size:9px;letter-spacing:.08em;color:#9fd8ff}
-#minimap{position:absolute;right:8px;top:calc(362px + env(safe-area-inset-top,0px));width:74px;height:58px;border-radius:12px;border:2px solid rgba(96,190,255,.5);background:rgba(8,18,44,.8)}
-#toast{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%) scale(.9);background:linear-gradient(135deg,#0e2a63,#123a86);border:3px solid #ffd23f;border-radius:18px;padding:12px 20px;font-size:18px;font-weight:900;text-align:center;opacity:0;transition:all .25s;max-width:88vw;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:8}
+#minimap{position:absolute;right:8px;top:calc(378px + env(safe-area-inset-top,0px));width:74px;height:58px;border-radius:12px;border:2px solid rgba(96,190,255,.5);background:rgba(8,18,44,.8)}
+#toast{position:fixed;left:50%;top:22%;pointer-events:none;z-index:30;transform:translate(-50%,-50%) scale(.9);background:linear-gradient(135deg,#0e2a63,#123a86);border:3px solid #ffd23f;border-radius:18px;padding:12px 20px;font-size:18px;font-weight:900;text-align:center;opacity:0;transition:all .25s;max-width:88vw;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #toast small{display:block;font-size:13px;color:#bfe6ff;margin-top:3px}
 #dealBanner{position:absolute;left:50%;bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);width:min(92vw,430px);background:linear-gradient(135deg,#3a2a00,#6b4e00);border:3px solid #ffd23f;border-radius:16px;padding:10px 14px;pointer-events:auto;z-index:7;box-shadow:0 10px 26px rgba(0,0,0,.5)}
@@ -73,8 +78,8 @@ button:active{transform:scale(.96)}
 #interactBtn:disabled{background:radial-gradient(circle at 35% 28%,#5b6b8c,#33415e 72%);border-color:rgba(255,255,255,.35);color:#c9d8f2;box-shadow:none}
 #interactBtn.pulse{animation:pulse 1s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,210,63,.65)}50%{box-shadow:0 0 0 16px rgba(255,210,63,0)}}
-#sprintBtn{position:absolute;right:148px;bottom:calc(38px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:62px;height:62px;border-radius:50%;pointer-events:auto;background:rgba(10,26,60,.8);border:2px solid rgba(96,190,255,.65);font-size:22px;font-weight:900}
-#sprintBtn small{display:block;font-size:8px;letter-spacing:.1em;color:#9fd8ff}
+#sprintBtn{position:absolute;right:150px;bottom:calc(36px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:72px;height:72px;border-radius:50%;pointer-events:auto;background:rgba(10,26,60,.8);border:2px solid rgba(96,190,255,.65);font-size:22px;font-weight:900}
+#sprintBtn small{display:block;font-size:9px;letter-spacing:.1em;color:#9fd8ff}
 #prompt{position:absolute;left:50%;bottom:calc(164px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);background:rgba(8,18,44,.85);border:2px solid #ffd23f;border-radius:99px;padding:7px 16px;font-weight:900;font-size:14px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 /* ---------- overlays / panels ---------- */
 .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:12px;padding-bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:linear-gradient(180deg,rgba(5,10,30,.18),rgba(5,10,30,.55))}
@@ -160,7 +165,7 @@ input[type=range]{flex:1;min-height:36px;accent-color:#35b6ff}
   #objective{top:calc(120px + env(safe-area-inset-top,0px));max-width:54vw;font-size:12px}
   #trend{top:calc(120px + env(safe-area-inset-top,0px));font-size:11px;padding:5px 9px}
   #sideBtns{top:calc(196px + env(safe-area-inset-top,0px))}
-  #minimap{top:calc(472px + env(safe-area-inset-top,0px))}
+  #minimap{top:calc(458px + env(safe-area-inset-top,0px))}
 }
 </style>
 </head>
@@ -184,7 +189,6 @@ input[type=range]{flex:1;min-height:36px;accent-color:#35b6ff}
     <button class="sideBtn" id="muteBtn" aria-label="Mute sound" aria-pressed="false">🔊<small>MUTE</small></button>
   </div>
   <canvas id="minimap" width="148" height="116"></canvas>
-  <div id="toast"></div>
   <div id="dealBanner" class="hidden">
     <h3 id="dealTitle">💼 Brand Deal!</h3><p id="dealText"></p>
     <div class="row"><button id="dealAccept">ACCEPT 💰</button><button id="dealDecline">No thanks</button></div>
@@ -194,6 +198,8 @@ input[type=range]{flex:1;min-height:36px;accent-color:#35b6ff}
   <button id="sprintBtn">⚡<small>RUN</small></button>
   <button id="interactBtn" disabled>🎬<small>WALK TO A</small>GLOWING SPOT</button>
 </div>
+
+<div id="toast"></div>
 
 <!-- MENU -->
 <div class="overlay" id="menu">
@@ -207,7 +213,9 @@ input[type=range]{flex:1;min-height:36px;accent-color:#35b6ff}
       <button class="pathBtn" data-path="gamer"><span class="ico">🎮</span>GAMER<small>2,100 followers<br>450 coins<br>+35% gaming videos &amp; games</small></button>
       <button class="pathBtn" data-path="vlogger"><span class="ico">🗽</span>NYC VLOGGER<small>2,600 followers<br>400 coins<br>+35% NYC &amp; skate videos</small></button>
     </div>
+    <button class="bigBtn goldBtn hidden" id="continueBtn">▶️ CONTINUE</button>
     <button class="bigBtn" id="startBtn">▶️ START MY EMPIRE</button>
+    <p class="sub hidden" id="autosaveNote" style="text-align:center;margin:8px 0 0"></p>
     <div class="howto">
       <div><b>🕹️ Move</b>Joystick, WASD, or tap the ground to walk there. Drag to orbit camera.</div>
       <div><b>🎬 Film</b>Stand on a glowing ring, tap the big button, pick an idea, stop the needle in the gold!</div>
@@ -215,7 +223,7 @@ input[type=range]{flex:1;min-height:36px;accent-color:#35b6ff}
     </div>
     <details>
       <summary>💾 Load a save code</summary>
-      <p class="sub" style="margin:4px 0">Progress isn't auto-saved — grab a save code from the pause menu and paste it here next time.</p>
+      <p class="sub" style="margin:4px 0">Your empire auto-saves on this device. Save codes are your backup — grab one from the pause menu to move your empire anywhere.</p>
       <input type="text" id="loadCodeMenu" placeholder="Paste save code (MAXCT-…)" autocomplete="off"/>
       <button class="smallBtn" id="loadBtnMenu" style="width:100%">LOAD SAVE CODE</button>
     </details>
@@ -237,7 +245,7 @@ input[type=range]{flex:1;min-height:36px;accent-color:#35b6ff}
     <p class="sub" id="pauseStats"></p>
     <button class="bigBtn" id="resumeBtn">▶️ KEEP CREATING</button>
     <label class="slider">🔊 Sound <input type="range" id="volSlider" min="0" max="100" value="80" aria-label="Sound volume"> <span id="volPct">80%</span></label>
-    <div class="rowBtns" style="margin-top:0"><button class="muteBtn" id="muteBtnPause" aria-pressed="false">🔊 MUTE</button></div>
+    <div class="rowBtns" style="margin-top:0"><button class="muteBtn" id="muteBtnPause" aria-pressed="false">🔊 MUTE</button><button class="muteBtn" id="vibBtnPause" aria-pressed="true">📳 VIBRATION ON</button><button class="muteBtn" id="fsBtnPause">⛶ FULLSCREEN</button></div>
     <b style="font-size:14px">🕐 Time of day</b>
     <div class="segRow" id="todRow">
       <button data-tod="day" class="sel">☀️ Day</button><button data-tod="sunset">🌇 Sunset</button><button data-tod="night">🌙 Night</button>
@@ -247,7 +255,7 @@ input[type=range]{flex:1;min-height:36px;accent-color:#35b6ff}
       <button data-q="auto" class="sel">Auto</button><button data-q="high">High</button><button data-q="low">Smooth</button>
     </div>
     <details open>
-      <summary>💾 Save code (progress isn't auto-saved)</summary>
+      <summary>💾 Save code (auto-save is on — this is your backup)</summary>
       <input type="text" id="saveCodeOut" readonly placeholder="Tap GET MY CODE"/>
       <div class="rowBtns">
         <button class="smallBtn" id="getCodeBtn">GET MY CODE</button>
@@ -275,6 +283,50 @@ function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
 function fmt(n){n=Math.floor(n);if(n>=1e6)return (n/1e6).toFixed(n>=1e7?1:2).replace(/\.?0+$/,"")+"M";if(n>=1e3)return (n/1e3).toFixed(n>=1e4?1:2).replace(/\.?0+$/,"")+"K";return ""+n;}
 function fmtFull(n){return Math.floor(n).toLocaleString("en-US");}
 
+/* ================= STORAGE / SETTINGS / DEVICE ================= */
+var SAVE_KEY="maxCreatorTycoon.save.v2", SETTINGS_KEY="maxCreatorTycoon.settings.v1";
+function storeGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function storeSet(k,v){ try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } }
+function storeDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+var SETTINGS={volume:0.8,muted:false,tod:"day",quality:"auto",vibration:true,path:"balanced"};
+try{ var _raw=storeGet(SETTINGS_KEY);
+  if(_raw){ var _parsed=JSON.parse(_raw);
+    if(_parsed&&typeof _parsed==="object")for(var _k in SETTINGS)if(_parsed[_k]!=null)SETTINGS[_k]=_parsed[_k]; }
+}catch(e){}
+if(["day","sunset","night"].indexOf(SETTINGS.tod)<0)SETTINGS.tod="day";
+if(["auto","high","low"].indexOf(SETTINGS.quality)<0)SETTINGS.quality="auto";
+SETTINGS.volume=clamp(+SETTINGS.volume||0,0,1);
+function saveSettings(){
+  SETTINGS.volume=volume; SETTINGS.muted=muted; SETTINGS.tod=tod;
+  SETTINGS.quality=qualityMode; SETTINGS.path=selectedPath;
+  storeSet(SETTINGS_KEY,JSON.stringify(SETTINGS));
+}
+function haptic(pat){ if(!SETTINGS.vibration)return;
+  try{ if(navigator.vibrate)navigator.vibrate(pat||18); }catch(e){} }
+var wakeLockSentinel=null;
+function requestWakeLock(){
+  try{ if(!navigator.wakeLock||wakeLockSentinel)return;
+    navigator.wakeLock.request("screen").then(function(wl){
+      wakeLockSentinel=wl;
+      wl.addEventListener("release",function(){ wakeLockSentinel=null; });
+    }).catch(function(){});
+  }catch(e){}
+}
+function releaseWakeLock(){
+  try{ if(wakeLockSentinel){ wakeLockSentinel.release(); wakeLockSentinel=null; } }catch(e){}
+}
+function toggleFullscreen(){
+  try{
+    if(document.fullscreenElement)document.exitFullscreen();
+    else if(document.documentElement.requestFullscreen)
+      document.documentElement.requestFullscreen().catch(function(){});
+  }catch(e){}
+}
+/* app mode: no pinch / double-tap zoom, no long-press callouts */
+document.addEventListener("gesturestart",function(e){e.preventDefault();});
+document.addEventListener("dblclick",function(e){e.preventDefault();});
+document.addEventListener("contextmenu",function(e){e.preventDefault();});
+
 /* ================= AUDIO (100% procedural / synthesized) =================
    Layered engine: master compressor -> volume/mute -> destination.
    Buses: SFX (+ generated-impulse reverb send), music, ambience.
@@ -282,7 +334,7 @@ function fmtFull(n){return Math.floor(n).toLocaleString("en-US");}
    crowd, skatepark, rooftop wind, street traffic) and footsteps match
    the surface under Max. No audio files, no gameplay changes. */
 var AC=null,masterGain=null,sfxGain=null,musicGain=null,ambGain=null,verbNode=null;
-var noiseBuf=null,pinkBuf=null,volume=0.8,muted=false;
+var noiseBuf=null,pinkBuf=null,volume=SETTINGS.volume,muted=!!SETTINGS.muted;
 var musicTimer=null,nextStepTime=0,musicStep=0,barCount=0;
 var amb={},ambTimer=null,droneAudio=null,stepSide=1;
 var nextBird=0,nextHorn=0,nextSkateSnd=0,nextArcadeSnd=0,nextCricket=0;
@@ -330,8 +382,8 @@ function applyVolume(){
   if(pct)pct.textContent=Math.round(volume*100)+"%";
   if(slider&&Math.abs(slider.value-volume*100)>0.5)slider.value=Math.round(volume*100);
 }
-function setVolume(v){ volume=clamp(v,0,1); if(volume>0)muted=false; applyVolume(); }
-function setMuted(m){ muted=!!m; applyVolume(); }
+function setVolume(v){ volume=clamp(v,0,1); if(volume>0)muted=false; applyVolume(); saveSettings(); }
+function setMuted(m){ muted=!!m; applyVolume(); saveSettings(); }
 function updateAudioMix(){
   if(!AC)return; var t=AC.currentTime;
   var music=(typeof paused!=="undefined"&&paused)?0.07
@@ -764,7 +816,7 @@ function freshState(path){
     up:{camera:0,lights:0,mic:0,pc:0,studio:0,merch:0,billboard:0,drone:0,editor:0,helper:0},
     gamesReleased:{}, editBuff:false, draft:null, tutorial:0,
     goalsClaimed:{}, goalProgress:{videos:0,locations:{},upgrades:0,games:0,followersGain:0},
-    milestoneIdx:0, sponsoredNext:false };
+    milestoneIdx:0, sponsoredNext:false, unlocksSeen:{arcade:false,rooftop:false} };
 }
 var UPGRADES=[
  {id:"camera",ico:"📷",name:"Pro Camera",max:5,base:300,desc:"+18% video quality per level. Watch it grow by your desk!"},
@@ -792,8 +844,8 @@ var player,playerParts={},helpersGroup,cars=[],peds=[],spotMarkers=[],beacon,dro
 var colliders=[],boxColliders=[];
 var billboardMats=[],studioStageGroups=[],merchGroup,ringLightMesh,deskCamGroup,micGroup,extraScreens=[];
 var camYaw=0.5,camPitch=0.42,camDist=17,playing=false,paused=false,menuOrbit=true;
-var qualityMode="auto",qualityLevel=0,fpsAcc=0,fpsN=0,fpsTime=0;
-var tod="day";
+var qualityMode=SETTINGS.quality,qualityLevel=0,fpsAcc=0,fpsN=0,fpsTime=0;
+var tod=SETTINGS.tod;
 
 function canvasTex(w,h,draw){ var c=document.createElement("canvas");c.width=w;c.height=h;
   draw(c.getContext("2d"),w,h); var t=new THREE.CanvasTexture(c); t.anisotropy=4; return t; }
@@ -1307,7 +1359,7 @@ function buildCarsAndPeds(){
   }
 }
 /* ================= INPUT ================= */
-var joy={active:false,x:0,y:0,id:null}, keys={}, sprintHeld=false, filmingPose=0, moveTarget=null, targetMarker=null;
+var joy={active:false,x:0,y:0,id:null}, keys={}, sprintHeld=false, filmingPose=0, moveTarget=null, targetMarker=null, tapStuck={x:0,z:0,t:0};
 function setupInput(){
   document.addEventListener("pointerdown",function(){initAudio();});
   var base=$("joyBase"),knob=$("joyKnob");
@@ -1341,6 +1393,7 @@ function setupInput(){
       var hit=new THREE.Vector3();
       if(ray.ray.intersectPlane(plane,hit)){
         moveTarget={x:clamp(hit.x,-33.4,33.4),z:clamp(hit.z,-25,25)};
+        tapStuck={x:player.position.x,z:player.position.z,t:0};
         if(!targetMarker){ targetMarker=new THREE.Mesh(new THREE.RingGeometry(0.55,0.8,24),
           new THREE.MeshBasicMaterial({color:0x5dff8f,transparent:true,opacity:0.95,side:THREE.DoubleSide,depthWrite:false}));
           targetMarker.rotation.x=-Math.PI/2; scene.add(targetMarker); }
@@ -1357,9 +1410,11 @@ function setupInput(){
   sb.addEventListener("pointerdown",function(e){e.preventDefault();initAudio();sprintHeld=true;});
   ["pointerup","pointerleave","pointercancel"].forEach(function(ev){sb.addEventListener(ev,function(){sprintHeld=false;});});
   window.addEventListener("keydown",function(e){ keys[e.key.toLowerCase()]=true;
+    if(e.repeat){ if(["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(e.key.toLowerCase())>=0)e.preventDefault(); return; }
     if((e.key==="m"||e.key==="M")&&!(e.target&&e.target.tagName==="INPUT")){ initAudio(); setMuted(!muted); if(!muted)sfx.click(); }
     if(e.key==="e"||e.key==="E"||e.key===" "){ if(playing&&!paused&&panelOpen===null&&nearSpot)interact(); }
-    if(e.key==="Escape"||e.key==="p"||e.key==="P"){ if(playing)togglePause(); }
+    if(e.key==="Escape"){ if(panelOpen)closePanel(); else if(playing)togglePause(); }
+    if(e.key==="p"||e.key==="P"){ if(playing&&!panelOpen)togglePause(); }
     if(["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(e.key.toLowerCase())>=0)e.preventDefault();
   });
   window.addEventListener("keyup",function(e){keys[e.key.toLowerCase()]=false;});
@@ -1389,7 +1444,13 @@ function updatePlayer(dt){
     var tdx=moveTarget.x-player.position.x, tdz=moveTarget.z-player.position.z;
     var td=Math.hypot(tdx,tdz);
     if(td<0.55){ moveTarget=null; if(targetMarker)targetMarker.visible=false; }
-    else tapDir={x:tdx/td,z:tdz/td};
+    else { tapDir={x:tdx/td,z:tdz/td};
+      tapStuck.t+=dt;
+      if(tapStuck.t>1.1){ var moved=Math.hypot(player.position.x-tapStuck.x,player.position.z-tapStuck.z);
+        if(moved<0.35){ moveTarget=null; tapDir=null;
+          if(targetMarker)targetMarker.visible=false;
+          toast("🧱 Can't walk there","Try tapping a spot you can reach — the rooftop is up the ramp!"); }
+        tapStuck={x:player.position.x,z:player.position.z,t:0}; } }
   }
   movingNow=(len>0.14||!!tapDir)&&panelOpen===null&&!paused;
   if(movingNow){
@@ -1566,7 +1627,7 @@ function updateNearSpot(){
     btn.innerHTML="🎬<small>WALK TO A</small>GLOWING SPOT";
   }
 }
-function interact(){ if(!nearSpot||!spotUnlocked(nearSpot))return; initAudio(); sfx.click();
+function interact(){ if(!playing||paused||panelOpen||!nearSpot||!spotUnlocked(nearSpot))return; initAudio(); sfx.click(); haptic(16);
   var sp=nearSpot;
   if(sp.type==="film")openIdeas(sp);
   else if(sp.type==="edit")openEdit();
@@ -1596,7 +1657,7 @@ function openIdeas(sp){
   });
 }
 function startTiming(sp,idea){
-  pendingVideo={spot:sp,title:idea[0],tag:idea[1]};
+  pendingVideo={spot:sp,title:idea[0],tag:idea[1],trendMult:idea[1]===currentTrend?1.6:1};
   filmingPose=6;
   openPanel("<div style='text-align:center'><span class='rec'><i></i>REC</span>"+
     "<h2 style='margin-top:8px'>🎬 Filming…</h2>"+
@@ -1624,7 +1685,7 @@ function finishTiming(){
   stopTiming(); sfx.shutter();
   var dist=Math.abs(needlePos-0.5);
   var quality,label;
-  if(dist<=0.04){quality=1.6;label="⭐ PERFECT TAKE!";sfx.perfect();}
+  if(dist<=0.04){quality=1.6;label="⭐ PERFECT TAKE!";sfx.perfect();haptic([26,44,70]);}
   else if(dist<=0.12){quality=1.3;label="🔥 GREAT TAKE!";sfx.good();}
   else if(dist<=0.28){quality=1.05;label="👍 GOOD TAKE";sfx.good();}
   else {quality=0.72;label="😬 ROUGH TAKE…";sfx.meh();}
@@ -1632,7 +1693,7 @@ function finishTiming(){
   openPostChoice();
 }
 function videoNumbers(v){
-  var trendMult=v.tag===currentTrend?1.6:1;
+  var trendMult=v.trendMult!=null?v.trendMult:(v.tag===currentTrend?1.6:1);
   var pathBonus=1+((PATHS[S.path].bonus||{})[v.tag]||0)+(S.path==="balanced"?0.10:0);
   var base=rnd(9000,15000);
   var views=base*v.spot.mult*v.quality*trendMult*pathBonus*qualityMult(v.spot);
@@ -1651,8 +1712,8 @@ function openPostChoice(){
     "<p class='sub' style='text-align:center;margin-top:10px'>Editing at the Edit Bay boosts this video, but you have to walk there.</p>");
   $("postBtn").addEventListener("click",function(){ postVideo(v,1); });
   $("draftBtn").addEventListener("click",function(){
-    S.draft={spotId:v.spot.id,title:v.title,tag:v.tag,quality:v.quality,qualityLabel:v.qualityLabel};
-    pendingVideo=null; closePanel(); sfx.save();
+    S.draft={spotId:v.spot.id,title:v.title,tag:v.tag,quality:v.quality,qualityLabel:v.qualityLabel,trendMult:v.trendMult};
+    pendingVideo=null; closePanel(); sfx.save(); haptic(20); autosave(true);
     toast("💾 Draft saved!","Head to the ✂️ Edit Bay in your studio to polish + post it.");
     refreshHUD();
   });
@@ -1686,14 +1747,14 @@ function postVideo(v,editMult){
     comments+
     "<button class='bigBtn' id='postDoneBtn'>🎬 KEEP CREATING</button>");
   $("postDoneBtn").addEventListener("click",function(){sfx.click();closePanel();});
-  if(n.viral)burstConfetti(160);
+  if(n.viral){burstConfetti(160);haptic([40,60,40,60,90]);} else haptic(24);
   pendingVideo=null;
-  refreshHUD(); checkMilestones(); checkGoals(); maybeBrandDeal();
+  refreshHUD(); checkMilestones(); checkGoals(); maybeBrandDeal(); autosave(true);
 }
 function openEdit(){
   if(S.draft){
     var sp=SPOTS.filter(function(s){return s.id===S.draft.spotId;})[0]||SPOTS[0];
-    var v={spot:sp,title:S.draft.title,tag:S.draft.tag,quality:S.draft.quality,qualityLabel:S.draft.qualityLabel};
+    var v={spot:sp,title:S.draft.title,tag:S.draft.tag,quality:S.draft.quality,qualityLabel:S.draft.qualityLabel,trendMult:S.draft.trendMult};
     openPanel("<h2>✂️ Edit Bay</h2><p class='sub'>Polishing “"+v.title+"” — cuts, captions, sound effects, thumbnail… <b style='color:#5dff8f'>+35% to everything!</b></p>"+
       "<button class='bigBtn' id='editPostBtn'>✨ FINISH EDIT &amp; POST!</button>");
     $("editPostBtn").addEventListener("click",function(){ sfx.perfect(); postVideo(v,1.35); });
@@ -1704,7 +1765,7 @@ function openEdit(){
   } else {
     openPanel("<h2>✂️ Edit Bay</h2><p class='sub'>Practice your editing: prep captions, effects and a thumbnail so your <b>next video gets +20% quality</b>. Or bring a saved draft here for +35%.</p>"+
       "<button class='bigBtn' id='prepBtn'>🎞️ PREP NEXT VIDEO (+20%)</button>");
-    $("prepBtn").addEventListener("click",function(){ S.editBuff=true; sfx.good(); closePanel();
+    $("prepBtn").addEventListener("click",function(){ S.editBuff=true; sfx.good(); haptic(20); autosave(true); closePanel();
       toast("✂️ Editing prepped!","Your next video gets +20% quality."); refreshHUD(); });
   }
 }
@@ -1730,10 +1791,13 @@ function buyUpgrade(id){
   if(S.coins<cost){sfx.error();return;}
   S.coins-=cost; S.up[id]++; S.goalProgress.upgrades++;
   if(S.tutorial===1)S.tutorial=2;
-  sfx.buy(); applyUpgradeVisuals(); refreshHUD(); checkGoals();
+  sfx.buy(); haptic([24,40,24]); applyUpgradeVisuals(); refreshHUD(); checkGoals();
   toast(u.ico+" "+u.name+" Lv"+S.up[id]+"!","Look around your studio — it just changed!");
   if(id==="billboard"){burstConfetti(140);sfx.fanfare();}
+  var scrollY=$("panelCard").scrollTop;
   openShop(); // re-render with new prices
+  $("panelCard").scrollTop=scrollY;
+  autosave(true);
 }
 function applyUpgradeVisuals(){
   if(!S)return;
@@ -1744,7 +1808,8 @@ function applyUpgradeVisuals(){
   extraScreens[1].visible=S.up.pc>=3;
   var cs=1+S.up.camera*0.16; deskCamGroup.scale.setScalar(cs);
   var ls=1+S.up.lights*0.22; ringLightMesh.scale.setScalar(ls);
-  if(S.up.billboard>0&&billboardMats[0]){
+  if(S.up.billboard>0&&billboardMats[0]&&!billboardMats[0].userData.maxAd){
+    billboardMats[0].userData.maxAd=true;
     billboardMats[0].map=signTex([["MAX 11 ⭐",84],["@max_111403",58]],"#1473e6","#ffffff","#ff2e88");
     billboardMats[0].needsUpdate=true;
   }
@@ -1760,7 +1825,11 @@ function applyUpgradeVisuals(){
   syncHelpers();
 }
 var helperNPCs=[];
+var helperSig="";
 function syncHelpers(){
+  var sig=S.up.editor+"/"+S.up.helper;
+  if(sig!==helperSig){ helperSig=sig;
+    while(helperNPCs.length)helpersGroup.remove(helperNPCs.pop()); }
   var want=Math.min(6,S.up.editor+S.up.helper);
   var shirts=[0xff2e88,0xffd23f,0x5dff8f,0xc9a7ff,0xff8a00,0x2ee6c8];
   var skins=[0xf2c49b,0xc68863,0x8a5a3b,0xffd9b3];
@@ -1812,7 +1881,7 @@ function releaseGame(id){
   var fol=Math.round(downloads*0.045), coins=Math.round(downloads*0.02);
   S.views+=downloads; S.followers+=fol; S.coins+=coins;
   S.coinsEarned+=coins; S.followersGained+=fol; S.goalProgress.followersGain+=fol;
-  sfx.fanfare(); burstConfetti(90); filmingPose=2;
+  sfx.fanfare(); burstConfetti(90); filmingPose=2; haptic([30,50,60]);
   gainFlash("gainFollowers","+"+fmt(fol)); gainFlash("gainCoins","+"+fmt(coins));
   openPanel("<div style='text-align:center'><div class='resultBig'>"+gm.ico+" "+gm.name+" is LIVE!</div>"+
     "<p class='sub'>Players are downloading it right now 🎮</p></div>"+
@@ -1821,7 +1890,7 @@ function releaseGame(id){
     "<div><small>🪙 COINS</small>+"+fmt(coins)+"</div></div>"+
     "<button class='bigBtn' id='gameDoneBtn'>🎮 AWESOME!</button>");
   $("gameDoneBtn").addEventListener("click",function(){sfx.click();closePanel();});
-  refreshHUD(); checkMilestones(); checkGoals();
+  refreshHUD(); checkMilestones(); checkGoals(); autosave(true);
 }
 
 /* ================= GOALS / MILESTONES / DEALS ================= */
@@ -1847,7 +1916,7 @@ function openGoals(){
     var hit=S.followers>=m;
     html+="<div class='goal"+(hit?" done":"")+"'><span style='font-size:20px'>"+(hit?"⭐":"🔒")+"</span>"+
       "<div style='flex:1'>Level "+(i+2)+" — "+fmt(m)+" followers<small>"+
-      (m===3000?"Unlocks 🕹️ Max Arcade":m===7500?"Unlocks 🌇 Rooftop":"Reward coins + bragging rights")+
+      (m===3000?"Unlocks 🕹️ Max Arcade":m===5000?"🌇 Rooftop unlocks at 7,500 followers":"Reward coins + bragging rights")+
       "</small></div></div>";
   });
   html+="<p class='sub'>Session: "+S.videos+" videos · best "+fmt(S.bestViews)+" views · "+Math.floor(S.playSecs/60)+"m "+Math.floor(S.playSecs%60)+"s played</p>";
@@ -1856,17 +1925,24 @@ function openGoals(){
 function checkGoals(){
   GOALS.forEach(function(g){ if(!S.goalsClaimed[g.id]&&g.get()>=g.target){
     S.goalsClaimed[g.id]=true; S.coins+=g.reward; S.coinsEarned+=g.reward;
-    sfx.goal(); toast("🏆 Goal complete: "+g.name,"+🪙 "+fmt(g.reward)+" coins!");
+    sfx.goal(); haptic([26,44,26]); toast("🏆 Goal complete: "+g.name,"+🪙 "+fmt(g.reward)+" coins!");
     gainFlash("gainCoins","+"+fmt(g.reward)); refreshHUD();
   }});
 }
 function checkMilestones(){
+  if(!S.unlocksSeen)S.unlocksSeen={arcade:false,rooftop:false};
+  if(!S.unlocksSeen.arcade&&S.followers>=3000){ S.unlocksSeen.arcade=true;
+    toast("🕹️ Max Arcade unlocked!","Film there for ×1.45 views — south-west of your studio!");
+    sfx.unlock(); haptic([30,50,30,50,60]); }
+  if(!S.unlocksSeen.rooftop&&S.followers>=7500){ S.unlocksSeen.rooftop=true;
+    toast("🌇 Rooftop unlocked!","Up the ramp north-east — ×1.8 views up there!");
+    sfx.unlock(); haptic([30,50,30,50,60]); burstConfetti(120); }
   var li=levelInfo();
   if(li.idx>S.milestoneIdx){
     for(var i=S.milestoneIdx;i<li.idx;i++){
       var reward=300+i*250; S.coins+=reward; S.coinsEarned+=reward;
-      var unlockNote=MILESTONES[i]===3000?"🕹️ Max Arcade unlocked! Film there for ×1.45 views!"
-                    :MILESTONES[i]===7500?"🌇 Rooftop unlocked! ×1.8 views up there!":"";
+      var unlockNote=MILESTONES[i]===3000?"🕹️ Max Arcade is open!"
+                    :MILESTONES[i]===5000?"🌇 Rooftop unlocks at 7,500 followers!":"";
       toast("⭐ LEVEL "+(i+2)+" — "+fmt(MILESTONES[i])+" followers!",
             "+🪙 "+fmt(reward)+" bonus coins. "+unlockNote);
     }
@@ -1899,7 +1975,7 @@ $("dealAccept").addEventListener("click",function(){ if(!currentDeal)return;
   toast("💼 Deal signed with "+currentDeal.name,"+🪙 "+fmt(currentDeal.pay)+" — next video is sponsored (+50% coins)!");
   gainFlash("gainCoins","+"+fmt(currentDeal.pay));
   currentDeal=null; $("dealBanner").classList.add("hidden");
-  sfx.buy(); refreshHUD();
+  sfx.buy(); haptic([24,40,24]); refreshHUD(); autosave(true);
 });
 $("dealDecline").addEventListener("click",function(){
   currentDeal=null; dealCooldown=90; $("dealBanner").classList.add("hidden"); sfx.click();
@@ -1907,7 +1983,7 @@ $("dealDecline").addEventListener("click",function(){
 
 /* ================= PASSIVE INCOME ================= */
 var passiveTimer=5;
-function passiveTick(){
+function passiveRates(){ /* per 5-second tick */
   var coins=0,fol=0,views=0;
   coins+=S.up.merch*14;
   fol+=S.up.billboard*9; coins+=S.up.billboard*6;
@@ -1915,6 +1991,10 @@ function passiveTick(){
   fol+=S.up.helper*5; coins+=S.up.helper*8;
   Object.keys(S.gamesReleased).forEach(function(id){ var lvl=S.gamesReleased[id];
     coins+=lvl*7; fol+=lvl*3; views+=lvl*260; });
+  return {coins:coins,fol:fol,views:views};
+}
+function passiveTick(){
+  var r=passiveRates(), coins=r.coins, fol=r.fol, views=r.views;
   if(coins||fol||views){
     S.coins+=coins; S.followers+=fol; S.views+=views;
     S.coinsEarned+=coins; S.followersGained+=fol; S.goalProgress.followersGain+=fol;
@@ -2001,7 +2081,7 @@ function updateWorld(dt,t){
     if(car.position.z<-34)car.position.z=34;
     // gentle push if player stands in road
     var dx=player.position.x-car.position.x,dz=player.position.z-car.position.z;
-    if(Math.abs(dx)<1.7&&Math.abs(dz)<2.9&&player.position.y<1){
+    if(playing&&!paused&&!panelOpen&&Math.abs(dx)<1.7&&Math.abs(dz)<2.9&&player.position.y<1){
       player.position.x=car.position.x+(dx>=0?1.7:-1.7);
     }
   });
@@ -2056,14 +2136,93 @@ function applyQuality(){
   scene.traverse(function(o){ if(o.material)o.material.needsUpdate=true; });
 }
 
-/* ================= SAVE CODE ================= */
-function makeSaveCode(){
-  var data={v:1,path:S.path,followers:Math.floor(S.followers),coins:Math.floor(S.coins),
-    views:Math.floor(S.views),videos:S.videos,bestViews:S.bestViews,up:S.up,
+/* ================= SAVE / AUTOSAVE ================= */
+function serializeState(){
+  return {v:2,path:S.path,followers:Math.floor(S.followers),coins:Math.floor(S.coins),
+    views:Math.floor(S.views),videos:S.videos,bestViews:Math.floor(S.bestViews),up:S.up,
     gamesReleased:S.gamesReleased,goalsClaimed:S.goalsClaimed,goalProgress:S.goalProgress,
     milestoneIdx:S.milestoneIdx,tutorial:S.tutorial,dealsDone:S.dealsDone,
-    coinsEarned:Math.floor(S.coinsEarned),followersGained:Math.floor(S.followersGained)};
-  var json=JSON.stringify(data);
+    coinsEarned:Math.floor(S.coinsEarned),followersGained:Math.floor(S.followersGained),
+    playSecs:Math.floor(S.playSecs),draft:S.draft,editBuff:!!S.editBuff,
+    sponsoredNext:!!S.sponsoredNext,unlocksSeen:S.unlocksSeen,
+    pos:player?{x:+player.position.x.toFixed(2),y:+player.position.y.toFixed(2),
+                z:+player.position.z.toFixed(2),rot:+player.rotation.y.toFixed(3),
+                camYaw:+camYaw.toFixed(3)}:null,
+    trend:currentTrend,trendTimer:Math.round(trendTimer),
+    settings:{volume:volume,muted:muted,tod:tod,quality:qualityMode,vibration:SETTINGS.vibration},
+    savedAt:Date.now()};
+}
+function numOr(v,def,min,max){ v=+v; if(!isFinite(v))v=def;
+  return clamp(v,min==null?-1e12:min,max==null?1e12:max); }
+function applySaveData(d){
+  if(!d||typeof d!=="object")return false;
+  var path=["balanced","gamer","vlogger"].indexOf(d.path)>=0?d.path:"balanced";
+  var fresh=freshState(path);
+  fresh.followers=numOr(d.followers,fresh.followers,0,1e12);
+  fresh.coins=numOr(d.coins,fresh.coins,0,1e12);
+  fresh.views=numOr(d.views,0,0,1e13);
+  fresh.videos=Math.floor(numOr(d.videos,0,0,1e7));
+  fresh.bestViews=numOr(d.bestViews,0,0,1e13);
+  fresh.milestoneIdx=Math.floor(numOr(d.milestoneIdx,0,0,MILESTONES.length));
+  fresh.tutorial=Math.floor(numOr(d.tutorial,0,0,3));
+  fresh.dealsDone=Math.floor(numOr(d.dealsDone,0,0,1e6));
+  fresh.coinsEarned=numOr(d.coinsEarned,0,0,1e12);
+  fresh.followersGained=numOr(d.followersGained,0,0,1e12);
+  fresh.playSecs=numOr(d.playSecs,0,0,1e9);
+  fresh.editBuff=!!d.editBuff; fresh.sponsoredNext=!!d.sponsoredNext;
+  if(d.up&&typeof d.up==="object")UPGRADES.forEach(function(u){
+    fresh.up[u.id]=Math.floor(numOr(d.up[u.id],0,0,u.max)); });
+  if(d.gamesReleased&&typeof d.gamesReleased==="object")
+    MINI_GAMES.forEach(function(gm){
+      var lvl=Math.floor(numOr(d.gamesReleased[gm.id],0,0,50));
+      if(lvl>0)fresh.gamesReleased[gm.id]=lvl; });
+  if(d.goalsClaimed&&typeof d.goalsClaimed==="object")
+    GOALS.forEach(function(g){ if(d.goalsClaimed[g.id])fresh.goalsClaimed[g.id]=true; });
+  if(d.goalProgress&&typeof d.goalProgress==="object"){
+    var gp=d.goalProgress;
+    fresh.goalProgress.videos=Math.floor(numOr(gp.videos,0,0,1e7));
+    fresh.goalProgress.upgrades=Math.floor(numOr(gp.upgrades,0,0,1e6));
+    fresh.goalProgress.games=Math.floor(numOr(gp.games,0,0,1e6));
+    fresh.goalProgress.followersGain=numOr(gp.followersGain,0,0,1e12);
+    if(gp.locations&&typeof gp.locations==="object")
+      SPOTS.forEach(function(sp){ if(gp.locations[sp.id])fresh.goalProgress.locations[sp.id]=true; });
+  }
+  if(d.draft&&typeof d.draft==="object"&&
+     SPOTS.some(function(sp){return sp.id===d.draft.spotId;}))
+    fresh.draft={spotId:d.draft.spotId,
+      title:String(d.draft.title||"My Video").replace(/[<>&"']/g,"").slice(0,90),
+      tag:TRENDS.indexOf(d.draft.tag)>=0?d.draft.tag:"Comedy",
+      quality:numOr(d.draft.quality,1,0.5,2),
+      qualityLabel:["⭐ PERFECT TAKE!","🔥 GREAT TAKE!","👍 GOOD TAKE","😬 ROUGH TAKE…"]
+        .indexOf(d.draft.qualityLabel)>=0?d.draft.qualityLabel:"👍 GOOD TAKE",
+      trendMult:numOr(d.draft.trendMult,1,1,1.6)};
+  if(d.unlocksSeen&&typeof d.unlocksSeen==="object"){
+    fresh.unlocksSeen.arcade=!!d.unlocksSeen.arcade;
+    fresh.unlocksSeen.rooftop=!!d.unlocksSeen.rooftop;
+  }else{ /* old save: don't re-announce spots already unlocked */
+    fresh.unlocksSeen.arcade=fresh.followers>=3000;
+    fresh.unlocksSeen.rooftop=fresh.followers>=7500;
+  }
+  fresh._pos=(d.pos&&isFinite(+d.pos.x)&&isFinite(+d.pos.z))?
+    {x:clamp(+d.pos.x,-33.6,33.6),y:numOr(d.pos.y,0.2,0,8),
+     z:clamp(+d.pos.z,-25.2,25.2),rot:numOr(d.pos.rot,0,-7,7),
+     camYaw:numOr(d.pos.camYaw,1.32,-7,7)}:null;
+  fresh._trend=TRENDS.indexOf(d.trend)>=0?d.trend:null;
+  fresh._trendTimer=numOr(d.trendTimer,55,5,55);
+  fresh._savedAt=numOr(d.savedAt,0,0,Date.now()+86400000);
+  if(d.settings&&typeof d.settings==="object"){
+    volume=clamp(numOr(d.settings.volume,volume,0,1),0,1);
+    muted=!!d.settings.muted;
+    if(["day","sunset","night"].indexOf(d.settings.tod)>=0)tod=d.settings.tod;
+    if(["auto","high","low"].indexOf(d.settings.quality)>=0)qualityMode=d.settings.quality;
+    if(d.settings.vibration!=null)SETTINGS.vibration=!!d.settings.vibration;
+    applyVolume(); syncSettingsUI(); saveSettings();
+  }
+  S=fresh; selectedPath=path;
+  return true;
+}
+function makeSaveCode(){
+  var json=JSON.stringify(serializeState());
   var chk=0; for(var i=0;i<json.length;i++)chk=(chk*31+json.charCodeAt(i))>>>0;
   return "MAXCT-"+btoa(unescape(encodeURIComponent(json)))+"."+chk.toString(36);
 }
@@ -2075,39 +2234,111 @@ function loadSaveCode(code){
     var json=decodeURIComponent(escape(atob(parts[0])));
     var chk=0; for(var i=0;i<json.length;i++)chk=(chk*31+json.charCodeAt(i))>>>0;
     if(chk.toString(36)!==parts[1])return false;
-    var d=JSON.parse(json);
-    var fresh=freshState(d.path||"balanced");
-    ["followers","coins","views","videos","bestViews","gamesReleased","goalsClaimed",
-     "goalProgress","milestoneIdx","tutorial","dealsDone","coinsEarned","followersGained"].forEach(function(k){
-      if(d[k]!=null)fresh[k]=d[k]; });
-    if(d.up)Object.keys(fresh.up).forEach(function(k){ if(d.up[k]!=null)fresh.up[k]=d.up[k]; });
-    S=fresh; S.draft=null; S.editBuff=false; S.sponsoredNext=false;
-    return true;
+    return applySaveData(JSON.parse(json));
   }catch(e){ return false; }
 }
+var lastAutosave=0;
+function autosave(force){
+  if(!S||!playing)return false;
+  var now=performance.now();
+  if(!force&&now-lastAutosave<3500)return false;
+  lastAutosave=now;
+  return storeSet(SAVE_KEY,JSON.stringify(serializeState()));
+}
+function readAutosave(){
+  try{ var raw=storeGet(SAVE_KEY); if(!raw)return null;
+    var d=JSON.parse(raw);
+    return (d&&typeof d==="object"&&isFinite(+d.followers))?d:null;
+  }catch(e){ return null; }
+}
+function refreshContinueBtn(){
+  var d=readAutosave(), btn=$("continueBtn"), note=$("autosaveNote"), start=$("startBtn");
+  if(d){
+    btn.classList.remove("hidden"); note.classList.remove("hidden");
+    btn.innerHTML="▶️ CONTINUE — 👥 "+fmt(+d.followers)+" · 🎬 "+Math.floor(+d.videos||0)+" videos";
+    note.textContent="💾 Auto-saved empire found on this device. Starting a new empire replaces it.";
+    start.textContent="🆕 NEW EMPIRE";
+  }else{
+    btn.classList.add("hidden"); note.classList.add("hidden");
+    start.textContent="▶️ START MY EMPIRE";
+  }
+  newGameArmed=false;
+}
+/* your team + games keep earning a little while you're away (25% rate, capped 2h) */
+function grantOfflineEarnings(savedAt){
+  if(!savedAt)return null;
+  var awaySecs=(Date.now()-savedAt)/1000;
+  if(awaySecs<300)return null;
+  var r=passiveRates();
+  if(!r.coins&&!r.fol&&!r.views)return null;
+  var ticks=Math.min(awaySecs,2*3600)/5*0.25;
+  var coins=Math.floor(r.coins*ticks), fol=Math.floor(r.fol*ticks),
+      views=Math.floor(r.views*ticks);
+  if(!coins&&!fol&&!views)return null;
+  S.coins+=coins; S.followers+=fol; S.views+=views;
+  S.coinsEarned+=coins; S.followersGained+=fol; S.goalProgress.followersGain+=fol;
+  return {coins:coins,fol:fol,views:views,awaySecs:awaySecs};
+}
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){ autosave(true); }
+  else if(playing&&!paused)requestWakeLock();
+});
+window.addEventListener("pagehide",function(){ autosave(true); });
+window.addEventListener("beforeunload",function(){ autosave(true); });
 
 /* ================= FLOW ================= */
-var selectedPath="balanced";
+var selectedPath=["balanced","gamer","vlogger"].indexOf(SETTINGS.path)>=0?SETTINGS.path:"balanced";
+var newGameArmed=false, restartArmed=false;
+function syncSettingsUI(){
+  Array.prototype.forEach.call(document.querySelectorAll("#todRow button"),function(b){
+    b.classList.toggle("sel",b.dataset.tod===tod); });
+  Array.prototype.forEach.call(document.querySelectorAll("#qualityRow button"),function(b){
+    b.classList.toggle("sel",b.dataset.q===qualityMode); });
+  Array.prototype.forEach.call(document.querySelectorAll(".pathBtn"),function(b){
+    b.classList.toggle("sel",b.dataset.path===selectedPath); });
+  var vb=$("vibBtnPause");
+  if(vb){ vb.textContent=SETTINGS.vibration?"📳 VIBRATION ON":"📴 VIBRATION OFF";
+    vb.setAttribute("aria-pressed",SETTINGS.vibration?"true":"false"); }
+  applyVolume();
+}
 function startGame(fromSave){
   initAudio();
   if(!fromSave)S=freshState(selectedPath);
-  playing=true; paused=false; menuOrbit=false;
+  playing=true; paused=false; menuOrbit=false; restartArmed=false;
+  $("restartBtn").textContent="↩️ RESTART EMPIRE";
   $("menu").classList.add("hidden");
   $("pauseOverlay").classList.add("hidden");
   $("hud").classList.remove("hidden");
   closePanel();
-  player.position.set(-20.4,0.2,0); player.rotation.y=-Math.PI/2;
-  camYaw=1.32; camPitch=0.42; camDist=16;
-  camera.position.set(player.position.x+Math.sin(camYaw)*14,9,player.position.z+Math.cos(camYaw)*14);
-  applyUpgradeVisuals(); refreshHUD(); rollTrend(true); updateAudioMix();
-  toast("🎬 Welcome to Max Creator Tycoon!","Film at the gold ring by your Studio Desk!");
+  if(fromSave&&S._pos){
+    player.position.set(S._pos.x,S._pos.y,S._pos.z);
+    player.rotation.y=S._pos.rot; camYaw=S._pos.camYaw;
+  }else{
+    player.position.set(-20.4,0.2,0); player.rotation.y=-Math.PI/2; camYaw=1.32;
+  }
+  camPitch=0.42; camDist=16; moveTarget=null;
+  if(targetMarker)targetMarker.visible=false;
+  camera.position.set(player.position.x+Math.sin(camYaw)*14,player.position.y+9,player.position.z+Math.cos(camYaw)*14);
+  setTOD(tod); applyQuality(); syncSettingsUI();
+  applyUpgradeVisuals(); refreshHUD();
+  if(fromSave&&S._trend){ currentTrend=S._trend; trendTimer=S._trendTimer||55;
+    $("trendName").textContent=TREND_ICO[currentTrend]+" "+currentTrend; }
+  else rollTrend(true);
+  updateAudioMix(); requestWakeLock(); haptic(20);
+  toast(fromSave?"🎬 Welcome back, Max!":"🎬 Welcome to Max Creator Tycoon!",
+        S.draft?"✂️ You have a draft waiting at the Edit Bay!"
+               :"Film at the gold ring by your Studio Desk!");
   sfx.fanfare();
+  autosave(true);
 }
 function togglePause(force){
   if(!playing)return;
   paused=force!=null?force:!paused;
   $("pauseOverlay").classList.toggle("hidden",!paused);
   updateAudioMix();
+  if(paused){ autosave(true); releaseWakeLock(); }
+  else { restartArmed=false; $("restartBtn").textContent="↩️ RESTART EMPIRE";
+    requestWakeLock(); }
   if(paused){ sfx.click();
     $("pauseStats").innerHTML="👥 "+fmtFull(S.followers)+" followers · 🪙 "+fmtFull(S.coins)+" coins · ▶️ "+fmt(S.views)+" views<br>"+
       "🎬 "+S.videos+" videos · best "+fmt(S.bestViews)+" views · 💼 "+S.dealsDone+" brand deals · ⏱️ "+Math.floor(S.playSecs/60)+"m played";
@@ -2115,11 +2346,36 @@ function togglePause(force){
 }
 $("pathRow").addEventListener("click",function(e){
   var btn=e.target.closest("[data-path]"); if(!btn)return;
-  initAudio(); sfx.click(); selectedPath=btn.dataset.path;
+  initAudio(); sfx.click(); haptic(14); selectedPath=btn.dataset.path;
   Array.prototype.forEach.call(document.querySelectorAll(".pathBtn"),function(b){
     b.classList.toggle("sel",b===btn); });
+  saveSettings();
 });
-$("startBtn").addEventListener("click",function(){startGame(false);});
+$("startBtn").addEventListener("click",function(){
+  initAudio();
+  if(readAutosave()&&!newGameArmed){
+    newGameArmed=true; sfx.error(); haptic([30,50,30]);
+    $("startBtn").textContent="⚠️ TAP AGAIN — NEW EMPIRE REPLACES AUTO-SAVE";
+    setTimeout(function(){ if(newGameArmed)refreshContinueBtn(); },4000);
+    return;
+  }
+  newGameArmed=false; startGame(false);
+});
+$("continueBtn").addEventListener("click",function(){
+  initAudio();
+  var d=readAutosave();
+  if(!d||!applySaveData(d)){ sfx.error(); refreshContinueBtn();
+    toast("😬 Auto-save couldn't load","Start a new empire, or load a save code below."); return; }
+  var offline=grantOfflineEarnings(S._savedAt);
+  startGame(true);
+  if(offline){
+    var hrs=Math.floor(offline.awaySecs/3600), mins=Math.floor(offline.awaySecs%3600/60);
+    toast("💰 While you were away ("+(hrs?hrs+"h ":"")+mins+"m)",
+      "Your team + games earned +🪙 "+fmt(offline.coins)+" · +👥 "+fmt(offline.fol)+" · +▶️ "+fmt(offline.views));
+    sfx.buy(); burstConfetti(80); refreshHUD(); checkMilestones(); checkGoals();
+    autosave(true);
+  }
+});
 $("loadBtnMenu").addEventListener("click",function(){ initAudio();
   if(loadSaveCode($("loadCodeMenu").value)){ startGame(true); toast("💾 Save loaded!","Welcome back, Max!"); }
   else { sfx.error(); toast("😬 That code didn't work","Check you copied the whole MAXCT- code."); }
@@ -2134,9 +2390,13 @@ function toggleMute(){ initAudio(); setMuted(!muted); if(!muted)sfx.click(); }
 $("muteBtn").addEventListener("click",toggleMute);
 $("muteBtnPause").addEventListener("click",toggleMute);
 $("todRow").addEventListener("click",function(e){ var b=e.target.closest("[data-tod]");
-  if(b){sfx.click();setTOD(b.dataset.tod);} });
+  if(b){sfx.click();setTOD(b.dataset.tod);saveSettings();autosave(true);} });
+$("vibBtnPause").addEventListener("click",function(){
+  SETTINGS.vibration=!SETTINGS.vibration; syncSettingsUI(); saveSettings();
+  sfx.click(); haptic(30); });
+$("fsBtnPause").addEventListener("click",function(){ sfx.click(); toggleFullscreen(); });
 $("qualityRow").addEventListener("click",function(e){ var b=e.target.closest("[data-q]");
-  if(b){ sfx.click(); qualityMode=b.dataset.q; qualityLevel=0; applyQuality();
+  if(b){ sfx.click(); qualityMode=b.dataset.q; qualityLevel=0; applyQuality(); saveSettings();
     Array.prototype.forEach.call(document.querySelectorAll("#qualityRow button"),function(x){
       x.classList.toggle("sel",x===b); }); } });
 $("getCodeBtn").addEventListener("click",function(){ sfx.click();
@@ -2155,10 +2415,20 @@ $("loadBtnPause").addEventListener("click",function(){
     toast("💾 Save loaded!","Welcome back, Max!"); }
   else { sfx.error(); toast("😬 That code didn't work","Check you copied the whole MAXCT- code."); }
 });
-$("restartBtn").addEventListener("click",function(){ sfx.click();
-  togglePause(false); playing=false; menuOrbit=true; updateAudioMix();
+$("restartBtn").addEventListener("click",function(){
+  if(!restartArmed){ restartArmed=true; sfx.error(); haptic([30,50,30]);
+    $("restartBtn").textContent="⚠️ TAP AGAIN — DELETE AUTO-SAVE + RESTART";
+    setTimeout(function(){ if(restartArmed){ restartArmed=false;
+      $("restartBtn").textContent="↩️ RESTART EMPIRE"; } },4000);
+    return; }
+  restartArmed=false; sfx.click();
+  storeDel(SAVE_KEY);
+  paused=false; playing=false; menuOrbit=true; updateAudioMix(); releaseWakeLock();
+  $("pauseOverlay").classList.add("hidden");
   $("hud").classList.add("hidden"); $("menu").classList.remove("hidden");
-  closePanel();
+  $("restartBtn").textContent="↩️ RESTART EMPIRE";
+  closePanel(); refreshContinueBtn();
+  toast("↩️ Empire reset","Pick a path and start fresh, Max!");
 });
 
 /* ================= MAIN LOOP ================= */
@@ -2173,6 +2443,7 @@ function loop(){
       trendTimer-=dt; if(trendTimer<=0)rollTrend(false);
       passiveTimer-=dt; if(passiveTimer<=0){passiveTimer=5;passiveTick();}
       if(dealCooldown>0)dealCooldown-=dt;
+      autosave(false);
       updateNearSpot();
       minimapTimer-=dt; if(minimapTimer<=0){minimapTimer=0.25;drawMinimap();}
     }
@@ -2193,9 +2464,13 @@ function loop(){
 }
 buildWorld();
 setupInput();
-S=freshState("balanced");
+S=freshState(selectedPath);
+setTOD(tod);
+if(qualityMode!=="auto")applyQuality();
+syncSettingsUI();
 applyUpgradeVisuals();
 refreshHUD();
+refreshContinueBtn();
 sizeConfetti();
 loop();
 </script>
