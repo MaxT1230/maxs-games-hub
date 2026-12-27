@@ -3,6 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- max-app-mode v1 -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#07070c">
+<style id="max-app-mode-css">
+html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+canvas,button,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input,textarea,select{font-size:max(16px,1em)!important}
+button,[role="button"],input[type="button"],input[type="submit"]{min-height:48px!important;min-width:48px!important;box-sizing:border-box}
+</style>
+<script id="max-app-mode-js">
+(function(){if(window.__maxAppMode)return;window.__maxAppMode=1;
+var lastTap=0,fsTried=false;
+['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
+document.addEventListener('dblclick',function(e){if(!e.target.closest('input,textarea,select'))e.preventDefault();},{passive:false});
+document.addEventListener('touchend',function(e){var now=Date.now();var t=e.target;
+var interactive=t.closest&&t.closest('input,textarea,select,button,a,[role="button"],canvas');
+if(!interactive&&now-lastTap<350&&e.cancelable)e.preventDefault();lastTap=now;},{passive:false});
+document.addEventListener('click',function(e){if(fsTried)return;var b=e.target.closest&&e.target.closest('button,a,[role="button"]');
+if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))return;fsTried=true;
+try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
+})();
+</script>
+
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -23,7 +48,7 @@ button{font-family:inherit;cursor:pointer;border:none;color:#fff}
 #title{font-size:clamp(38px,9vw,76px);font-weight:900;font-style:italic;letter-spacing:1px;line-height:.95;text-shadow:0 3px 0 #0b5f8a,0 6px 22px rgba(0,0,0,.55)}
 #title .o{color:#37c8ff}#title .r{color:#ffd23e}
 #subtitle{margin-top:4px;font-size:clamp(12px,3vw,16px);font-weight:700;letter-spacing:3px;color:#cfefff;text-shadow:0 2px 8px rgba(0,0,0,.6)}
-#menuPanel{pointer-events:auto;margin:0 auto;width:min(680px,100%);max-height:62dvh;overflow-y:auto;padding:10px 14px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px);scrollbar-width:none}
+#menuPanel{touch-action:pan-y;pointer-events:auto;margin:0 auto;width:min(680px,100%);max-height:62dvh;overflow-y:auto;padding:10px 14px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px);scrollbar-width:none}
 #menuPanel::-webkit-scrollbar{display:none}
 .rowLabel{font-size:11px;font-weight:800;letter-spacing:2.5px;color:#9fdcff;margin:10px 2px 6px;text-shadow:0 1px 4px #000}
 .vehRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -67,8 +92,8 @@ button{font-family:inherit;cursor:pointer;border:none;color:#fff}
 #cpLine{font-size:12px;font-weight:800;letter-spacing:1px;color:#9fdcff}
 #mapWrap{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;padding:6px;border-radius:14px}
 #minimap{display:block;width:104px;height:104px}
-#pauseBtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 128px);right:10px;width:52px;height:52px;border-radius:14px;font-size:20px;font-weight:900;pointer-events:auto}
-#camBtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 188px);right:10px;width:52px;height:52px;border-radius:14px;font-size:11px;font-weight:900;letter-spacing:.5px;pointer-events:auto}
+#pauseBtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 128px);right:10px;width:60px;height:60px;border-radius:14px;font-size:20px;font-weight:900;pointer-events:auto}
+#camBtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 196px);right:10px;width:60px;height:60px;border-radius:14px;font-size:11px;font-weight:900;letter-spacing:.5px;pointer-events:auto}
 #arrowWrap{position:absolute;top:calc(env(safe-area-inset-top,0px) + 86px);left:50%;transform:translateX(-50%);text-align:center}
 #cpArrow{font-size:40px;line-height:1;color:#2ee6a8;text-shadow:0 2px 10px rgba(0,0,0,.7);display:inline-block;transition:transform .08s linear}
 #cpDist{font-size:14px;font-weight:900;text-shadow:0 2px 6px #000}
@@ -96,7 +121,7 @@ button{font-family:inherit;cursor:pointer;border:none;color:#fff}
 #btnReset{left:34px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 130px);width:64px;height:64px;font-size:11px;border-radius:18px}
 /* ---------- overlays ---------- */
 .overlay{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(2,22,38,.62);padding:16px}
-.card{background:linear-gradient(180deg,rgba(8,58,88,.97),rgba(4,36,58,.97));border:2.5px solid rgba(55,200,255,.45);border-radius:22px;padding:24px 22px;width:min(440px,100%);text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55);max-height:92dvh;overflow-y:auto}
+.card{touch-action:pan-y;background:linear-gradient(180deg,rgba(8,58,88,.97),rgba(4,36,58,.97));border:2.5px solid rgba(55,200,255,.45);border-radius:22px;padding:24px 22px;width:min(440px,100%);text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55);max-height:92dvh;overflow-y:auto}
 .card h2{margin:0 0 6px;font-size:36px;font-weight:900;font-style:italic}
 .card .big{font-size:56px;line-height:1.1}
 .card p{margin:6px 0;font-size:16px;color:#dff4ff;line-height:1.5}
@@ -105,6 +130,8 @@ button{font-family:inherit;cursor:pointer;border:none;color:#fff}
 .bigBtn{width:100%;margin-top:12px;padding:16px;border-radius:16px;font-size:20px;font-weight:900;font-style:italic;background:linear-gradient(180deg,#35e08a,#12a85c);box-shadow:0 5px 0 #0a6e3c;min-height:60px}
 .bigBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #0a6e3c}
 .altBtn{width:100%;margin-top:10px;padding:14px;border-radius:16px;font-size:16px;font-weight:800;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);min-height:54px}
+#saveCode{width:100%;min-height:54px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#dff4ff;font-size:12px;padding:10px;resize:vertical;word-break:break-all}
+.saveCodeBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 #errBox{position:fixed;left:10px;right:10px;bottom:10px;z-index:99;background:#7a1020;color:#fff;padding:12px;border-radius:12px;font-size:13px;display:none;white-space:pre-wrap}
 @media (max-height:500px){
  #menuPanel{max-height:78dvh}
@@ -138,30 +165,6 @@ button{font-family:inherit;cursor:pointer;border:none;color:#fff}
  .vehCard .vn{font-size:16px}
 }
 </style>
-<!-- max-app-mode v1 -->
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#07070c">
-<style id="max-app-mode-css">
-html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-canvas,button,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-input,textarea,select{font-size:max(16px,1em)!important}
-button,[role="button"],input[type="button"],input[type="submit"]{min-height:48px!important;min-width:48px!important;box-sizing:border-box}
-</style>
-<script id="max-app-mode-js">
-(function(){if(window.__maxAppMode)return;window.__maxAppMode=1;
-var lastTap=0,fsTried=false;
-['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
-document.addEventListener('dblclick',function(e){if(!e.target.closest('input,textarea,select'))e.preventDefault();},{passive:false});
-document.addEventListener('touchend',function(e){var now=Date.now();var t=e.target;
-var interactive=t.closest&&t.closest('input,textarea,select,button,a,[role="button"],canvas');
-if(!interactive&&now-lastTap<350&&e.cancelable)e.preventDefault();lastTap=now;},{passive:false});
-document.addEventListener('click',function(e){if(fsTried)return;var b=e.target.closest&&e.target.closest('button,a,[role="button"]');
-if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))return;fsTried=true;
-try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
-})();
-</script>
 </head>
 <body>
 <div id="game"></div>
@@ -227,6 +230,9 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
       <h3>🔧 GARAGE UPGRADES</h3>
       <div id="coinLine">🪙 0 coins</div>
       <div id="upList"></div>
+      <div class="rowLabel">SAVE CODE BACKUP</div>
+      <textarea id="saveCode" placeholder="Your save code appears here — copy it to keep a backup, or paste a code and tap LOAD."></textarea>
+      <div class="saveCodeBtns"><button class="menuBtn" id="copyCodeBtn">📋 COPY CODE</button><button class="menuBtn" id="loadCodeBtn">⬇ LOAD CODE</button></div>
     </div>
     <div id="howto" class="hidden">
       <h3>HOW TO PLAY</h3>
@@ -274,17 +280,33 @@ var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
 var lerp=function(a,b,t){return a+(b-a)*t;};
 function fmtTime(s){if(!isFinite(s)||s==null)return"--:--.-";var m=Math.floor(s/60),r=s-m*60;return m+":"+(r<10?"0":"")+r.toFixed(1);}
 function angDiff(a,b){var d=(a-b)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d;}
+function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
 /* ================= SAVE / AUTOSAVE ================= */
 var SAVE_KEY="ocean-racer-save-v1";
 var save={coins:200,up:{engine:0,grip:0,turbo:0},vehicle:"boat",course:0,muted:false,best:{},wins:0,races:0,race:null};
 try{var raw=localStorage.getItem(SAVE_KEY);if(raw){var p=JSON.parse(raw);for(var k in p)save[k]=p[k];}}catch(e){}
+(function sanitizeSave(){
+  save.coins=Math.max(0,Math.floor(+save.coins)||0);
+  if(!save.up||typeof save.up!=="object")save.up={};
+  ["engine","grip","turbo"].forEach(function(k){save.up[k]=clamp(Math.floor(+save.up[k])||0,0,5);});
+  if(save.vehicle!=="ski")save.vehicle="boat";
+  save.course=clamp(Math.floor(+save.course)||0,0,2);
+  save.muted=!!save.muted;
+  if(!save.best||typeof save.best!=="object")save.best={};
+  save.wins=Math.max(0,Math.floor(+save.wins)||0);save.races=Math.max(0,Math.floor(+save.races)||0);
+  if(save.race&&(!isFinite(save.race.x)||!isFinite(save.race.z)||!Array.isArray(save.race.rivals)))save.race=null;
+})();
 var saveFlashT=0;
 function autosave(flash){
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}
   if(flash!==false){saveFlashT=2;$("saveLine").textContent="💾 Auto-saved ✓";}
 }
 window.addEventListener("pagehide",function(){snapshotRace();autosave(false);});
-document.addEventListener("visibilitychange",function(){if(document.hidden){snapshotRace();autosave(false);if(state==="racing")pauseGame();}});
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){snapshotRace();autosave(false);if(state==="racing"||state==="countdown")pauseGame();}
+  else if(state==="racing"||state==="countdown")enterAppMode();
+});
+window.addEventListener("blur",function(){if(typeof clearInputs==="function")clearInputs();});
 
 /* ================= COURSES ================= */
 var COURSES=[
@@ -334,10 +356,24 @@ function initAudio(){
     var wf=AC.createBiquadFilter();wf.type="lowpass";wf.frequency.value=700;
     var wg=AC.createGain();wg.gain.value=0.015;
     ws.connect(wf);wf.connect(wg);wg.connect(master);ws.start();
+    // wind rush (highpassed noise, rises with speed)
+    var ws2=AC.createBufferSource();ws2.buffer=nb;ws2.loop=true;ws2.playbackRate.value=1.9;
+    var wf2=AC.createBiquadFilter();wf2.type="highpass";wf2.frequency.value=900;
+    var wg2=AC.createGain();wg2.gain.value=0;
+    ws2.connect(wf2);wf2.connect(wg2);wg2.connect(master);ws2.start();
+    // nearest rival engine, panned by relative bearing
+    var ro=AC.createOscillator();ro.type="sawtooth";ro.frequency.value=80;
+    var rf=AC.createBiquadFilter();rf.type="lowpass";rf.frequency.value=700;
+    var rg=AC.createGain();rg.gain.value=0;
+    var rp=AC.createStereoPanner?AC.createStereoPanner():null;
+    ro.connect(rf);rf.connect(rg);
+    if(rp){rg.connect(rp);rp.connect(master);}else rg.connect(master);
+    ro.start();
     eng.o1=o1;eng.o2=o2;eng.o3=o3;eng.eg=eg;eng.filt=filt;eng.ng=ng;eng.nf=nf;eng.wg=wg;
+    eng.windG=wg2;eng.rivalO=ro;eng.rivalG=rg;eng.rivalP=rp;eng.rivalF=rf;
   }catch(e){AC=null;}
 }
-function engineSound(rpm,throttle,speedFrac,running){
+function engineSound(rpm,throttle,speedFrac,running,turboOn){
   if(!AC||!eng.o1)return;
   var t=AC.currentTime,boat=player.veh==="boat";
   var base=boat?42:68, f=base+rpm*(boat?150:230);
@@ -349,6 +385,34 @@ function engineSound(rpm,throttle,speedFrac,running){
   eng.ng.gain.setTargetAtTime(running?0.02+speedFrac*0.10:0,t,0.1);
   eng.nf.frequency.setTargetAtTime(350+speedFrac*1100,t,0.1);
   eng.wg.gain.setTargetAtTime(0.012+speedFrac*0.07,t,0.15);
+  if(eng.windG)eng.windG.gain.setTargetAtTime(running?speedFrac*speedFrac*0.055+(turboOn?0.03:0):0,t,0.18);
+  // rival engine: nearest rival, volume by distance, pan by bearing
+  if(eng.rivalG){
+    var bestD=1e9,bestR=null;
+    if(running&&typeof rivals!=="undefined")rivals.forEach(function(r){
+      var dx=(r.x||0)-player.x,dz=(r.z||0)-player.z,d=dx*dx+dz*dz;
+      if(d<bestD){bestD=d;bestR=r;}
+    });
+    if(bestR&&bestD<14400){
+      var dist=Math.sqrt(bestD);
+      eng.rivalO.frequency.setTargetAtTime((bestR.def.veh==="boat"?46:72)+clamp(bestR.speed/42,0,1)*150,t,0.1);
+      eng.rivalF.frequency.setTargetAtTime(500+clamp(bestR.speed/42,0,1)*1400,t,0.1);
+      eng.rivalG.gain.setTargetAtTime(0.055*(1-dist/120),t,0.12);
+      if(eng.rivalP){
+        var rel=angDiff(Math.atan2(bestR.x-player.x,bestR.z-player.z),player.heading);
+        eng.rivalP.pan.setTargetAtTime(clamp(-Math.sin(rel),-0.85,0.85),t,0.1);
+      }
+    }else eng.rivalG.gain.setTargetAtTime(0,t,0.15);
+  }
+}
+function seagull(){
+  if(!AC||muted)return;
+  var n=2+Math.floor(Math.random()*2);
+  for(var i=0;i<n;i++)tone(1500+Math.random()*350,0.22,"sine",0.028,i*0.28,950);
+}
+function hullSlap(strength){
+  noiseBurst(0.16,0.05+strength*0.13,650);
+  tone(95,0.14,"sine",0.05+strength*0.09,0,58);
 }
 function tone(freq,dur,type,vol,when,slideTo){
   if(!AC)return;var t=AC.currentTime+(when||0);
@@ -367,10 +431,10 @@ function noiseBurst(dur,vol,freq){
 }
 var sfx={
   beep:function(go){tone(go?880:440,go?0.55:0.22,"square",0.16);},
-  checkpoint:function(){tone(784,0.16,"sine",0.2);tone(1175,0.28,"sine",0.2,0.1);},
-  coin:function(){tone(1319,0.1,"sine",0.16);tone(1760,0.22,"sine",0.16,0.07);},
+  checkpoint:function(){tone(784,0.16,"sine",0.2);tone(1175,0.28,"sine",0.2,0.1);buzz(25);},
+  coin:function(){tone(1319,0.1,"sine",0.16);tone(1760,0.22,"sine",0.16,0.07);buzz(18);},
   splash:function(big){noiseBurst(big?0.7:0.35,big?0.4:0.18,900);},
-  thud:function(){tone(70,0.3,"sine",0.4,0,38);noiseBurst(0.25,0.25,500);},
+  thud:function(){tone(70,0.3,"sine",0.4,0,38);noiseBurst(0.25,0.25,500);buzz(70);},
   horn:function(){tone(196,0.5,"sawtooth",0.12);tone(247,0.5,"sawtooth",0.1);},
   fanfare:function(win){var n=win?[523,659,784,1047,784,1047]:[392,523,659,784];for(var i=0;i<n.length;i++)tone(n[i],0.32,"triangle",0.22,i*0.16);},
   click:function(){tone(660,0.07,"sine",0.12);},
@@ -380,9 +444,9 @@ function setMuted(m){muted=m;save.muted=m;autosave(false);if(eng.master)eng.mast
 function refreshSoundBtns(){var t=muted?"🔇 SOUND OFF":"🔊 SOUND ON";$("soundBtn").textContent=t;$("pauseSoundBtn").textContent=t;}
 
 /* ================= THREE SETUP ================= */
-var renderer,scene,camera,sunLight,hemiLight,waterMat,skyMesh,cloudGroup;
+var renderer,scene,camera,sunLight,hemiLight,waterMat,skyMesh,cloudGroup,starPts,sunDisc,birdGroup;
 var courseGroup=null,buoyMeshes=[],gateRings=[],beamMesh=null,islands=[],ringPickups=[],sailboats=[],dolphins=[];
-var curve=null,curveLen=1,checkpoints=[],curveSamples=[];
+var curve=null,curveLen=1,checkpoints=[],curveSamples=[],mapBounds=null;
 var state="menu"; // menu | countdown | racing | paused | finished
 var camMode=0,camPos=new THREE.Vector3(0,26,60),shake=0,menuAngle=0;
 var waveAmp=1,elapsed=0,frameInterval=0,lastRenderT=0;
@@ -447,6 +511,34 @@ function initThree(){
     cloudGroup.add(cl);
   }
   scene.add(cloudGroup);
+  // stars (night course) + sun/moon disc + gulls
+  var starPos=new Float32Array(700*3);
+  for(var si=0;si<700;si++){
+    var sa=Math.random()*Math.PI*2,se=Math.asin(Math.random()*0.92+0.06),sr=1650;
+    starPos[si*3]=Math.cos(sa)*Math.cos(se)*sr;starPos[si*3+1]=Math.sin(se)*sr;starPos[si*3+2]=Math.sin(sa)*Math.cos(se)*sr;
+  }
+  var starGeo=new THREE.BufferGeometry();
+  starGeo.setAttribute("position",new THREE.BufferAttribute(starPos,3));
+  starPts=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xdceeff,size:3.2,sizeAttenuation:false,transparent:true,opacity:0.9,fog:false}));
+  starPts.visible=false;scene.add(starPts);
+  var sunCv=document.createElement("canvas");sunCv.width=sunCv.height=128;
+  var sg=sunCv.getContext("2d"),sgr=sg.createRadialGradient(64,64,4,64,64,62);
+  sgr.addColorStop(0,"rgba(255,252,230,1)");sgr.addColorStop(0.32,"rgba(255,240,190,0.95)");sgr.addColorStop(1,"rgba(255,220,150,0)");
+  sg.fillStyle=sgr;sg.fillRect(0,0,128,128);
+  sunDisc=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(sunCv),transparent:true,depthWrite:false,fog:false}));
+  sunDisc.scale.set(430,430,1);scene.add(sunDisc);
+  birdGroup=new THREE.Group();
+  var birdMat=new THREE.MeshBasicMaterial({color:0x22384a,side:THREE.DoubleSide});
+  for(var bi=0;bi<7;bi++){
+    var bird=new THREE.Group();
+    [-1,1].forEach(function(side){
+      var wingGeo=new THREE.PlaneGeometry(3.4,0.85);wingGeo.rotateX(-Math.PI/2);var wing=new THREE.Mesh(wingGeo,birdMat);
+      wing.position.x=side*1.65;wing.userData.side=side;bird.add(wing);
+    });
+    bird.userData={phase:bi*1.37,r:150+bi*36,h:52+bi*7,speed:0.05+bi*0.006};
+    birdGroup.add(bird);
+  }
+  scene.add(birdGroup);
   window.addEventListener("resize",function(){
     camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth,window.innerHeight);
@@ -462,10 +554,26 @@ function applyCourseLook(c){
   skyMesh.material.uniforms.mid.value.copy(mid);
   skyMesh.material.uniforms.bot.value.copy(bot);
   waveAmp=c.wave;
+  var night=c.sky===0x0a1e3d;
+  if(starPts)starPts.visible=night;
+  if(cloudGroup)cloudGroup.visible=!night;
+  if(birdGroup)birdGroup.visible=!night;
+  if(sunDisc){
+    var sp=new THREE.Vector3(c.sunPos[0],c.sunPos[1],c.sunPos[2]).normalize().multiplyScalar(1500);
+    sunDisc.position.copy(sp);
+    sunDisc.material.color.setHex(night?0xcfe0ff:0xffffff);
+    sunDisc.scale.set(night?210:430,night?210:430,1);
+  }
 }
 /* ================= BUILDERS ================= */
 var matCache={};
-function mat(color){if(!matCache[color])matCache[color]=new THREE.MeshLambertMaterial({color:color});return matCache[color];}
+function mat(color,rough,metal){
+  var key=color+"|"+(rough==null?0.8:rough);
+  if(!matCache[key])matCache[key]=new THREE.MeshPhongMaterial({color:color,
+    shininess:rough==null?14:clamp((1-rough)*95,4,110),
+    specular:new THREE.Color(0x39505e).multiplyScalar(rough==null?0.35:clamp(1-rough,0.08,0.95))});
+  return matCache[key];
+}
 var geoCache={};
 function cachedGeo(key,make){if(!geoCache[key])geoCache[key]=make();return geoCache[key];}
 function box(w,h,d,color,x,y,z){var m=new THREE.Mesh(cachedGeo("b"+w+","+h+","+d,function(){return new THREE.BoxGeometry(w,h,d);}),mat(color));m.position.set(x||0,y||0,z||0);m.castShadow=true;return m;}
@@ -695,6 +803,8 @@ function buildCourse(idx){
   curve=new THREE.CatmullRomCurve3(pts,true,"catmullrom",0.65);
   curveLen=curve.getLength();
   curveSamples=curve.getSpacedPoints(420);
+  mapBounds={minX:1e9,maxX:-1e9,minZ:1e9,maxZ:-1e9};
+  curveSamples.forEach(function(p){mapBounds.minX=Math.min(mapBounds.minX,p.x);mapBounds.maxX=Math.max(mapBounds.maxX,p.x);mapBounds.minZ=Math.min(mapBounds.minZ,p.z);mapBounds.maxZ=Math.max(mapBounds.maxZ,p.z);});
   checkpoints=[];
   var NC=10;
   for(var i=0;i<NC;i++){
@@ -803,6 +913,19 @@ var player={veh:"boat",mesh:null,wake:null,x:0,z:0,y:0,vy:0,heading:0,vx:0,vz:0,
 var rivals=[];
 var input={gas:false,brake:false,left:false,right:false,turbo:false};
 var countdownT=0,lastCount=9,msgT=0,subMsgT=0,snapT=0,mapT=0,finishPos=6,raceReward=0;
+var pausedFrom="racing",wakeLock=null,gullT=6,slapT=0,hudT=0;
+function enterAppMode(){
+  try{var el=document.documentElement;
+    if(el.requestFullscreen&&!document.fullscreenElement){var pr=el.requestFullscreen();if(pr&&pr.catch)pr.catch(function(){});}
+  }catch(e){}
+  try{if(navigator.wakeLock&&navigator.wakeLock.request){
+    navigator.wakeLock.request("screen").then(function(w){wakeLock=w;}).catch(function(){});
+  }}catch(e){}
+}
+function clearInputs(){
+  input.gas=input.brake=input.left=input.right=input.turbo=false;
+  ["btnGas","btnBrake","btnLeft","btnRight","btnTurbo"].forEach(function(id){var el=$(id);if(el)el.classList.remove("on");});
+}
 function posAtS(s,lat){
   var u=(((s%curveLen)+curveLen)%curveLen)/curveLen;
   var pos=curve.getPointAt(u),tan=curve.getTangentAt(u);
@@ -905,25 +1028,29 @@ function startRace(){
   $("controls").classList.remove("hidden");
   state="countdown";countdownT=3.6;lastCount=9;
   camPos.set(player.x-Math.sin(player.heading)*30,14,player.z-Math.cos(player.heading)*30);
-  try{var el=document.documentElement;if(el.requestFullscreen&&!document.fullscreenElement){var pr=el.requestFullscreen();if(pr&&pr.catch)pr.catch(function(){});}}catch(e){}
+  enterAppMode();
   updateHUD(true);
 }
 function pauseGame(){
   if(state!=="racing"&&state!=="countdown")return;
+  pausedFrom=state;
   state="paused";
+  clearInputs();
   snapshotRace();autosave();
   $("pauseInfo").textContent="Race auto-saved ✓ · Lap "+player.lap+"/3 · Checkpoint "+(player.cpPassedTotal%10)+"/10 · "+fmtTime(player.raceTime);
   $("pauseOverlay").classList.remove("hidden");
-  engineSound(0.12,0,0,true);
+  engineSound(0,0,0,false);
 }
 function resumeGame(){
   if(state!=="paused")return;
   initAudio();
   $("pauseOverlay").classList.add("hidden");
-  state="racing";
-  showMsg("GO!","",0.7);sfx.beep(true);
+  enterAppMode();
+  if(pausedFrom==="countdown"){state="countdown";showMsg("","Get ready…",0.8);}
+  else{state="racing";showMsg("GO!","",0.7);sfx.beep(true);}
 }
 function quitToMenu(){
+  clearInputs();
   snapshotRace();autosave();
   state="menu";
   $("pauseOverlay").classList.add("hidden");
@@ -968,6 +1095,7 @@ function continueRace(){
   $("hud").classList.remove("hidden");
   $("controls").classList.remove("hidden");
   camPos.set(player.x-Math.sin(player.heading)*30,14,player.z-Math.cos(player.heading)*30);
+  pausedFrom="racing";
   state="paused";
   $("pauseInfo").textContent="Race restored from auto-save ✓ · Lap "+player.lap+"/3 · Checkpoint "+(player.cpPassedTotal%10)+"/10 · "+fmtTime(player.raceTime);
   $("pauseOverlay").classList.remove("hidden");
@@ -1029,7 +1157,7 @@ function finishRace(){
     '<div class="statLine"><span>💰 Total coins</span><b>'+save.coins+"</b></div>";
   setTimeout(function(){$("finishOverlay").classList.remove("hidden");},900);
   showMsg(ord+"!","",2.2);
-  sfx.fanfare(finishPos===1);sfx.horn();
+  sfx.fanfare(finishPos===1);sfx.horn();buzz(finishPos===1?[60,60,60,60,140]:60);
   engineSound(0.15,0,0.2,true);
 }
 /* ================= GAMEPLAY UPDATE ================= */
@@ -1207,7 +1335,11 @@ function updatePlayer(dt){
   syncPlayerMesh(dt);
   // engine audio
   var rpm=clamp(0.14+speedFrac*0.72+(input.gas?0.16:0)+(turboOn?0.14:0),0,1.15);
-  engineSound(rpm,input.gas?1:0.25,clamp(Math.abs(player.speed)/top,0,1),true);
+  engineSound(rpm,input.gas?1:0.25,clamp(Math.abs(player.speed)/top,0,1),true,turboOn);
+  slapT-=dt;
+  if(!player.airborne&&Math.abs(player.speed)>17&&slapT<=0&&Math.abs(hAhead-hHere)>0.55){
+    hullSlap(clamp(Math.abs(player.speed)/46,0.2,1));slapT=0.55+Math.random()*0.5;
+  }
 }
 function updateRivals(dt){
   rivals.forEach(function(r){
@@ -1280,6 +1412,13 @@ function updateScenery(dt){
     d.mesh.rotation.x=clamp(-Math.cos(elapsed*1.5+d.phase*2)*0.75,-0.8,0.8);
   });
   cloudGroup.rotation.y+=dt*0.004;
+  if(birdGroup&&birdGroup.visible)birdGroup.children.forEach(function(bird){
+    var u=bird.userData,a=elapsed*u.speed+u.phase;
+    bird.position.set(player.x+Math.cos(a)*u.r,u.h+Math.sin(elapsed*0.9+u.phase)*4,player.z+Math.sin(a)*u.r);
+    bird.rotation.y=-a;
+    var flap=Math.sin(elapsed*7+u.phase*3)*0.55;
+    bird.children.forEach(function(w){w.rotation.z=w.userData.side*flap;});
+  });
 }
 /* ================= HUD / MINIMAP ================= */
 function updateHUD(force){
@@ -1304,8 +1443,7 @@ function drawMinimap(){
   var cv=$("minimap"),g=cv.getContext("2d"),W=cv.width;
   g.clearRect(0,0,W,W);
   g.fillStyle="rgba(6,60,92,0.85)";g.beginPath();g.roundRect(0,0,W,W,26);g.fill();
-  var minX=1e9,maxX=-1e9,minZ=1e9,maxZ=-1e9;
-  curveSamples.forEach(function(p){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minZ=Math.min(minZ,p.z);maxZ=Math.max(maxZ,p.z);});
+  var minX=mapBounds.minX,maxX=mapBounds.maxX,minZ=mapBounds.minZ,maxZ=mapBounds.maxZ;
   var sc=Math.min((W-28)/(maxX-minX),(W-28)/(maxZ-minZ));
   var ox=W/2-(minX+maxX)/2*sc,oz=W/2-(minZ+maxZ)/2*sc;
   var X=function(x){return x*sc+ox;},Y=function(z){return z*sc+oz;};
@@ -1426,6 +1564,28 @@ function selectVehicle(v){
   if(save.vehicle!==v){save.vehicle=v;setupRacers();autosave();}
   refreshMenu();
 }
+/* ================= SAVE CODE ================= */
+function makeSaveCode(){
+  try{return "OR1."+btoa(unescape(encodeURIComponent(JSON.stringify(save))));}catch(e){return "";}
+}
+function loadSaveCode(code){
+  try{
+    code=String(code||"").trim();
+    if(code.indexOf("OR1.")!==0)return false;
+    var obj=JSON.parse(decodeURIComponent(escape(atob(code.slice(4)))));
+    if(!obj||typeof obj!=="object"||!obj.up)return false;
+    save=obj;
+    save.coins=Math.max(0,Math.floor(+save.coins)||0);
+    ["engine","grip","turbo"].forEach(function(k){save.up[k]=clamp(Math.floor(+save.up[k])||0,0,5);});
+    if(save.vehicle!=="ski")save.vehicle="boat";
+    save.course=clamp(Math.floor(+save.course)||0,0,2);
+    if(!save.best||typeof save.best!=="object")save.best={};
+    if(save.race&&(!isFinite(save.race.x)||!Array.isArray(save.race.rivals)))save.race=null;
+    muted=!!save.muted;if(eng.master)eng.master.gain.value=muted?0:0.9;
+    autosave();buildCourse(save.course);setupRacers();refreshMenu();refreshSoundBtns();
+    return true;
+  }catch(e){return false;}
+}
 /* ================= INPUT ================= */
 function bindHold(id,key){
   var el=$(id);
@@ -1454,7 +1614,11 @@ document.addEventListener("keydown",function(e){
 });
 document.addEventListener("keyup",function(e){if(KEYMAP[e.code])input[KEYMAP[e.code]]=false;});
 document.addEventListener("pointerdown",function(){initAudio();},{once:false});
-document.addEventListener("touchmove",function(e){e.preventDefault();},{passive:false});
+document.addEventListener("touchmove",function(e){
+  if(e.target&&e.target.closest&&e.target.closest("#menuPanel,.card"))return;
+  e.preventDefault();
+},{passive:false});
+document.addEventListener("dblclick",function(e){e.preventDefault();});
 document.addEventListener("gesturestart",function(e){e.preventDefault();});
 function cycleCam(){
   camMode=(camMode+1)%3;
@@ -1480,6 +1644,18 @@ function wireUI(){
   $("quitBtn").addEventListener("click",quitToMenu);
   $("againBtn").addEventListener("click",function(){$("finishOverlay").classList.add("hidden");startRace();});
   $("finishMenuBtn").addEventListener("click",quitToMenu);
+  $("copyCodeBtn").addEventListener("click",function(){
+    initAudio();var code=makeSaveCode();$("saveCode").value=code;$("saveCode").select();
+    var done=function(){$("saveLine").textContent="📋 Save code copied ✓";};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(done).catch(function(){try{document.execCommand("copy");done();}catch(e){}});
+    else{try{document.execCommand("copy");done();}catch(e){}}
+    sfx.click();
+  });
+  $("loadCodeBtn").addEventListener("click",function(){
+    initAudio();
+    if(loadSaveCode($("saveCode").value)){$("saveLine").textContent="⬇ Save loaded ✓";sfx.buy();}
+    else{$("saveLine").textContent="⚠ That save code didn't work — check it and try again.";sfx.beep(false);}
+  });
 }
 /* ================= MAIN LOOP ================= */
 var lastT=performance.now(),fpsAcc=0,fpsN=0,qualityDropped=false;
@@ -1512,12 +1688,13 @@ function loop(now){
       if(countdownT<=0.6){
         state="racing";showMsg("GO! 🏁","Follow the green gates!",1.2);sfx.beep(true);sfx.horn();
       }
-      updateHUD();mapT-=dt;if(mapT<=0){drawMinimap();mapT=0.15;}
+      hudT-=dt;if(hudT<=0){updateHUD();hudT=0.066;}
+      mapT-=dt;if(mapT<=0){drawMinimap();mapT=0.15;}
     }else if(state==="racing"){
       player.raceTime+=dt;
       updatePlayer(dt);
       updateRivals(dt);
-      updateHUD();
+      hudT-=dt;if(hudT<=0){updateHUD();hudT=0.05;}
       mapT-=dt;if(mapT<=0){drawMinimap();mapT=0.12;}
       snapT-=dt;
       if(snapT<=0){snapshotRace();autosave(false);snapT=1.0;}
@@ -1531,6 +1708,7 @@ function loop(now){
       if(Math.random()<dt*2.2)spawnSpray(player.x,player.y+3,player.z,0,6,0,18,7);
       engineSound(0.14,0,0.1,true);
     }
+    if(state!=="paused"&&AC&&!muted){gullT-=dt;if(gullT<=0){seagull();gullT=7+Math.random()*11;}}
     updateScenery(state==="paused"?0:dt);
     updateParticles(state==="paused"?0:dt);
     updateCamera(dt);
@@ -1539,8 +1717,13 @@ function loop(now){
     if(!qualityDropped&&dt>0){
       fpsAcc+=dt;fpsN++;
       if(fpsN>=150){
-        if(fpsAcc/fpsN>0.026&&renderer.getPixelRatio()>1.2){
-          renderer.setPixelRatio(1.2);qualityDropped=true;
+        if(fpsAcc/fpsN>0.034){
+          renderer.setPixelRatio(1);
+          if(player.blob)player.blob.visible=true;
+          rivals.forEach(function(r){if(r.blob)r.blob.visible=true;});
+          qualityDropped=true;
+        }else if(fpsAcc/fpsN>0.026&&renderer.getPixelRatio()>1.2){
+          renderer.setPixelRatio(1.2);
         }
         fpsAcc=0;fpsN=0;
       }
