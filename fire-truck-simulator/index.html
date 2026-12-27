@@ -27,7 +27,6 @@ if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))
 try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
 })();
 </script>
-<!-- /max-app-mode v1 -->
 
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
@@ -251,14 +250,15 @@ input[type=range]{width:130px;accent-color:#e63329;height:32px}
 
     <div class="secLab">Sound</div>
     <div class="volRow"><span>Master volume</span><input type="range" id="volMaster" min="0" max="100" value="80"></div>
-    <div class="volRow"><span>Siren / engine</span><input type="range" id="volSfx" min="0" max="100" value="80"></div>
+    <div class="volRow"><span>Engine / siren / effects</span><input type="range" id="volSfx" min="0" max="100" value="80"></div>
+    <div class="volRow"><span>Mute</span><button class="chip" id="btnMute">🔊 Sound on — tap to mute</button></div>
 
 
     <div class="help">
       <b>Drive:</b> ◀ ▶ steer, GAS / BRAKE pedals (keyboard WASD or arrows).<br>
       <b>WATER:</b> hold near a fire — drag on screen to aim the cannon.<br>
       <b>LADDER:</b> park close, tap to deploy for rescues. <b>GPS</b> auto-drives to the call.<br>
-      <b>Refill:</b> park by a red hydrant. <b>Siren:</b> traffic pulls over. Keys: Space water, L ladder, H horn, C camera.
+      <b>Refill:</b> park by a red hydrant. <b>Siren:</b> traffic pulls over. Keys: Space water, L ladder, H horn (hold), C camera, M mute.
     </div>
   </div>
 </div>
@@ -267,7 +267,8 @@ input[type=range]{width:130px;accent-color:#e63329;height:32px}
   <div class="sheet">
     <h2>Paused</h2>
     <div class="volRow"><span>Master volume</span><input type="range" id="volMaster2" min="0" max="100" value="80"></div>
-    <div class="volRow"><span>Siren / engine</span><input type="range" id="volSfx2" min="0" max="100" value="80"></div>
+    <div class="volRow"><span>Engine / siren / effects</span><input type="range" id="volSfx2" min="0" max="100" value="80"></div>
+    <div class="volRow"><span>Mute</span><button class="chip" id="btnMute2">🔊 Sound on — tap to mute</button></div>
     <div class="secLab">Camera</div>
     <div class="chips" id="camChips2">
       <button class="chip blue sel" data-v="chase">Chase</button>
@@ -342,53 +343,421 @@ var input={left:false,right:false,gas:false,brake:false,water:false};
 var truck={pos:new THREE.Vector3(3.4,0,90),yaw:Math.PI,speed:0,steer:0,group:null,wheels:[],frontPivots:[],ladder:null,ladderBase:null,turret:null,nozzle:null,lightR:null,lightB:null,beacon:null,bodyMats:[]};
 var aim={yaw:0,pitch:0.32,manual:0};
 
-/* ================= AUDIO ================= */
-var AU={ctx:null,master:null,sfx:null,engineOsc:null,engineGain:null,sirenOsc:null,sirenGain:null,waterGain:null,vol:0.8,sfxVol:0.8};
+/* ================= AUDIO =================
+   All procedural Web Audio — no audio files.
+   Diesel engine (RPM/load model), wail siren + city echo, air horn,
+   air brakes, water pump/spray/steam, fire crackle, gas hiss, radio
+   dispatch, traffic/city/rain/wind beds, ladder hydraulics. */
+var AU={ctx:null,master:null,sfx:null,echo:null,vol:0.8,sfxVol:0.8,muted:false,
+  rpm:650,prevSpeed:0,prevBrake:false,prevSpray:false,prevTank:100,prevLadderT:0,
+  brakeCd:0,revTimer:0,hornNodes:null,lastTick:0,distHornIn:18,callVoiceIn:5,alarmIn:3};
+function auNoiseBuf(C,brown){
+  var len=C.sampleRate*2,buf=C.createBuffer(1,len,C.sampleRate),d=buf.getChannelData(0),last=0;
+  for(var i=0;i<len;i++){
+    var w=Math.random()*2-1;
+    if(brown){last=(last+0.02*w)/1.02;d[i]=last*3.2}else d[i]=w;
+  }
+  return buf;
+}
+function auGain(C,v,dest){var g=C.createGain();g.gain.value=v;if(dest)g.connect(dest);return g}
+function auFilter(C,type,freq,q,dest){
+  var f=C.createBiquadFilter();f.type=type;f.frequency.value=freq;if(q)f.Q.value=q;
+  if(dest)f.connect(dest);return f;
+}
+function auLoop(C,buf,dest){var s=C.createBufferSource();s.buffer=buf;s.loop=true;s.connect(dest);s.start();return s}
+function auOsc(C,type,freq,dest){var o=C.createOscillator();o.type=type;o.frequency.value=freq;if(dest)o.connect(dest);o.start();return o}
+function auPan(C,dest){
+  if(C.createStereoPanner){var p=C.createStereoPanner();p.connect(dest);return p}
+  return dest;
+}
+function auSet(param,v,tc){if(AU.ctx)param.setTargetAtTime(v,AU.ctx.currentTime,tc||0.08)}
+function applyMaster(){
+  if(AU.master)auSet(AU.master.gain,AU.muted?0:Math.pow(AU.vol,1.5)*0.95,0.03);
+}
+function applySfx(){if(AU.sfx)auSet(AU.sfx.gain,Math.pow(AU.sfxVol,1.4),0.03)}
+function syncMuteBtns(){
+  ["btnMute","btnMute2"].forEach(function(id){
+    var b=$(id);if(b)b.textContent=AU.muted?"🔇 Sound off — tap to unmute":"🔊 Sound on — tap to mute";
+  });
+}
+function setMuted(m){AU.muted=m;applyMaster();syncMuteBtns()}
+
 function initAudio(){
   if(AU.ctx){if(AU.ctx.state==="suspended")AU.ctx.resume();return}
   try{
     var C=new (window.AudioContext||window.webkitAudioContext)();AU.ctx=C;
-    AU.master=C.createGain();AU.master.gain.value=AU.vol;AU.master.connect(C.destination);
-    AU.sfx=C.createGain();AU.sfx.gain.value=AU.sfxVol;AU.sfx.connect(AU.master);
-    // engine
-    AU.engineOsc=C.createOscillator();AU.engineOsc.type="sawtooth";AU.engineOsc.frequency.value=55;
-    var ef=C.createBiquadFilter();ef.type="lowpass";ef.frequency.value=420;
-    AU.engineGain=C.createGain();AU.engineGain.gain.value=0;
-    AU.engineOsc.connect(ef);ef.connect(AU.engineGain);AU.engineGain.connect(AU.sfx);AU.engineOsc.start();
-    // siren (wail via LFO)
-    AU.sirenOsc=C.createOscillator();AU.sirenOsc.type="triangle";AU.sirenOsc.frequency.value=950;
-    var lfo=C.createOscillator();lfo.type="sine";lfo.frequency.value=0.28;
-    var lfoG=C.createGain();lfoG.gain.value=330;lfo.connect(lfoG);lfoG.connect(AU.sirenOsc.frequency);lfo.start();
-    AU.sirenGain=C.createGain();AU.sirenGain.gain.value=0;
-    AU.sirenOsc.connect(AU.sirenGain);AU.sirenGain.connect(AU.sfx);AU.sirenOsc.start();
-    // water noise
-    var len=C.sampleRate*1.2,buf=C.createBuffer(1,len,C.sampleRate),d=buf.getChannelData(0);
-    for(var i=0;i<len;i++)d[i]=Math.random()*2-1;
-    var src=C.createBufferSource();src.buffer=buf;src.loop=true;
-    var bp=C.createBiquadFilter();bp.type="bandpass";bp.frequency.value=2400;bp.Q.value=0.6;
-    AU.waterGain=C.createGain();AU.waterGain.gain.value=0;
-    src.connect(bp);bp.connect(AU.waterGain);AU.waterGain.connect(AU.master);src.start();
+    var comp=C.createDynamicsCompressor();
+    comp.threshold.value=-18;comp.knee.value=18;comp.ratio.value=6;
+    comp.attack.value=0.004;comp.release.value=0.18;comp.connect(C.destination);
+    AU.master=auGain(C,0,comp);applyMaster();
+    AU.sfx=auGain(C,1,AU.master);applySfx();
+    AU.white=auNoiseBuf(C,false);AU.brown=auNoiseBuf(C,true);
+    // city slap echo (siren / horn / radio reflections off buildings)
+    var delay=C.createDelay(0.6);delay.delayTime.value=0.17;
+    var fb=auGain(C,0.26,delay);
+    var echoLp=auFilter(C,"lowpass",2400,0,fb);delay.connect(echoLp);
+    AU.echo=auGain(C,1,delay);
+    var wet=auGain(C,0.16,AU.sfx);delay.connect(wet);
+
+    /* ---- diesel engine ---- */
+    AU.engGain=auGain(C,0,AU.sfx);
+    AU.engFilter=auFilter(C,"lowpass",420,0.7,AU.engGain);
+    AU.engOsc=auOsc(C,"sawtooth",42,auGain(C,0.55,AU.engFilter));
+    AU.engSub=auOsc(C,"square",21,auGain(C,0.5,AU.engFilter));
+    AU.engHarm=auOsc(C,"sawtooth",85,auGain(C,0.16,AU.engFilter));
+    AU.chuffGain=auGain(C,0.10,AU.engFilter);
+    auLoop(C,AU.brown,auFilter(C,"lowpass",320,0,AU.chuffGain));
+    AU.chuffLfo=auOsc(C,"sine",42,null);
+    var chuffDepth=auGain(C,0.09,null);AU.chuffLfo.connect(chuffDepth);chuffDepth.connect(AU.chuffGain.gain);
+    AU.turboGain=auGain(C,0,AU.sfx);
+    AU.turbo=auOsc(C,"sine",2600,auFilter(C,"bandpass",2600,6,AU.turboGain));
+
+    /* ---- wail siren ---- */
+    AU.sirenGain=auGain(C,0,AU.sfx);AU.sirenGain.connect(AU.echo);
+    var sirenBp=auFilter(C,"peaking",1200,0.6,AU.sirenGain);sirenBp.gain.value=4;
+    AU.sirenOsc=auOsc(C,"triangle",1050,auGain(C,0.8,sirenBp));
+    AU.sirenHarm=auOsc(C,"sine",2100,auGain(C,0.10,sirenBp));
+    var lfo=auOsc(C,"triangle",0.24,null);
+    var lfoG=auGain(C,380,null);lfo.connect(lfoG);lfoG.connect(AU.sirenOsc.frequency);
+    var lfoG2=auGain(C,760,null);lfo.connect(lfoG2);lfoG2.connect(AU.sirenHarm.frequency);
+
+    /* ---- water cannon: hiss + body + pump ---- */
+    AU.waterGain=auGain(C,0,AU.sfx);
+    auLoop(C,AU.white,auFilter(C,"highpass",1900,0,AU.waterGain));
+    AU.waterBody=auGain(C,0,AU.sfx);
+    auLoop(C,AU.white,auFilter(C,"bandpass",850,0.5,AU.waterBody));
+    AU.pumpGain=auGain(C,0,AU.sfx);
+    auOsc(C,"sine",92,auGain(C,0.5,AU.pumpGain));
+    auLoop(C,AU.brown,auFilter(C,"lowpass",260,0,auGain(C,0.7,AU.pumpGain)));
+
+    /* ---- fire / gas (panned by bearing, gain by distance) ---- */
+    AU.firePan=auPan(C,AU.sfx);AU.fireGain=auGain(C,0,AU.firePan);
+    auLoop(C,AU.brown,auFilter(C,"lowpass",430,0,auGain(C,0.9,AU.fireGain)));
+    auLoop(C,AU.white,auFilter(C,"bandpass",1500,0.4,auGain(C,0.16,AU.fireGain)));
+    AU.gasPan=auPan(C,AU.sfx);AU.gasGain=auGain(C,0,AU.gasPan);
+    auLoop(C,AU.white,auFilter(C,"bandpass",5200,0.8,AU.gasGain));
+
+    /* ---- traffic pass-by + city bed + rain + wind ---- */
+    AU.trafficPan=auPan(C,AU.sfx);AU.trafficGain=auGain(C,0,AU.trafficPan);
+    AU.trafficFilter=auFilter(C,"bandpass",520,0.45,AU.trafficGain);
+    auLoop(C,AU.brown,AU.trafficFilter);
+    AU.cityGain=auGain(C,0,AU.sfx);
+    auLoop(C,AU.brown,auFilter(C,"lowpass",230,0,AU.cityGain));
+    AU.rainGain=auGain(C,0,AU.sfx);
+    auLoop(C,AU.white,auFilter(C,"lowpass",1500,0,auFilter(C,"highpass",380,0,AU.rainGain)));
+    AU.windGain=auGain(C,0,AU.sfx);
+    auLoop(C,AU.white,auFilter(C,"bandpass",420,0.4,AU.windGain));
+
+    /* ---- hydrant refill + ladder hydraulics + brake squeal ---- */
+    AU.refillGain=auGain(C,0,AU.sfx);
+    auLoop(C,AU.white,auFilter(C,"bandpass",1500,0.6,AU.refillGain));
+    AU.hydGain=auGain(C,0,AU.sfx);
+    auOsc(C,"sawtooth",185,auFilter(C,"lowpass",680,0,auGain(C,0.35,AU.hydGain)));
+    auLoop(C,AU.white,auFilter(C,"bandpass",1050,1.2,auGain(C,0.5,AU.hydGain)));
+    AU.squealGain=auGain(C,0,AU.sfx);
+    AU.squeal=auOsc(C,"sine",3150,AU.squealGain);
+    var sqLfo=auOsc(C,"sine",23,null),sqDepth=auGain(C,140,null);
+    sqLfo.connect(sqDepth);sqDepth.connect(AU.squeal.frequency);
   }catch(e){}
 }
+
+/* ---- one-shot helpers ---- */
 function beep(freq,dur,type,vol,when){
   if(!AU.ctx)return;var C=AU.ctx,t=C.currentTime+(when||0);
   var o=C.createOscillator(),g=C.createGain();o.type=type||"sine";o.frequency.value=freq;
-  g.gain.setValueAtTime(vol||0.16,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
-  o.connect(g);g.connect(AU.master);o.start(t);o.stop(t+dur+0.02);
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol||0.16,t+0.008);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g);g.connect(AU.master);o.start(t);o.stop(t+dur+0.03);
+  var h=C.createOscillator(),hg=C.createGain();h.type="sine";h.frequency.value=freq*2;
+  hg.gain.setValueAtTime(0,t);
+  hg.gain.linearRampToValueAtTime((vol||0.16)*0.22,t+0.008);
+  hg.gain.exponentialRampToValueAtTime(0.001,t+dur*0.7);
+  h.connect(hg);hg.connect(AU.master);h.start(t);h.stop(t+dur+0.03);
 }
-function sfxDispatch(){beep(880,.14,"square",.10);beep(880,.14,"square",.10,.2);beep(1174,.22,"square",.10,.42)}
-function sfxSuccess(){[523,659,784,1046].forEach(function(f,i){beep(f,.28,"triangle",.17,i*.11)})}
-function sfxHorn(){if(!AU.ctx)return;beep(196,.55,"sawtooth",.20);beep(247,.55,"sawtooth",.16)}
-function sfxThud(v){beep(58,.22,"sine",clamp(v,0.05,0.4))}
-function sfxSplash(){beep(rand(900,1400),.08,"sine",.05)}
+function noiseBurst(dur,fType,f0,f1,q,vol,when,pan,dest){
+  if(!AU.ctx)return;var C=AU.ctx,t=C.currentTime+(when||0);
+  var s=C.createBufferSource();s.buffer=AU.white;s.loop=true;
+  s.playbackRate.value=rand(0.9,1.1);
+  var f=auFilter(C,fType,f0,q||0.7,null);
+  if(f1&&f1!==f0)f.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
+  var g=C.createGain();
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+Math.min(0.03,dur*0.25));
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  var out=g;
+  if(pan!==undefined&&C.createStereoPanner){var p=C.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);out=p}
+  s.connect(f);f.connect(g);out.connect(dest||AU.sfx);
+  s.start(t,rand(0,1.5));s.stop(t+dur+0.05);
+}
+function toneSlide(f0,f1,dur,type,vol,when,pan,dest){
+  if(!AU.ctx)return;var C=AU.ctx,t=C.currentTime+(when||0);
+  var o=C.createOscillator(),g=C.createGain();o.type=type||"sine";
+  o.frequency.setValueAtTime(f0,t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  var out=g;
+  if(pan!==undefined&&C.createStereoPanner){var p=C.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);out=p}
+  o.connect(g);out.connect(dest||AU.sfx);o.start(t);o.stop(t+dur+0.03);
+}
+
+/* ---- named effects ---- */
+function sfxClick(){noiseBurst(0.035,"highpass",2400,2400,0.7,0.05,0,undefined,AU.master)}
+function sfxClunk(){toneSlide(150,62,0.16,"sine",0.16);noiseBurst(0.09,"lowpass",700,300,0.7,0.10)}
+function sfxAirBrake(strength,when){
+  var v=clamp(strength||0.5,0.15,1);
+  noiseBurst(0.55+v*0.45,"highpass",2600,3400,0.6,0.10*v,when||0);
+  noiseBurst(0.4+v*0.3,"bandpass",4800,5200,1.4,0.045*v,when||0);
+}
+function sfxEngineStart(){
+  if(!AU.ctx)return;
+  // starter motor cranking, then the diesel catches
+  for(var i=0;i<5;i++){
+    toneSlide(88,64,0.13,"sawtooth",0.05,i*0.16);
+    noiseBurst(0.1,"bandpass",900,700,1,0.035,i*0.16);
+  }
+  toneSlide(52,96,0.5,"sawtooth",0.07,0.82);
+  noiseBurst(0.35,"lowpass",500,900,0.7,0.06,0.82);
+  sfxAirBrake(0.8,1.15); // parking brake release "psshh"
+}
+function sfxEngineStop(){
+  if(!AU.ctx)return;
+  toneSlide(84,38,0.9,"sawtooth",0.05);
+  sfxAirBrake(0.9,0.25);
+}
+function sfxHornStart(){
+  if(!AU.ctx||AU.hornNodes)return;var C=AU.ctx,t=C.currentTime;
+  var g=C.createGain();g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(0.15,t+0.035);
+  g.connect(AU.sfx);g.connect(AU.echo);
+  var nodes=[g];
+  [[311,0.55],[370,0.5],[622,0.16],[740,0.13]].forEach(function(part){
+    var o=C.createOscillator();o.type="sawtooth";o.frequency.setValueAtTime(part[0],t);
+    o.frequency.linearRampToValueAtTime(part[0]*0.985,t+2.2); // air pressure sag
+    var og=auGain(C,part[1],auFilter(C,"lowpass",2100,0,g));
+    o.connect(og);o.start(t);nodes.push(o);
+  });
+  var breath=C.createBufferSource();breath.buffer=AU.white;breath.loop=true;
+  breath.connect(auFilter(C,"bandpass",950,0.6,auGain(C,0.05,g)));
+  breath.start(t);nodes.push(breath);
+  AU.hornNodes=nodes;
+}
+function sfxHornStop(){
+  if(!AU.ctx||!AU.hornNodes)return;var C=AU.ctx,t=C.currentTime,nodes=AU.hornNodes;
+  AU.hornNodes=null;
+  nodes[0].gain.cancelScheduledValues(t);
+  nodes[0].gain.setTargetAtTime(0,t,0.045);
+  nodes.forEach(function(n){if(n.stop)try{n.stop(t+0.25)}catch(e){}});
+}
+function sfxHorn(){sfxHornStart();setTimeout(sfxHornStop,460)}
+function sfxDispatch(){
+  if(!AU.ctx)return;
+  noiseBurst(0.07,"highpass",1600,1600,0.7,0.07,0,undefined,AU.master);      // squelch open
+  beep(740,0.2,"sine",0.075,0.09);beep(988,0.24,"sine",0.075,0.31);           // station alert tones
+  // dispatcher voice through the radio: formant-filtered buzz, syllable-chopped
+  var C=AU.ctx,t0=C.currentTime+0.62;
+  var o=C.createOscillator();o.type="sawtooth";o.frequency.value=118;
+  var bp=auFilter(C,"bandpass",1050,1.6,null);
+  var g=C.createGain();g.gain.value=0;
+  o.connect(bp);bp.connect(g);g.connect(AU.master);g.connect(AU.echo);
+  var t=t0;
+  for(var i=0;i<11;i++){
+    var syl=rand(0.07,0.15);
+    o.frequency.setValueAtTime(rand(96,142),t);
+    bp.frequency.setValueAtTime(rand(650,1650),t);
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(rand(0.035,0.06),t+0.018);
+    g.gain.setValueAtTime(rand(0.03,0.05),t+syl*0.7);
+    g.gain.linearRampToValueAtTime(0,t+syl);
+    t+=syl+rand(0.015,0.06);
+  }
+  o.start(t0);o.stop(t+0.05);
+  noiseBurst(t-t0,"bandpass",1900,1900,0.5,0.012,0.62,undefined,AU.master);   // radio static under voice
+  beep(1568,0.09,"sine",0.05,(t-C.currentTime)+0.06);                          // roger beep
+  noiseBurst(0.05,"highpass",1600,1600,0.7,0.05,(t-C.currentTime)+0.18,undefined,AU.master);
+}
+function sfxRadioChirp(){
+  noiseBurst(0.05,"highpass",1800,1800,0.7,0.05,0,undefined,AU.master);
+  beep(1318,0.1,"sine",0.07,0.07);beep(1760,0.14,"sine",0.07,0.19);
+}
+function sfxSuccess(){
+  [523,659,784,1046].forEach(function(f,i){beep(f,.3,"triangle",.15,i*.11)});
+  setTimeout(sfxRadioChirp,520);
+}
+function sfxFail(){
+  toneSlide(220,147,0.55,"triangle",0.14,0,undefined,AU.master);
+  noiseBurst(0.3,"bandpass",1600,900,0.6,0.03,0.1,undefined,AU.master);
+}
+function sfxThud(v){
+  var s=clamp(v,0.06,0.45);
+  toneSlide(74,34,0.3,"sine",s);
+  noiseBurst(0.22,"lowpass",900,240,0.7,s*0.8);
+  noiseBurst(0.12,"bandpass",rand(1800,3200),900,2.5,s*0.35);   // metal crunch
+  if(s>0.18)toneSlide(rand(1400,2400),rand(700,1100),0.18,"triangle",s*0.16,0.02);
+}
+function sfxSplash(){
+  noiseBurst(0.22,"bandpass",rand(1100,1700),700,0.7,0.055);
+  noiseBurst(0.3,"highpass",4200,5200,0.7,0.035,0.02);          // steam sizzle
+}
+function sfxPry(){
+  toneSlide(rand(120,170),rand(80,110),0.28,"sawtooth",0.035);
+  noiseBurst(0.2,"bandpass",rand(600,1100),rand(300,500),3,0.04);
+}
+function sfxMeow(pan,vol){
+  if(!AU.ctx)return;var C=AU.ctx,t=C.currentTime;
+  var o=C.createOscillator(),g=C.createGain();o.type="sine";
+  o.frequency.setValueAtTime(590,t);
+  o.frequency.exponentialRampToValueAtTime(880,t+0.16);
+  o.frequency.exponentialRampToValueAtTime(520,t+0.46);
+  var vib=C.createOscillator();vib.frequency.value=26;
+  var vibG=auGain(C,14,null);vib.connect(vibG);vibG.connect(o.frequency);
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+0.07);
+  g.gain.setValueAtTime(vol,t+0.3);
+  g.gain.linearRampToValueAtTime(0,t+0.48);
+  var out=g;
+  if(C.createStereoPanner){var p=C.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);out=p}
+  o.connect(g);out.connect(AU.sfx);o.start(t);o.stop(t+0.52);vib.start(t);vib.stop(t+0.52);
+}
+function sfxDistantHorn(){
+  var pan=rand(-0.85,0.85),base=pick([349,392,440]);
+  toneSlide(base,base*0.995,0.38,"sawtooth",0.014,0,pan);
+  toneSlide(base*1.26,base*1.25,0.38,"sawtooth",0.011,0,pan);
+}
+
+/* ---- continuous mix, called every frame (also while paused) ---- */
 function audioTick(){
-  if(!AU.ctx)return;var t=AU.ctx.currentTime;
-  var playing=(G.mode==="play"&&!G.paused);
-  AU.engineGain.gain.setTargetAtTime(playing?0.028+Math.abs(truck.speed)*0.0016:0,t,0.1);
-  AU.engineOsc.frequency.setTargetAtTime(52+Math.abs(truck.speed)*4.4+(input.gas?16:0),t,0.08);
-  AU.sirenGain.gain.setTargetAtTime(playing&&G.siren?0.045:0,t,0.08);
-  AU.waterGain.gain.setTargetAtTime(playing&&G.spraying?0.13:0,t,0.05);
+  if(!AU.ctx)return;
+  var now=performance.now(),dt=AU.lastTick?Math.min(0.1,(now-AU.lastTick)/1000):0.016;
+  AU.lastTick=now;
+  var playing=(G.mode==="play"&&!G.paused&&!document.hidden);
+  var menuIdle=(G.mode==="menu"&&!document.hidden);
+  var speed=Math.abs(truck.speed);
+  var accel=dt>0?(truck.speed-AU.prevSpeed)/dt:0;
+  var load=playing?clamp((input.gas||accel>2.5?0.75:0.18)+clamp(accel/14,0,0.4),0,1):0;
+
+  /* diesel RPM: idle + gear bands + load */
+  var gearFrac=speed<0.6?0:((speed%8.5)/8.5);
+  var rpmTarget=650+gearFrac*1250+(playing&&input.gas?330:0)+(speed<0.6&&playing&&input.gas?420:0);
+  AU.rpm+=(rpmTarget-AU.rpm)*Math.min(1,dt*2.6);
+  var f=AU.rpm*0.065;
+  auSet(AU.engOsc.frequency,f,0.05);
+  auSet(AU.engSub.frequency,f*0.5,0.05);
+  auSet(AU.engHarm.frequency,f*2.02,0.05);
+  auSet(AU.chuffLfo.frequency,f,0.05);
+  auSet(AU.engFilter.frequency,300+AU.rpm*0.42+load*260,0.08);
+  auSet(AU.engGain.gain,playing?0.055+load*0.055+clamp(speed/26,0,1)*0.022:(menuIdle?0.016:0),0.12);
+  auSet(AU.turbo.frequency,1900+AU.rpm*0.85,0.1);
+  auSet(AU.turboGain.gain,playing?load*clamp((AU.rpm-900)/1400,0,1)*0.012:0,0.15);
+
+  /* siren */
+  auSet(AU.sirenGain.gain,playing&&G.siren?0.052:0,0.09);
+
+  /* water cannon + pump (sputters when the tank is nearly dry) */
+  var spraying=playing&&G.spraying;
+  if(spraying&&!AU.prevSpray){sfxClunk();noiseBurst(0.3,"bandpass",700,2400,0.8,0.07)}
+  if(!spraying&&AU.prevSpray&&playing)noiseBurst(0.18,"highpass",3000,1800,0.7,0.04);
+  AU.prevSpray=spraying;
+  var sputter=(G.tank<14&&spraying)?(Math.random()<0.35?0.35:1):1;
+  auSet(AU.waterGain.gain,spraying?0.105*sputter:0,0.045);
+  auSet(AU.waterBody.gain,spraying?0.075*sputter:0,0.045);
+  auSet(AU.pumpGain.gain,spraying?0.045:0,0.09);
+
+  /* air brakes + squeal + reverse beeper */
+  AU.brakeCd-=dt;
+  var braking=playing&&(input.brake||(G.gps&&accel<-6));
+  if(playing&&braking&&!AU.prevBrake&&speed>6&&AU.brakeCd<=0){sfxAirBrake(clamp(speed/20,0.3,1));AU.brakeCd=0.8}
+  if(playing&&braking&&Math.abs(AU.prevSpeed)>2.2&&speed<=0.45&&AU.brakeCd<=0){sfxAirBrake(1);AU.brakeCd=0.9}
+  if(playing&&!braking&&AU.prevBrake&&speed<0.6&&AU.brakeCd<=0){sfxAirBrake(0.55);AU.brakeCd=0.8}
+  AU.prevBrake=braking;
+  auSet(AU.squealGain.gain,playing&&braking&&speed>3.5&&speed<15&&accel<-5?0.006:0,0.1);
+  if(playing&&truck.speed<-1.2){
+    AU.revTimer-=dt;
+    if(AU.revTimer<=0){AU.revTimer=0.78;toneSlide(1046,1046,0.15,"square",0.020)}
+  }else AU.revTimer=0.15;
+
+  /* hydrant refill (tank rising while parked) */
+  var refilling=playing&&G.tank>AU.prevTank+0.01&&!spraying&&speed<2.5;
+  auSet(AU.refillGain.gain,refilling?0.05:0,0.1);
+  AU.prevTank=G.tank;
+
+  /* ladder hydraulics */
+  var lt=(typeof ladderT==="number")?ladderT:0;
+  var ladderRate=dt>0?Math.abs(lt-AU.prevLadderT)/dt:0;
+  auSet(AU.hydGain.gain,playing?clamp(ladderRate*0.16,0,0.05):0,0.07);
+  if(playing&&((AU.prevLadderT<0.99&&lt>=0.99)||(AU.prevLadderT>0.01&&lt<=0.01)))sfxClunk();
+  AU.prevLadderT=lt;
+
+  /* fire crackle / gas hiss / call voices, by distance + bearing */
+  var fireVol=0,gasVol=0,call=G.call;
+  if(playing&&call&&call.intensity>0&&(call.type==="building"||call.type==="car")){
+    var fp=call.firePoints&&call.firePoints[0]?call.firePoints[0]:call.target;
+    var fd=Math.hypot(fp.x-truck.pos.x,fp.z-truck.pos.z);
+    var prox=clamp(1-fd/85,0,1),inten=clamp(call.intensity/100,0,1);
+    fireVol=prox*prox*inten*0.30;
+    if(AU.firePan.pan)auSet(AU.firePan.pan,Math.sin(angDiff(Math.atan2(fp.x-truck.pos.x,fp.z-truck.pos.z),truck.yaw)),0.1);
+    if(fireVol>0.004&&Math.random()<dt*(4+inten*16)*prox){
+      noiseBurst(rand(0.03,0.1),"bandpass",rand(700,3400),rand(400,1200),2.2,
+        rand(0.02,0.09)*prox*inten,0,AU.firePan.pan?AU.firePan.pan.value:0);
+    }
+    if(fireVol>0.01&&Math.random()<dt*1.4*prox)
+      toneSlide(rand(300,520),rand(90,160),0.14,"sine",0.05*prox,0,AU.firePan.pan?AU.firePan.pan.value:0);
+  }
+  if(playing&&call&&call.type==="gas"&&call.intensity>0){
+    var gd=Math.hypot(call.target.x-truck.pos.x,call.target.z-truck.pos.z);
+    var gprox=clamp(1-gd/70,0,1);
+    gasVol=gprox*gprox*clamp(call.intensity/100,0,1)*0.085;
+    if(AU.gasPan.pan)auSet(AU.gasPan.pan,Math.sin(angDiff(Math.atan2(call.target.x-truck.pos.x,call.target.z-truck.pos.z),truck.yaw)),0.1);
+  }
+  auSet(AU.fireGain.gain,fireVol,0.12);
+  auSet(AU.gasGain.gain,gasVol,0.12);
+  if(playing&&call&&(call.type==="cat"||call.type==="rescue"||call.type==="elevator")){
+    var cd=Math.hypot(call.target.x-truck.pos.x,call.target.z-truck.pos.z);
+    var cprox=clamp(1-cd/60,0,1);
+    var cpan=Math.sin(angDiff(Math.atan2(call.target.x-truck.pos.x,call.target.z-truck.pos.z),truck.yaw));
+    AU.callVoiceIn-=dt;AU.alarmIn-=dt;
+    if(call.type==="cat"&&cprox>0.05&&AU.callVoiceIn<=0){
+      AU.callVoiceIn=rand(5,11);sfxMeow(cpan,0.012+0.05*cprox);
+    }else if(call.type==="rescue"&&cprox>0.05&&AU.callVoiceIn<=0){
+      AU.callVoiceIn=rand(7,13);
+      toneSlide(rand(520,640),rand(760,920),0.32,"sawtooth",0.010+0.02*cprox,0,cpan);
+      toneSlide(rand(500,600),rand(700,840),0.28,"sawtooth",0.008+0.016*cprox,0.42,cpan);
+    }else if(call.type==="elevator"&&cprox>0.05&&AU.alarmIn<=0){
+      AU.alarmIn=4.2;beep(2093,0.5,"sine",0.012+0.035*cprox);
+    }
+  }
+
+  /* traffic pass-by (nearest moving car) + beds */
+  var tVol=0,tPan=0,tFreq=520;
+  if(playing&&typeof traffic!=="undefined"){
+    var best=1e9,bestCar=null;
+    for(var i=0;i<traffic.length;i++){
+      var car=traffic[i],cp=car.mesh.position;
+      var d=Math.hypot(cp.x-truck.pos.x,cp.z-truck.pos.z);
+      if(d<best){best=d;bestCar=car}
+    }
+    if(bestCar&&best<42){
+      var rel=clamp(1-best/42,0,1);
+      tVol=rel*rel*clamp(Math.abs(bestCar.speed)/11,0,1)*0.055;
+      tPan=Math.sin(angDiff(Math.atan2(bestCar.mesh.position.x-truck.pos.x,bestCar.mesh.position.z-truck.pos.z),truck.yaw));
+      tFreq=380+Math.abs(bestCar.speed)*46;
+    }
+  }
+  auSet(AU.trafficGain.gain,tVol,0.1);
+  if(AU.trafficPan.pan)auSet(AU.trafficPan.pan,tPan,0.1);
+  auSet(AU.trafficFilter.frequency,tFreq,0.12);
+  auSet(AU.cityGain.gain,playing?0.020:(menuIdle?0.010:0),0.2);
+  auSet(AU.rainGain.gain,(playing||menuIdle)&&G.env==="rain"?0.045:0,0.25);
+  auSet(AU.windGain.gain,playing?clamp(speed/26,0,1)*clamp(speed/26,0,1)*0.035:0,0.15);
+  if(playing){
+    AU.distHornIn-=dt;
+    if(AU.distHornIn<=0){AU.distHornIn=rand(15,36);sfxDistantHorn()}
+  }
+  AU.prevSpeed=truck.speed;
 }
+
 
 /* ================= RENDERER / SCENE ================= */
 var canvas=$("c");
@@ -1275,7 +1644,7 @@ function completeCall(success,note){
   if(success){G.callsDone++;G.combo=Math.min(2.5,G.combo+0.25)}
   else G.combo=1;
   toast(success?(note||"CALL COMPLETE")+"  +"+pts:(note||"CALL LOST")+"  +"+pts);
-  if(success)sfxSuccess();else beep(220,.5,"triangle",.18);
+  if(success)sfxSuccess();else sfxFail();
   for(var i=0;i<46;i++){
     var a=rand(0,Math.PI*2);
     sparkPS.spawn(call.target.x,call.target.y+1,call.target.z,
@@ -1586,7 +1955,7 @@ function updateCall(dt){
   if(call.phase==="drive"&&distStop<13){
     call.phase="work";
     toast("ON SCENE — "+CALL_DEFS[call.type].verb.toUpperCase(),2200);
-    beep(1046,.18,"triangle",.16);beep(1318,.24,"triangle",.16,.14);
+    sfxRadioChirp();
     if(G.gps)setGps(false);
     updateObjective();
   }
@@ -1667,7 +2036,7 @@ function updateCall(dt){
   if(call.type==="elevator"&&call.phase==="work"){
     if(actionHeld&&distTarget<15&&Math.abs(truck.speed)<2.5){
       call.progress=Math.min(1,call.progress+dt*0.17);
-      if(Math.random()<dt*9)beep(rand(300,520),.07,"square",.05);
+      if(Math.random()<dt*9)sfxPry();
     }
     if(call.doors)call.doors.forEach(function(door){
       door.position.copy(door.userData.home)
@@ -1907,11 +2276,12 @@ function startShift(){
   $("pauseMenu").classList.add("hidden");
   $("hud").classList.add("on");
   setSiren(true);
+  sfxEngineStart();
   newCall(G.firstCall);
   toast(G.playMode==="shift"?"SHIFT START — 5:00 ON THE CLOCK":"FREE ROAM — ANSWER CALLS OR CRUISE",2600);
 }
 function endShift(){
-  G.mode="end";setSiren(false);setGps(false);clearCall();
+  G.mode="end";setSiren(false);sfxHornStop();sfxEngineStop();setGps(false);clearCall();
   var s=G.score,grade=s>=2400?"S":s>=1700?"A":s>=1100?"B":s>=600?"C":"D";
   $("grade").textContent=grade;
   $("gradeText").textContent={S:"Chief material. The city is safe with you.",
@@ -1925,7 +2295,7 @@ function endShift(){
   sfxSuccess();
 }
 function quitToMenu(){
-  G.mode="menu";G.paused=false;setSiren(false);setGps(false);clearCall();
+  G.mode="menu";G.paused=false;setSiren(false);sfxHornStop();sfxEngineStop();setGps(false);clearCall();
   resetTruck();
   $("hud").classList.remove("on");
   $("pauseMenu").classList.add("hidden");
@@ -1935,7 +2305,7 @@ function quitToMenu(){
 }
 function setPaused(on){
   if(G.mode!=="play")return;
-  G.paused=on;
+  G.paused=on;if(on)sfxHornStop();
   $("pauseMenu").classList.toggle("hidden",!on);
 }
 function setSiren(on){
@@ -1946,7 +2316,7 @@ function setSiren(on){
 function setGps(on){
   G.gps=on;
   $("btnGps").classList.toggle("on",on);
-  if(on){buildGpsPath();toast("GPS AUTO-DRIVE ON",1500);beep(988,.14,"triangle",.14)}
+  if(on){buildGpsPath();toast("GPS AUTO-DRIVE ON",1500);sfxRadioChirp()}
 }
 function cycleCam(){
   var order=["chase","cockpit","top"];
@@ -2053,7 +2423,7 @@ function bindControls(){
   })();
   $("btnSiren").addEventListener("click",function(){initAudio();setSiren(!G.siren);
     if(G.siren)toast("SIREN ON — TRAFFIC PULLS OVER",1500)});
-  holdBtn("btnHorn",function(){sfxHorn();toast("📯 HORN!",700)},null);
+  holdBtn("btnHorn",function(){sfxHornStart();toast("📯 HORN!",700)},function(){sfxHornStop()});
   $("btnGps").addEventListener("click",function(){
     initAudio();
     if(!G.call){toast("NO ACTIVE CALL",1300);return}
@@ -2069,7 +2439,7 @@ function bindControls(){
       G.ladderOut=!G.ladderOut;
       ab.classList.toggle("on",G.ladderOut);
       toast(G.ladderOut?"LADDER GOING UP":"LADDER COMING DOWN",1500);
-      beep(G.ladderOut?880:587,.18,"triangle",.15);
+      sfxClunk();
       updateObjective();
     }else if(call&&call.type==="elevator"){
       /* hold handled in updateCall */
@@ -2106,12 +2476,14 @@ function bindControls(){
   chipGroup("camChips2",function(v){G.cam=v;syncChips("camChips",v)});
   chipGroup("envChips",function(v){applyEnv(v)});
   chipGroup("qualChips",function(v){G.quality=v;applyQuality()});
+  ["btnMute","btnMute2"].forEach(function(id){$(id).addEventListener("click",function(){initAudio();setMuted(!AU.muted);if(!AU.muted)sfxRadioChirp()})});
   [["volMaster","volMaster2"],["volSfx","volSfx2"]].forEach(function(pair,idx){
     pair.forEach(function(id){
       $(id).addEventListener("input",function(){
         var v=this.value/100;
-        if(idx===0){AU.vol=v;if(AU.master)AU.master.gain.value=v}
-        else{AU.sfxVol=v;if(AU.sfx)AU.sfx.gain.value=v}
+        initAudio();
+        if(idx===0){AU.vol=v;if(v>0&&AU.muted)setMuted(false);applyMaster()}
+        else{AU.sfxVol=v;applySfx()}
         $(pair[0]).value=this.value;$(pair[1]).value=this.value;
       });
     });
@@ -2142,7 +2514,8 @@ function bindControls(){
     if(k==="arrowdown"||k==="s")input.brake=true;
     if(k===" "){input.water=true;e.preventDefault()}
     if(k==="l")$("btnAction").dispatchEvent(new Event("pointerdown"));
-    if(k==="h")sfxHorn();
+    if(k==="h")sfxHornStart();
+    if(k==="m"){initAudio();setMuted(!AU.muted);toast(AU.muted?"🔇 MUTED":"🔊 SOUND ON",1100)}
     if(k==="c")cycleCam();
     if(k==="g")$("btnGps").click();
     if(k==="escape"||k==="p")setPaused(!G.paused);
@@ -2156,6 +2529,7 @@ function bindControls(){
     if(k==="arrowdown"||k==="s")input.brake=false;
     if(k===" ")input.water=false;
     if(k==="l")actionHeld=false;
+    if(k==="h")sfxHornStop();
   });
   document.addEventListener("contextmenu",function(e){e.preventDefault()});
 }
@@ -2248,8 +2622,8 @@ function loop(now){
         }
       }
       updateCamera(dt);
-      audioTick();
     }
+    audioTick();
     if((loop.frame=(loop.frame||0)+1)%3===0)renderer.shadowMap.needsUpdate=true;
     renderer.render(scene,camera);
   }catch(err){
