@@ -3,8 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- max-app-mode v1 -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#07070c">
+<style id="max-app-mode-css">
+html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+canvas,button,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input,textarea,select{font-size:max(16px,1em)!important}
+button,[role="button"],input[type="button"],input[type="submit"]{min-height:48px!important;min-width:48px!important;box-sizing:border-box}
+</style>
+<script id="max-app-mode-js">
+(function(){if(window.__maxAppMode)return;window.__maxAppMode=1;
+var lastTap=0,fsTried=false;
+['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
+document.addEventListener('dblclick',function(e){if(!e.target.closest('input,textarea,select'))e.preventDefault();},{passive:false});
+document.addEventListener('touchend',function(e){var now=Date.now();var t=e.target;
+var interactive=t.closest&&t.closest('input,textarea,select,button,a,[role="button"],canvas');
+if(!interactive&&now-lastTap<350&&e.cancelable)e.preventDefault();lastTap=now;},{passive:false});
+document.addEventListener('click',function(e){if(fsTried)return;var b=e.target.closest&&e.target.closest('button,a,[role="button"]');
+if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))return;fsTried=true;
+try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
+})();
+</script>
+
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#062a33">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:,">
 <title>Kayak Rapids</title>
@@ -34,7 +61,7 @@
   #gateHint{font-size:13px;font-weight:700;color:#ffd75e;min-height:17px}
   #hullWrap{height:9px;background:rgba(255,255,255,.18);border-radius:99px;margin-top:5px;overflow:hidden}
   #hullBar{height:100%;width:100%;background:linear-gradient(90deg,#2ee6a8,#8ff5c8);border-radius:99px;transition:width .2s}
-  .iconBtn{pointer-events:auto;width:56px;height:56px;border-radius:16px;background:rgba(4,32,40,.78);
+  .iconBtn{pointer-events:auto;width:60px;height:60px;border-radius:16px;background:rgba(4,32,40,.78);
     border:1px solid rgba(140,230,220,.4);font-size:24px;display:flex;align-items:center;justify-content:center;flex:none}
   #progressWrap{position:relative;height:12px;margin:8px 4px 0;background:rgba(4,32,40,.65);
     border:1px solid rgba(140,230,220,.3);border-radius:99px}
@@ -62,12 +89,12 @@
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none}
   .ctl .arr{font-size:40px;line-height:1}
   .ctl .cap{font-size:13px}
-  #btnLeft,#btnRight{width:112px;height:118px;background:linear-gradient(180deg,rgba(10,110,140,.92),rgba(5,70,95,.95))}
+  #btnLeft,#btnRight{width:120px;height:128px;background:linear-gradient(180deg,rgba(10,110,140,.92),rgba(5,70,95,.95))}
   #midCtls{flex:1;display:flex;flex-direction:column;gap:10px;align-items:stretch}
-  #btnPaddle{height:78px;background:linear-gradient(180deg,#ff9a2e,#f06a00);font-size:26px;color:#fff}
+  #btnPaddle{height:86px;background:linear-gradient(180deg,#ff9a2e,#f06a00);font-size:26px;color:#fff}
   #btnBrake{height:52px;background:linear-gradient(180deg,rgba(20,90,105,.92),rgba(8,55,68,.95));font-size:16px}
   .ctl.held{filter:brightness(1.35);transform:scale(.97)}
-  @media (max-width:520px){#btnLeft,#btnRight{width:92px;height:112px}.ctl .arr{font-size:34px}
+  @media (max-width:520px){#btnLeft,#btnRight{width:98px;height:122px}.ctl .arr{font-size:34px}
     #btnPaddle{font-size:22px}.big{font-size:20px}#scorePlate{min-width:96px}.plate{padding:5px 9px}}
 
   /* ---------- Overlays ---------- */
@@ -119,33 +146,14 @@
   #capsizeWrap{text-align:center}
   #rollPips{font-size:30px;letter-spacing:10px;margin:14px 0;color:#3d6b74}
   #rollPips .on{color:#2ee6a8}
+  #hullWrap.low{animation:hullPulse .7s infinite alternate}
+  @keyframes hullPulse{from{box-shadow:0 0 0 rgba(255,60,60,0)}to{box-shadow:0 0 14px rgba(255,60,60,.95)}}
+  @media (prefers-reduced-motion:reduce){#hullWrap.low{animation:none}}
+  .volRow{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:12px;font-weight:800}
+  .volRow input{width:min(260px,55vw);height:36px;accent-color:#ffb02e;touch-action:auto}
   #err{position:fixed;inset:auto 10px 10px 10px;z-index:99;background:#7a1010;color:#fff;padding:12px;
     border-radius:12px;font-size:13px;display:none;white-space:pre-wrap}
 </style>
-<!-- max-app-mode v1 -->
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#07070c">
-<style id="max-app-mode-css">
-html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-canvas,button,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-input,textarea,select{font-size:max(16px,1em)!important}
-button,[role="button"],input[type="button"],input[type="submit"]{min-height:48px!important;min-width:48px!important;box-sizing:border-box}
-</style>
-<script id="max-app-mode-js">
-(function(){if(window.__maxAppMode)return;window.__maxAppMode=1;
-var lastTap=0,fsTried=false;
-['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
-document.addEventListener('dblclick',function(e){if(!e.target.closest('input,textarea,select'))e.preventDefault();},{passive:false});
-document.addEventListener('touchend',function(e){var now=Date.now();var t=e.target;
-var interactive=t.closest&&t.closest('input,textarea,select,button,a,[role="button"],canvas');
-if(!interactive&&now-lastTap<350&&e.cancelable)e.preventDefault();lastTap=now;},{passive:false});
-document.addEventListener('click',function(e){if(fsTried)return;var b=e.target.closest&&e.target.closest('button,a,[role="button"]');
-if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))return;fsTried=true;
-try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
-})();
-</script>
 </head>
 <body>
 <div id="game"></div>
@@ -165,6 +173,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
       <div class="lbl">TIME</div><div class="big" id="hudTime">0:00.0</div>
       <div class="sub" id="hudSpeed">0 km/h</div>
     </div>
+    <button class="iconBtn" id="btnCam" aria-label="Camera zoom">🎥</button>
     <button class="iconBtn" id="btnPause" aria-label="Pause">❚❚</button>
   </div>
   <div id="progressWrap"><div id="progressFill"></div><div id="boatDot"></div></div>
@@ -194,10 +203,11 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
     <button class="btn primary hidden" id="btnContinue" style="width:100%;margin-top:10px">↻ Continue saved run</button>
     <div class="howto">
       <b>PADDLE</b> (tap / hold) = speed &nbsp;·&nbsp; <b>◀ ▶</b> steer &nbsp;·&nbsp; <b>BACK-PADDLE</b> brakes.<br>
-      Thread each <b>gate</b> for 500 pts and keep your combo alive. Rocks smash your hull — if you capsize,
+      Thread each <b>gate</b> for 500 pts — dead-center is a <b>PERFECT +150</b> — and keep your combo alive. Follow the light beacon to the next gate; 🎥 changes camera zoom. Rocks smash your hull — if you capsize,
       hammer <b>ROLL!</b> to eskimo-roll back up. Hit <b>ramps</b> fast to fly, ride <b>rapids</b> for boost,
       and brace for <b>waterfalls</b>. Keys: ← → ↑/Space ↓ · P pause.
     </div>
+    <div class="volRow"><span>🔊 Volume</span><input type="range" id="volSlider" min="0" max="100" value="90" aria-label="Volume"></div>
     <div class="row">
       <button class="btn" id="btnMute">🔊 Sound on</button>
       <button class="btn" id="btnFull">⛶ Fullscreen</button>
@@ -224,6 +234,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
       <button class="btn" id="btnRestart">↻ Restart run</button>
       <button class="btn" id="btnQuit">🏠 Menu</button>
       <button class="btn" id="btnMute2">🔊 Sound</button>
+      <button class="btn" id="btnFull2">⛶ Fullscreen</button>
     </div>
     <div class="mini">Progress autosaves — refresh and hit “Continue saved run”.</div>
   </div>
@@ -276,15 +287,25 @@ function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;
 
 /* ================= SAVE ================= */
 var SAVE_KEY="kayakRapidsSaveV1";
-var save={unlocked:1,best:{},totalRings:0,runs:0,color:0,muted:false,run:null};
-try{var raw=localStorage.getItem(SAVE_KEY);if(raw){var p=JSON.parse(raw);
-  for(var k in p)save[k]=p[k];}}catch(e){}
+var save={unlocked:1,best:{},totalRings:0,runs:0,color:0,muted:false,run:null,volume:0.9,cam:1};
+function normalizeSave(p){var d={unlocked:1,best:{},totalRings:0,runs:0,color:0,muted:false,run:null,volume:0.9,cam:1};
+  if(!p||typeof p!=="object")return d;for(var k in d)if(p[k]!==undefined)d[k]=p[k];
+  d.unlocked=clamp(d.unlocked|0||1,1,3);d.color=clamp(d.color|0,0,5);
+  d.volume=clamp(+d.volume||0,0,1);d.cam=clamp(d.cam|0,0,2);
+  if(!d.best||typeof d.best!=="object")d.best={};return d;}
+try{var raw=localStorage.getItem(SAVE_KEY);if(raw)save=normalizeSave(JSON.parse(raw));}catch(e){}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
 function saveCode(){try{return "KR1-"+btoa(unescape(encodeURIComponent(JSON.stringify(save))));}catch(e){return "";}}
 function loadCode(code){try{code=String(code).trim().replace(/^KR1-/,"");
   var p=JSON.parse(decodeURIComponent(escape(atob(code))));
-  if(typeof p!=="object"||!p)throw 0; save=p; persist(); return true;}catch(e){return false;}}
+  if(typeof p!=="object"||!p)throw 0; save=normalizeSave(p); persist(); return true;}catch(e){return false;}}
 
+function buzz(pat){try{if(navigator.vibrate)navigator.vibrate(pat);}catch(e){}}
+var wakeLock=null;
+function grabWake(){try{if(navigator.wakeLock&&!wakeLock)
+  navigator.wakeLock.request("screen").then(function(w){wakeLock=w;
+    w.addEventListener("release",function(){wakeLock=null;});},function(){});}catch(e){}}
+function dropWake(){try{if(wakeLock)wakeLock.release();}catch(e){}wakeLock=null;}
 /* ================= COURSES ================= */
 var COURSES=[
  {name:"Pine River",diff:"● CLASS II",diffColor:"#2ee6a8",len:1100,hw:11,current:10.5,rocks:42,gates:10,
@@ -309,7 +330,7 @@ function initAudio(){
   if(AC){if(AC.state==="suspended")AC.resume();return;}
   try{
     AC=new (window.AudioContext||window.webkitAudioContext)();
-    master=AC.createGain();master.gain.value=save.muted?0:0.9;master.connect(AC.destination);
+    master=AC.createGain();master.gain.value=save.muted?0:save.volume;master.connect(AC.destination);
     var len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0),last=0;
     for(var i=0;i<len;i++){var w=Math.random()*2-1;last=(last+0.03*w)/1.03;d[i]=last*3.2;}
     var src=AC.createBufferSource();src.buffer=buf;src.loop=true;
@@ -322,32 +343,39 @@ function initAudio(){
     src2.connect(hp);hp.connect(g2);g2.connect(master);src2.start();
   }catch(e){}
 }
-function tone(f0,f1,dur,type,vol,when){
+function panOut(node,pan){if(pan&&AC.createStereoPanner){var pn=AC.createStereoPanner();
+  pn.pan.value=clamp(pan,-0.8,0.8);node.connect(pn);pn.connect(master);}else node.connect(master);}
+function tone(f0,f1,dur,type,vol,when,pan){
   if(!AC)return;var t=AC.currentTime+(when||0);
   var o=AC.createOscillator(),g=AC.createGain();
   o.type=type||"sine";o.frequency.setValueAtTime(f0,t);
   o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
   g.gain.setValueAtTime(vol||0.2,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
-  o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+0.02);
+  o.connect(g);panOut(g,pan);o.start(t);o.stop(t+dur+0.02);
 }
-function noiseBurst(dur,freq,vol,type){
+function noiseBurst(dur,freq,vol,type,pan){
   if(!AC)return;var t=AC.currentTime;
   var len=Math.ceil(AC.sampleRate*dur),buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
   for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
   var s=AC.createBufferSource();s.buffer=buf;
   var f=AC.createBiquadFilter();f.type=type||"bandpass";f.frequency.value=freq;f.Q.value=0.8;
   var g=AC.createGain();g.gain.value=vol;
-  s.connect(f);f.connect(g);g.connect(master);s.start(t);
+  s.connect(f);f.connect(g);panOut(g,pan);s.start(t);
 }
 var SFX={
   click:function(){tone(700,500,0.07,"triangle",0.15);},
   paddle:function(){noiseBurst(0.22,900,0.28);tone(180,90,0.15,"sine",0.08);},
   splash:function(big){noiseBurst(big?0.7:0.35,big?600:1100,big?0.5:0.3,"lowpass");},
-  gate:function(combo){var b=660+Math.min(combo,8)*60;tone(b,b,0.14,"triangle",0.25);
-    tone(b*1.5,b*1.5,0.22,"triangle",0.25,0.09);},
+  gate:function(combo,pan){var b=660+Math.min(combo,8)*60;tone(b,b,0.14,"triangle",0.25,0,pan);
+    tone(b*1.5,b*1.5,0.22,"triangle",0.25,0.09,pan);noiseBurst(0.25,1800,0.1,"bandpass",pan);},
+  perfect:function(){[1046,1318,1568].forEach(function(f,i){tone(f,f,0.22,"sine",0.22,i*0.07);});},
+  bird:function(){var f=2400+Math.random()*1400,p=(Math.random()*2-1)*0.6;
+    tone(f,f*1.25,0.09,"sine",0.035,0,p);tone(f*1.1,f*0.85,0.11,"sine",0.03,0.13,p);},
+  cheer:function(){noiseBurst(1.6,900,0.22,"bandpass");noiseBurst(1.2,1400,0.14,"bandpass");
+    [1568,2093,2637].forEach(function(f,i){tone(f,f*0.97,0.3,"sine",0.05,0.15+i*0.18,(i-1)*0.4);});},
   miss:function(){tone(300,170,0.3,"sawtooth",0.1);},
-  ring:function(){tone(1180,1180,0.1,"sine",0.2);tone(1770,1770,0.18,"sine",0.18,0.07);},
-  rock:function(){tone(110,45,0.35,"sine",0.5);noiseBurst(0.3,300,0.45,"lowpass");},
+  ring:function(pan){tone(1180,1180,0.1,"sine",0.2,0,pan);tone(1770,1770,0.18,"sine",0.18,0.07,pan);},
+  rock:function(pan){tone(110,45,0.35,"sine",0.5,0,pan);noiseBurst(0.3,300,0.45,"lowpass",pan);noiseBurst(0.18,2600,0.12,"highpass",pan);},
   scrape:function(){noiseBurst(0.4,2400,0.18,"highpass");},
   launch:function(){tone(300,900,0.35,"sine",0.18);noiseBurst(0.3,1400,0.2);},
   trick:function(){tone(880,1320,0.2,"triangle",0.22);},
@@ -583,6 +611,30 @@ var clouds=[];
   }
 })();
 
+/* birds, sun disc, next-gate beacon */
+var birdFlock=new THREE.Group(),birdWings=[];
+(function(){
+  var mat=new THREE.MeshBasicMaterial({color:0x1d3a44,side:THREE.DoubleSide});
+  for(var i=0;i<7;i++){
+    var b=new THREE.Group();
+    var body=new THREE.Mesh(new THREE.ConeGeometry(0.16,1.1,6),mat);
+    body.rotation.x=-Math.PI/2;b.add(body);
+    var wings=[];
+    [-1,1].forEach(function(side){
+      var w=new THREE.Mesh(new THREE.PlaneGeometry(1.5,0.42),mat);
+      w.position.x=side*0.78;var piv=new THREE.Group();piv.add(w);b.add(piv);wings.push(piv);});
+    b.position.set((i%3-1)*3.4,Math.floor(i/3)*1.4,-Math.abs(i-3)*2.2);
+    birdFlock.add(b);birdWings.push(wings);
+  }
+  scene.add(birdFlock);
+})();
+var sunSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:dropTex,color:0xfff3b0,
+  transparent:true,opacity:0.95,depthWrite:false,fog:false}));
+sunSprite.scale.set(90,90,1);scene.add(sunSprite);
+var beacon=new THREE.Mesh(new THREE.CylinderGeometry(0.55,1.15,26,14,1,true),
+  new THREE.MeshBasicMaterial({color:0xffd75e,transparent:true,opacity:0.28,
+    side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+beacon.renderOrder=5;beacon.visible=false;scene.add(beacon);
 /* ================= COURSE BUILD ================= */
 var courseGroup=null,objects=null,waterMat=null;
 function ribbon(offsets,yFn,mat,uvScale,colorFn){
@@ -795,6 +847,11 @@ function buildCourse(idx){
     var fp=posAt(fs+11,0,0.2);foam.position.copy(fp);
     foam.rotation.x=-Math.PI/2;foam.scale.set(1,0.55,1);foam.renderOrder=2;
     courseGroup.add(foam);
+    [0xff5d5d,0xffb02e,0x2ee6a8,0x4da3ff].forEach(function(col,ai){
+      var arc=new THREE.Mesh(new THREE.TorusGeometry(hw*0.85-ai*0.55,0.34,8,36,Math.PI),
+        new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.34,depthWrite:false}));
+      var ap=posAt(fs+13,0,0.4);arc.position.copy(ap);arc.rotation.y=yawAt(fs);
+      arc.renderOrder=4;courseGroup.add(arc);});
   });
   /* start + finish arches */
   function arch(s,text,bg,fg){
@@ -893,7 +950,7 @@ function buildCourse(idx){
 }
 
 /* ================= GAME STATE ================= */
-var mode="menu"; /* menu countdown playing paused capsized finished */
+var mode="menu",finishToken=0,pausedFromCountdown=false; /* menu countdown playing paused capsized finished */
 var P=null;
 function freshPlayer(){
   return {d:0,lat:0,latVel:0,speed:course.current,boost:0,time:0,score:0,rings:0,
@@ -969,7 +1026,7 @@ function showGameUI(on){
   $("controls").classList.toggle("hidden",!on);
 }
 function startCountdown(resume){
-  initAudio();
+  initAudio();grabWake();
   $("menu").classList.add("hidden");
   $("finishMenu").classList.add("hidden");
   $("pauseMenu").classList.add("hidden");
@@ -979,7 +1036,7 @@ function startCountdown(resume){
   $("count").textContent="3";SFX.count(false);
   $("hint").classList.toggle("hidden",!!resume);
 }
-function startRun(){
+function startRun(){finishToken++;
   if(!objects)return;
   resetRun(false);
   save.runs++;persist();
@@ -987,7 +1044,8 @@ function startRun(){
 }
 function pauseGame(){
   if(mode!=="playing"&&mode!=="countdown")return;
-  mode="paused";snapshotRun();
+  pausedFromCountdown=(mode==="countdown");
+  mode="paused";snapshotRun();dropWake();
   $("count").classList.add("hidden");
   $("pauseInfo").textContent=course.name+" · "+Math.round(P.d)+" m · "+fmtTime(P.time)+
     " · Score "+Math.floor(P.score);
@@ -996,11 +1054,14 @@ function pauseGame(){
 }
 function resumeGame(){
   initAudio();SFX.click();
-  $("pauseMenu").classList.add("hidden");
-  mode="playing";
+  $("pauseMenu").classList.add("hidden");grabWake();
+  if(pausedFromCountdown){pausedFromCountdown=false;mode="countdown";
+    countT=0;countStage=0;$("count").classList.remove("hidden");
+    $("count").textContent="3";SFX.count(false);}
+  else mode="playing";
 }
 function quitToMenu(){
-  snapshotRun();
+  snapshotRun();dropWake();
   mode="menu";showGameUI(false);
   $("pauseMenu").classList.add("hidden");
   $("finishMenu").classList.add("hidden");
@@ -1011,11 +1072,11 @@ function quitToMenu(){
   $("menu").classList.remove("hidden");
 }
 function finishRun(won){
-  mode="finished";P.finished=true;
+  mode="finished";P.finished=true;dropWake();
   save.run=null;
   var stars=0,note="";
   if(won){
-    SFX.finish();
+    SFX.finish();SFX.cheer();buzz([60,40,60,40,140]);
     var gateFrac=P.gatesHit/Math.max(1,objects.gates.length);
     stars=1+(gateFrac>=0.6?1:0)+((gateFrac>=0.85&&P.time<=course.par)?1:0);
     var prev=save.best[courseIdx];
@@ -1048,10 +1109,10 @@ function finishRun(won){
   $("finishNote").textContent=note;
   $("btnNext").classList.toggle("hidden",!(won&&courseIdx+1<COURSES.length));
   showGameUI(false);$("hint").classList.add("hidden");
-  setTimeout(function(){$("finishMenu").classList.remove("hidden");},won?700:350);
+  var ftok=++finishToken;setTimeout(function(){if(ftok===finishToken&&mode==="finished")$("finishMenu").classList.remove("hidden");},won?700:350);
 }
 function capsize(){
-  mode="capsized";P.rollTaps=0;P.rollTimer=7;
+  mode="capsized";P.rollTaps=0;P.rollTimer=7;buzz([120,60,120]);
   SFX.splash(true);SFX.fail();
   $("rollPips").innerHTML="<span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span>";
   $("capsizeMenu").classList.remove("hidden");
@@ -1059,7 +1120,7 @@ function capsize(){
 }
 function rollTap(){
   if(mode!=="capsized")return;
-  initAudio();SFX.roll();P.rollTaps++;
+  initAudio();SFX.roll();buzz(25);P.rollTaps++;
   var pips=$("rollPips").children;
   for(var i=0;i<pips.length;i++)pips[i].className=i<P.rollTaps?"on":"";
   splash(kayak.position.clone(),16,2.4,3.4);
@@ -1100,7 +1161,7 @@ function updatePlay(dt){
   var latMax=course.hw-0.9;
   if(Math.abs(P.lat)>latMax){
     if(Math.abs(P.latVel)>4&&P.invuln<=0){
-      P.hull-=4;P.invuln=0.7;SFX.scrape();P.shake=Math.max(P.shake,0.35);
+      P.hull-=4;P.invuln=0.7;SFX.scrape();buzz(45);P.shake=Math.max(P.shake,0.35);
       toast("BANK SCRAPE!","Hull "+Math.max(0,Math.round(P.hull))+"%");
       splash(kayak.position.clone(),18,2,3);
     }
@@ -1161,14 +1222,17 @@ function updatePlay(dt){
     if(g.state===0&&prevD<g.s&&P.d>=g.s){
       if(Math.abs(P.lat-g.lat)<=g.half){
         g.state=1;P.gatesHit++;P.combo++;
-        var pts=500+(P.combo-1)*100;P.score+=pts;
+        var perfect=Math.abs(P.lat-g.lat)<=0.85;
+        var pts=500+(P.combo-1)*100+(perfect?150:0);P.score+=pts;
         P.hull=Math.min(100,P.hull+3);
-        SFX.gate(P.combo);
-        toast("GATE ✓ +"+pts,P.combo>1?P.combo+" gate combo!":"Clean line!");
+        SFX.gate(P.combo,clamp((g.lat-P.lat)/6,-0.7,0.7));
+        if(perfect)SFX.perfect();buzz(perfect?[30,30,60]:35);
+        toast((perfect?"PERFECT GATE ✓ +":"GATE ✓ +")+pts,
+          P.combo>1?P.combo+" gate combo!":perfect?"Dead center!":"Clean line!");
         splash(posAt(g.s,g.lat,0.4),20,3,3.6);
       }else{
         g.state=2;P.gatesMissed++;P.combo=0;
-        SFX.miss();toast("GATE MISSED","Combo reset");
+        SFX.miss();buzz(70);toast("GATE MISSED","Combo reset");
       }
       paintGate(g);snapshotRun();
     }
@@ -1177,7 +1241,7 @@ function updatePlay(dt){
   objects.rings.forEach(function(r){
     if(!r.taken&&Math.abs(P.d-r.s)<1.7&&Math.abs(P.lat-r.lat)<1.7){
       r.taken=true;r.mesh.visible=false;P.rings++;P.score+=100;
-      SFX.ring();splash(r.mesh.position.clone(),10,1.4,2.6);
+      SFX.ring(clamp((r.lat-P.lat)/6,-0.7,0.7));buzz(15);splash(r.mesh.position.clone(),10,1.4,2.6);
     }
   });
   /* rocks */
@@ -1196,7 +1260,7 @@ function updatePlay(dt){
       if(P.invuln<=0){
         var dmg=P.speed>17?18:12;
         P.hull-=dmg;P.invuln=1.1;P.combo=0;
-        SFX.rock();P.shake=0.9;
+        SFX.rock(clamp((rk.lat-P.lat)/6,-0.7,0.7));buzz(90);P.shake=0.9;
         toast("ROCK HIT!","Hull "+Math.max(0,Math.round(P.hull))+"%");
         splash(kayak.position.clone(),34,3,4.4);
       }
@@ -1243,6 +1307,7 @@ function updateHUD(){
   $("hudCoins").textContent="● "+P.rings+" rings · gates "+P.gatesHit+"/"+objects.gates.length;
   $("hudTime").textContent=fmtTime(P.time);
   $("hudSpeed").textContent=Math.round(P.speed*3.6)+" km/h";
+  $("hullWrap").className=P.hull<=28?"low":"";
   var hb=$("hullBar");
   hb.style.width=clamp(P.hull,0,100)+"%";
   hb.style.background=P.hull>55?"linear-gradient(90deg,#2ee6a8,#8ff5c8)":
@@ -1256,7 +1321,7 @@ function updateHUD(){
   if(next){
     var off=next.lat-P.lat,dist=Math.round(next.s-P.d);
     var arrow=Math.abs(off)<1.6?"⬇":off<0?"◀◀":"▶▶";
-    $("gateHint").textContent="Gate "+dist+" m  "+arrow;
+    $("gateHint").textContent="Gate "+dist+" m  "+arrow+(P.combo>1?"  ·  🔥×"+P.combo:"");
   }else $("gateHint").textContent="🏁 Finish "+Math.max(0,Math.round(course.len-P.d))+" m";
 }
 
@@ -1305,7 +1370,8 @@ function syncScene(dt,t){
     desired=posAt(d,lat,0).add(new THREE.Vector3(Math.sin(a)*10.5,4.6,Math.cos(a)*10.5));
     look=posAt(d+6,lat,1.1);
   }else{
-    var back=mode==="capsized"?9:11.5,up=mode==="capsized"?5:6.4;
+    var zoom=[0.8,1,1.28][save.cam]||1;
+    var back=(mode==="capsized"?9:11.5)*zoom,up=(mode==="capsized"?5:6.4)*(0.85+zoom*0.15);
     desired=posAt(d-back,lat*0.62,up);
     look=posAt(d+15,lat*0.85,0.8);
   }
@@ -1324,6 +1390,24 @@ function syncScene(dt,t){
     camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*3);
     camera.updateProjectionMatrix();
   }
+  /* birds circle ahead, sun disc, beacon, waterfall mist, birdsong */
+  var ba=t*0.14;
+  birdFlock.position.set(p.x+Math.sin(ba)*26,p.y+17+Math.sin(t*0.7)*1.6,p.z-52+Math.cos(ba)*16);
+  birdFlock.rotation.y=-ba;
+  birdWings.forEach(function(w,i){var f=Math.sin(t*9+i*1.3)*0.65;
+    w[0].rotation.z=f;w[1].rotation.z=-f;});
+  sunSprite.position.set(p.x+150,p.y+105,p.z-260);
+  var ng=null;
+  if(objects&&(mode==="playing"||mode==="countdown"))
+    for(var gi3=0;gi3<objects.gates.length;gi3++)
+      if(objects.gates[gi3].state===0&&objects.gates[gi3].s>d){ng=objects.gates[gi3];break;}
+  beacon.visible=!!ng;
+  if(ng){var bp3=posAt(ng.s,ng.lat,12);beacon.position.copy(bp3);
+    beacon.material.opacity=0.2+Math.sin(t*4)*0.1;}
+  if(mode==="playing")course.falls.forEach(function(fs){
+    if(Math.abs(d-(fs+11))<26&&Math.random()<dt*20)
+      splash(posAt(fs+11,(Math.random()*2-1)*course.hw*0.7,0.4),3,2.4,3.2);});
+  if(AC&&Math.random()<dt*0.14&&(mode==="menu"||mode==="playing"))SFX.bird();
   /* sun + clouds follow */
   sun.position.set(p.x+42,p.y+68,p.z+26);
   sun.target.position.copy(p);
@@ -1392,12 +1476,13 @@ function refreshMenu(){
   updateMuteLabels();refreshContinue();
 }
 function updateMuteLabels(){
+  var vs=$("volSlider");if(vs)vs.value=Math.round(save.volume*100);
   $("btnMute").textContent=save.muted?"🔇 Sound off":"🔊 Sound on";
   $("btnMute2").textContent=save.muted?"🔇 Sound off":"🔊 Sound on";
 }
 function toggleMute(){
   initAudio();save.muted=!save.muted;persist();
-  if(master)master.gain.value=save.muted?0:0.9;
+  if(master)master.gain.value=save.muted?0:save.volume;
   updateMuteLabels();
 }
 
@@ -1405,6 +1490,7 @@ function toggleMute(){
 function bindHold(id,key,onDown){
   var el=$(id);
   function down(e){e.preventDefault();initAudio();input[key]=true;
+    try{el.setPointerCapture(e.pointerId);}catch(err){}
     el.classList.add("held");if(onDown)onDown();}
   function up(e){if(e)e.preventDefault();input[key]=false;el.classList.remove("held");}
   el.addEventListener("pointerdown",down);
@@ -1432,7 +1518,22 @@ $("btnNext").addEventListener("click",function(){
   SFX.click();buildCourse(Math.min(courseIdx+1,2));startRun();});
 $("btnFinishMenu").addEventListener("click",function(){SFX.click();quitToMenu();});
 $("btnMute").addEventListener("click",toggleMute);
+$("volSlider").addEventListener("input",function(e){
+  initAudio();save.volume=clamp(e.target.value/100,0,1);
+  if(save.volume>0)save.muted=false;persist();
+  if(master)master.gain.value=save.muted?0:save.volume;updateMuteLabels();});
+$("btnCam").addEventListener("click",function(){
+  initAudio();SFX.click();save.cam=(save.cam+1)%3;persist();
+  toast("CAMERA",["Close","Normal","Wide"][save.cam]+" view");});
 $("btnMute2").addEventListener("click",toggleMute);
+function toggleFull(){
+  initAudio();SFX.click();
+  try{
+    if(document.fullscreenElement)document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }catch(e){}
+}
+$("btnFull2").addEventListener("click",toggleFull);
 $("btnFull").addEventListener("click",function(){
   initAudio();SFX.click();
   try{
@@ -1481,21 +1582,29 @@ addEventListener("keyup",function(e){
 document.addEventListener("visibilitychange",function(){
   if(document.hidden&&(mode==="playing"||mode==="countdown"))pauseGame();
   else if(document.hidden)snapshotRun();
+  else if(mode==="playing"||mode==="countdown")grabWake();
 });
 addEventListener("beforeunload",function(){snapshotRun();});
+addEventListener("blur",function(){
+  input.left=input.right=input.paddle=input.brake=false;
+  document.querySelectorAll(".ctl.held").forEach(function(n){n.classList.remove("held");});
+  if(mode==="playing"||mode==="countdown")pauseGame();});
+document.addEventListener("contextmenu",function(e){
+  if(e.target.tagName!=="TEXTAREA")e.preventDefault();});
 document.addEventListener("gesturestart",function(e){e.preventDefault();});
 document.addEventListener("dblclick",function(e){e.preventDefault();});
 
 /* ================= MAIN LOOP ================= */
 P=freshPlayer();P.d=26;
-var lastT=performance.now(),elapsed=0,renderEMA=8,skipFlip=false;
+var lastT=performance.now(),elapsed=0,renderEMA=8,skipFlip=false,pendingDt=0;
 function frame(now){
   requestAnimationFrame(frame);
-  var rawDt=(now-lastT)/1000;
-  var dt=Math.min(0.25,rawDt);lastT=now;elapsed+=dt;
-  if(!objects)return;
-  /* adaptive: on slow renderers, draw every other frame so input stays live */
+  var rawDt=(now-lastT)/1000;lastT=now;
+  pendingDt+=Math.min(0.25,rawDt);
+  /* adaptive: on slow renderers draw every other frame, but keep game time real */
   if(renderEMA>26){skipFlip=!skipFlip;if(skipFlip)return;}
+  var dt=Math.min(0.25,pendingDt);pendingDt=0;elapsed+=dt;
+  if(!objects)return;
   try{
     if(mode==="countdown"){
       countT+=dt;
