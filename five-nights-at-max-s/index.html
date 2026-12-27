@@ -2,33 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<!-- max-app-mode v1 -->
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#07070c">
-<style id="max-app-mode-css">
-html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-canvas,button,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-input,textarea,select{font-size:max(16px,1em)!important}
-button,[role="button"],input[type="button"],input[type="submit"]{min-height:48px!important;min-width:48px!important;box-sizing:border-box}
-</style>
-<script id="max-app-mode-js">
-(function(){if(window.__maxAppMode)return;window.__maxAppMode=1;
-var lastTap=0,fsTried=false;
-['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
-document.addEventListener('dblclick',function(e){if(!e.target.closest('input,textarea,select'))e.preventDefault();},{passive:false});
-document.addEventListener('touchend',function(e){var now=Date.now();var t=e.target;
-var interactive=t.closest&&t.closest('input,textarea,select,button,a,[role="button"],canvas');
-if(!interactive&&now-lastTap<350&&e.cancelable)e.preventDefault();lastTap=now;},{passive:false});
-document.addEventListener('click',function(e){if(fsTried)return;var b=e.target.closest&&e.target.closest('button,a,[role="button"]');
-if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))return;fsTried=true;
-try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
-})();
-</script>
-<!-- /max-app-mode v1 -->
-
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0a0c" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>Five Nights at Max's</title>
@@ -265,14 +243,113 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   .paycheck .amt{font-family:var(--disp); font-size:34px; margin:12px 0 2px;}
   .paycheck .to{font-size:13px; color:#44423a;}
   .paycheck .memo{font-size:12px; color:#6d695c; margin-top:10px; border-top:1px dashed #a49f8d; padding-top:8px;}
-  #toast{position:fixed; left:50%; bottom:18px; transform:translateX(-50%) translateY(80px); background:#1e1e28; border:1px solid var(--amber); color:var(--amber); font-size:13px; font-weight:700; padding:11px 18px; border-radius:10px; z-index:60; transition:transform .3s; letter-spacing:.04em; max-width:92vw; text-align:center;}
+  #toast{position:fixed; left:50%; bottom:calc(118px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); pointer-events:none; transform:translateX(-50%) translateY(80px); background:#1e1e28; border:1px solid var(--amber); color:var(--amber); font-size:13px; font-weight:700; padding:11px 18px; border-radius:10px; z-index:60; transition:transform .3s; letter-spacing:.04em; max-width:92vw; text-align:center;}
   #toast.on{transform:translateX(-50%) translateY(0);}
   .warn-flash{animation:warnFlash .5s steps(2) 3;}
   @keyframes warnFlash{50%{border-color:var(--red); box-shadow:0 0 0 2px var(--red) inset;}}
   @media (prefers-reduced-motion: reduce){
     .fan .blades, .static, #scareFig, .cam-feed, .cam-fig, .ceiling-light, .doorway.lit .door-light-glow, .cam-feed::before{animation:none !important;}
   }
+
+  /* ===== perfect-sweep additions ===== */
+  html,body{overscroll-behavior:none;}
+  #game{touch-action:manipulation; user-select:none; -webkit-user-select:none;}
+  .nights{grid-template-columns:repeat(3,1fr);}
+  .night-btn{min-height:58px; font-size:14px;}
+  .ctl{min-height:80px;}
+  .ctl .t{font-size:15px;}
+  .controls{padding-bottom:max(12px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));}
+  .cam-btn{min-height:54px; font-size:13px;}
+  #caption{height:54px; overflow:hidden; display:flex; align-items:center; justify-content:center; margin:8px 10px 0; padding:7px 12px; border:1px solid #26262f; border-radius:9px;
+    background:rgba(10,10,14,.85); color:#cfcaba; font-size:13px; line-height:1.45; text-align:center;
+    opacity:.45; transition:opacity .25s;}
+  #caption.on{opacity:1; border-color:#4a4230; color:#ffe9b0;}
+  #officeView{transition:transform .35s ease-out; will-change:transform;}
+  .door-eyes{position:absolute; left:50%; top:38%; transform:translateX(-50%); z-index:3; display:none; pointer-events:none;}
+  .door-eyes.on{display:block;}
+  .door-eyes i{display:inline-block; width:7px; height:7px; border-radius:50%; background:#ffd9d0;
+    box-shadow:0 0 12px 3px rgba(255,90,70,.5); margin:0 9px; animation:blinkEyes 2.8s infinite;}
+  .doorway.threat .dlabel{color:#ffb3ab; border-color:#7d1712;}
+  #dust{position:absolute; inset:0; z-index:3; pointer-events:none; overflow:hidden;}
+  .mote{position:absolute; width:3px; height:3px; border-radius:50%; background:rgba(255,240,200,.35); animation:moteFloat linear infinite;}
+  @keyframes moteFloat{0%{transform:translateY(0) translateX(0); opacity:0}15%{opacity:.7}85%{opacity:.5}100%{transform:translateY(-120px) translateX(24px); opacity:0}}
+  #goldenFig{position:absolute; left:50%; bottom:12%; transform:translateX(-50%); width:min(46%,190px); z-index:6;
+    display:none; cursor:pointer; filter:brightness(1.15) contrast(1.15) drop-shadow(0 0 34px rgba(255,210,62,.55));
+    animation:goldenFlicker .5s steps(2) infinite;}
+  #goldenFig.on{display:block;}
+  @keyframes goldenFlicker{50%{opacity:.55}}
+  body.reduce-flash #goldenFig, body.reduce-flash .flicker, body.reduce-flash .ceiling-light{animation:none !important;}
+  #scareFig.shake{animation:scareShake .09s linear infinite;}
+  #scareFig{animation:none;}
+  /* cam room decor */
+  .decor{position:absolute; inset:0; z-index:0; pointer-events:none;}
+  .decor.stage{background:repeating-linear-gradient(90deg, rgba(120,20,20,.35) 0 34px, rgba(60,8,8,.35) 34px 68px); mask-image:linear-gradient(180deg,black 55%,transparent 92%); -webkit-mask-image:linear-gradient(180deg,black 55%,transparent 92%);}
+  .decor.dining .tbl{position:absolute; bottom:16%; width:24%; height:13%; background:rgba(10,26,16,.9); border-top:5px solid rgba(140,255,180,.14); border-radius:50% 50% 6px 6px;}
+  .decor.dining .tbl{left:6%;} .decor.dining .t2{left:38%; bottom:11%; width:27%;} .decor.dining .t3{left:71%;}
+  .decor.hall i{position:absolute; left:34%; right:34%; top:8%; bottom:20%; border:2px solid rgba(140,255,180,.13);
+    background:linear-gradient(180deg, rgba(0,0,0,.5), transparent); box-shadow:-70px 30px 0 -62px rgba(140,255,180,.05), 70px 30px 0 -62px rgba(140,255,180,.05);}
+  .decor.corner{background:linear-gradient(105deg, transparent 55%, rgba(0,0,0,.65) 56%);}
+  .decor.cove i:first-child{position:absolute; inset:0 12% 14% 12%; background:repeating-linear-gradient(90deg, rgba(90,40,120,.4) 0 26px, rgba(40,16,60,.4) 26px 52px); border:2px solid rgba(190,140,255,.18);}
+  .cove-sign{position:absolute; left:50%; top:10%; transform:translateX(-50%) rotate(-3deg); font-style:normal;
+    color:rgba(230,210,255,.75); font-size:11px; letter-spacing:.22em; font-weight:700; background:rgba(0,0,0,.55); padding:4px 10px;}
+  /* menu additions */
+  .slider-row{display:flex; align-items:center; gap:12px; margin:10px 0; font-size:13px; font-weight:700;}
+  .slider-name{flex:0 0 108px; letter-spacing:.05em;}
+  .slider-row input[type=range]{flex:1; accent-color:var(--red); height:34px;}
+  .slider-val{flex:0 0 28px; text-align:right; color:var(--amber); font-size:16px;}
+  .preset-row{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;}
+  .preset-row .btn{flex:1; padding:11px 8px; font-size:13px;}
+  .set-row{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid #22222c; font-size:14px;}
+  .set-row:last-child{border-bottom:none;}
+  .set-row input[type=checkbox]{width:26px; height:26px; accent-color:var(--red);}
+  .set-row input[type=range]{flex:1; max-width:220px; accent-color:var(--amber); height:34px;}
+  .stats-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+  @media (max-width:480px){ .stats-grid{grid-template-columns:repeat(2,1fr);} .slider-name{flex-basis:92px;} }
+  .stat{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px 8px; text-align:center; display:flex; flex-direction:column; gap:2px;}
+  .stat .sv{font-size:19px; font-weight:700; color:var(--amber);}
+  .stat .sl{font-size:9px; letter-spacing:.16em; color:var(--faint); font-weight:700;}
+  #saveCode{width:100%; min-height:64px; background:#0c0c10; color:var(--dim); border:1px solid var(--line);
+    border-radius:9px; padding:10px; font-family:var(--mono); font-size:11px; resize:vertical; margin-top:12px;}
+  .win-stars{font-size:26px; color:var(--amber); letter-spacing:.2em; margin:4px 0;}
+  .continue-card{border-color:#14532d; background:#0e1a12;}
+  @media (prefers-reduced-motion: reduce){ .mote,#goldenFig{animation:none !important;} }
+  .cam-btn{flex:1 1 15%;}
+  @media (max-width:640px){ .cam-btn{flex:1 1 30%; min-height:46px;} }
+  @media (max-height:780px){
+    .viewport{min-height:225px;}
+    .ctl{min-height:66px;}
+    .hud{padding:6px 8px 4px;}
+    .hud .val{font-size:16px;}
+    #caption{height:48px; margin-top:5px; padding:5px 10px; font-size:12px;}
+    .cam-feed-label{display:none;}
+    .cam-timestamp{font-size:10px;}
+    .controls{padding-top:6px;}
+  }
 </style>
+<!-- max-app-mode v1 -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#07070c">
+<style id="max-app-mode-css">
+html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+canvas,button,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input,textarea,select{font-size:max(16px,1em)!important}
+button,[role="button"],input[type="button"],input[type="submit"]{min-height:48px!important;min-width:48px!important;box-sizing:border-box}
+</style>
+<script id="max-app-mode-js">
+(function(){if(window.__maxAppMode)return;window.__maxAppMode=1;
+var lastTap=0,fsTried=false;
+['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
+document.addEventListener('dblclick',function(e){if(!e.target.closest('input,textarea,select'))e.preventDefault();},{passive:false});
+document.addEventListener('touchend',function(e){var now=Date.now();var t=e.target;
+var interactive=t.closest&&t.closest('input,textarea,select,button,a,[role="button"],canvas');
+if(!interactive&&now-lastTap<350&&e.cancelable)e.preventDefault();lastTap=now;},{passive:false});
+document.addEventListener('click',function(e){if(fsTried)return;var b=e.target.closest&&e.target.closest('button,a,[role="button"]');
+if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))return;fsTried=true;
+try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
+})();
+</script>
 </head>
 <body>
 
@@ -282,12 +359,21 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
     <span class="l1">FIVE NIGHTS AT</span>
     <span class="l2">MAX<em>'S</em></span>
   </div>
-  <p class="tagline">Night security at <b>Max's Arcade &amp; Pizza</b>. The animatronic crew — built for birthday parties — wanders after dark. Watch the cameras, work the doors, and don't run out of power. <b>Survive 12 AM to 6 AM.</b></p>
+  <p class="tagline">Night security at <b>Max's Arcade &amp; Pizza</b>. The animatronic crew — built for birthday parties — wanders after dark. Watch the cameras, work the doors, and don't run out of power. <b>Survive 12 AM to 6 AM.</b> Five nights, a nightmare sixth, and a custom night where you set how angry they are.</p>
 
   <div class="menu-card">
     <h2>SELECT NIGHT</h2>
     <div class="nights" id="nightPick"></div>
     <button class="big-play" id="startBtn">▶ START NIGHT <span id="startNightNum">1</span></button>
+  </div>
+
+  <div class="menu-card continue-card" id="continueCard" style="display:none">
+    <h2>SHIFT IN PROGRESS — AUTOSAVED</h2>
+    <p class="howto" id="continueText" style="margin:0 0 12px"></p>
+    <div class="preset-row" style="margin-top:0">
+      <button class="btn primary" id="continueBtn" style="flex:2">▶ CONTINUE SHIFT</button>
+      <button class="btn" id="discardBtn">DISCARD</button>
+    </div>
   </div>
 
   <div class="menu-card">
@@ -302,7 +388,39 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
       <div class="row"><span class="k">LIGHTS</span><span>Hold a <b>LIGHT</b> button to check a doorway. If something's standing there, you have seconds.</span></div>
       <div class="row"><span class="k">DOORS</span><span>Tap <b>DOOR</b> to slam it shut. A closed door sends them away — but every closed door drains power fast.</span></div>
       <div class="row"><span class="k">POWER</span><span>Everything drains the battery: doors, lights, cameras. Hit <b>0%</b> and the doors fly open in the dark. You won't last long.</span></div>
-      <div class="row"><span class="k">RUSH</span><span>Rush doesn't stroll — he <b>sprints</b>. If CAM 6 shows him gone from his corner, close the <b>RIGHT door</b> immediately.</span></div>
+      <div class="row"><span class="k">RUSH</span><span>Rush peeks out of the East Cove curtain in stages — <b>watching CAM 6 keeps him put</b>. Hear running footsteps? <b>EAST door, NOW.</b> He bangs closed doors and drains extra power.</span></div>
+      <div class="row"><span class="k">TELLS</span><span><b>Max Bot</b> freezes when you stare at his camera. <b>Pixel</b> speeds up while your monitor is up. <b>Shadow Max</b> only moves while it's down — listen for whispers. Faint eyes in a dark doorway mean someone is already there.</span></div>
+      <div class="row"><span class="k">GOLDEN</span><span>If something <b>golden</b> appears in your office, flip the cameras immediately. Do not stare at it.</span></div>
+      <div class="row"><span class="k">KEYS</span><span><b>A/D</b> doors · <b>Q/E</b> hold lights · <b>C</b> cameras · <b>1–6</b> switch cam · <b>P</b> pause. Drag on the office to look around. Your shift <b>autosaves</b> — refresh and continue where you left off.</span></div>
+    </div>
+  </div>
+  <div class="menu-card">
+    <h2>CUSTOM NIGHT — SET THEIR AGGRESSION (0–20)</h2>
+    <div id="customSliders"></div>
+    <div class="preset-row">
+      <button class="btn" id="preset10">ALL 10</button>
+      <button class="btn" id="preset20">MAX MODE · ALL 20</button>
+      <button class="btn" id="presetRand">RANDOM</button>
+    </div>
+    <button class="big-play" id="customStart" style="background:#14532d; box-shadow:0 6px 0 #0a2e18;">▶ START CUSTOM NIGHT</button>
+  </div>
+
+  <div class="menu-card">
+    <h2>SETTINGS</h2>
+    <div class="set-row"><span>Volume</span><input type="range" id="volSlider" min="0" max="100" value="80" aria-label="Volume"></div>
+    <div class="set-row"><span>Sound</span><input type="checkbox" id="setSound" checked></div>
+    <div class="set-row"><span>Vibration</span><input type="checkbox" id="setVibrate" checked></div>
+    <div class="set-row"><span>Sound captions <small style="color:var(--faint)">[footsteps — EAST]</small></span><input type="checkbox" id="setCaptions" checked></div>
+    <div class="set-row"><span>Reduce flashing / shake</span><input type="checkbox" id="setFlash"></div>
+  </div>
+
+  <div class="menu-card">
+    <h2>GUARD RECORDS</h2>
+    <div class="stats-grid" id="statsGrid"></div>
+    <textarea id="saveCode" placeholder="Save code — copy yours out, or paste one in and tap IMPORT. Progress also autosaves on this device." aria-label="Save code"></textarea>
+    <div class="preset-row">
+      <button class="btn" id="copyCode">COPY SAVE CODE</button>
+      <button class="btn" id="importCode">IMPORT SAVE CODE</button>
     </div>
   </div>
   <p class="foot">A FAN-MADE ARCADE TRIBUTE · HEADPHONES RECOMMENDED · NO ANIMATRONICS WERE PAID OVERTIME</p>
@@ -319,6 +437,8 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
       <div class="usage" id="usage"><span>USAGE</span><div class="seg on"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div></div>
     </div>
     <button class="icon-btn" id="muteBtn" aria-label="Toggle sound">SOUND: ON</button>
+    <button class="icon-btn" id="fsBtn" aria-label="Fullscreen">⛶</button>
+    <button class="icon-btn" id="pauseBtn">❚❚ PAUSE</button>
     <button class="icon-btn" id="quitBtn">QUIT</button>
   </div>
 
@@ -331,6 +451,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
           <div class="doorway" id="doorL">
             <div class="door-frame">
               <div class="door-light-glow"></div>
+              <div class="door-eyes" id="eyesL"><i></i><i></i></div>
               <div class="door-fig" id="figL"></div>
               <div class="door-slab"></div>
             </div>
@@ -356,6 +477,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
           <div class="doorway" id="doorR">
             <div class="door-frame">
               <div class="door-light-glow"></div>
+              <div class="door-eyes" id="eyesR"><i></i><i></i></div>
               <div class="door-fig" id="figR"></div>
               <div class="door-slab"></div>
             </div>
@@ -363,6 +485,8 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
           </div>
         </div>
         <div class="office-floor"></div>
+        <div id="dust"></div>
+        <div id="goldenFig" role="button" aria-label="Golden Max — tap to dismiss"></div>
         <div id="blackout"></div>
         <div class="eyes"><i></i><i></i></div>
       </div>
@@ -381,7 +505,8 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
     </div>
   </div>
 
-  <div class="cam-bar" id="camBar"></div>
+  <div id="caption" role="status" aria-live="polite">[sound captions appear here]</div>
+  <div class="cam-bar" id="camBar" style="margin-top:8px"></div>
 
   <div class="controls">
     <button class="ctl door" id="btnDoorL"><span class="t">DOOR</span><span class="s">WEST · OPEN</span></button>
@@ -413,6 +538,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
 <div class="overlay panel-ol" id="nightWin">
   <h1 style="color:var(--green)">6 AM</h1>
   <p id="winText">You survived the night.</p>
+  <div class="win-stars" id="winStars"></div>
   <div class="row-btns" id="winBtns">
     <button class="btn primary" id="nextNightBtn">NEXT NIGHT →</button>
     <button class="btn" id="winMenuBtn">MAIN MENU</button>
@@ -421,17 +547,28 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
 
 <!-- ============ ALL NIGHTS COMPLETE ============ -->
 <div class="overlay panel-ol" id="allWin">
-  <h1 style="color:var(--amber)">YOU DID IT</h1>
-  <p>Five nights. Every animatronic. One very tired security guard. Max's Arcade &amp; Pizza owes you a paycheck — and hazard pay.</p>
+  <h1 style="color:var(--amber)" id="allTitle">YOU DID IT</h1>
+  <p id="allText">Five nights. Every animatronic. One very tired security guard.</p>
   <div class="paycheck">
     <div class="co"><span>MAX'S ARCADE &amp; PIZZA LLC</span><span>NO. 0005</span></div>
-    <div class="amt">$250.50</div>
-    <div class="to">PAY TO: Night Guard — FIVE NIGHTS SURVIVED</div>
+    <div class="amt" id="payAmt">$250.50</div>
+    <div class="to" id="payTo">PAY TO: Night Guard</div>
     <div class="memo">MEMO: Please stop asking about the bite marks on the mascot suits.</div>
   </div>
   <div class="row-btns">
-    <button class="btn primary" id="againBtn">PLAY AGAIN</button>
+    <button class="btn primary" id="night6Btn">NIGHT 6 — NIGHTMARE →</button>
+    <button class="btn" id="againBtn">PLAY AGAIN</button>
     <button class="btn" id="allMenuBtn">MAIN MENU</button>
+  </div>
+</div>
+
+<div class="overlay panel-ol" id="pauseOl">
+  <h1>PAUSED</h1>
+  <p>The crew waits. They are very good at waiting. Your shift is autosaved.</p>
+  <div class="row-btns">
+    <button class="btn primary" id="resumeBtn">▶ RESUME</button>
+    <button class="btn" id="restartBtn">RESTART NIGHT</button>
+    <button class="btn" id="pauseMenuBtn">MAIN MENU</button>
   </div>
 </div>
 
@@ -500,13 +637,13 @@ function robotSVG(c, opts){
 }
 var CHARS = [
   { id:'max',    name:'MAX BOT',  color:'#c8402f', dark:'#7d2318', accent:'#ffd23e', hat:true,  grin:false, side:'left',
-    desc:'The mascot himself. Steady, patient, and always smiling. Comes down the WEST side.' },
+    desc:'The mascot himself. Steady and patient — freezes when you stare at his camera. Hunts the WEST door.' },
   { id:'pixel',  name:'PIXEL',    color:'#2f7fc8', dark:'#174a75', accent:'#7ce7ff', hat:false, grin:false, side:'left', antenna:true,
-    desc:'Arcade cabinet come to life. Twitchy and curious — also hunts the WEST door, often right behind Max Bot.' },
+    desc:'Arcade cabinet come to life. Erratic lunges, and he LOVES an audience — faster while your monitor is up. WEST door.' },
   { id:'rush',   name:'RUSH',     color:'#e08a1e', dark:'#8a5410', accent:'#ffe9a8', hat:false, grin:true, side:'right',
-    desc:'The racing-game speedster. Waits in the East Cove, then SPRINTS. The fastest thing in the building.' },
+    desc:'Peeks from the East Cove curtain in stages, then SPRINTS the EAST hall. Watching CAM 6 keeps him put. Bangs closed doors.' },
   { id:'shadow', name:'SHADOW MAX', color:'#3a3a46', dark:'#17171d', accent:'#ff3b30', hat:true, grin:true, side:'right', ears:false,
-    desc:'A scrapped prototype found in the parts room. Barely shows on camera. Stalks the EAST door in silence.' }
+    desc:'Scrapped prototype. Barely registers on camera and only moves while your monitor is DOWN. Whispers on the EAST side.' }
 ];
 CHARS.forEach(function(c){ c.svg = robotSVG(c); c.svgBig = robotSVG(c); });
 
@@ -528,407 +665,863 @@ var PATHS = {
 };
 var START = { max:0, pixel:0, rush:5, shadow:1 };
 
-/* AI levels per night [max, pixel, rush, shadow], 0-20 scale */
+var GOLDEN = { id:'golden', name:'GOLDEN MAX', color:'#c9a227', dark:'#7a5f0e', accent:'#fff3b0', hat:true, grin:true, side:'left' };
+GOLDEN.svg = robotSVG(GOLDEN);
+var ALL_CHARS = CHARS.concat([GOLDEN]);
+function charById(id){ for(var i=0;i<ALL_CHARS.length;i++) if(ALL_CHARS[i].id===id) return ALL_CHARS[i]; return CHARS[0]; }
+
 var AI_TABLE = {
   1:{max:2,  pixel:1,  rush:0,  shadow:0},
-  2:{max:4,  pixel:3,  rush:1,  shadow:2},
-  3:{max:6,  pixel:5,  rush:3,  shadow:4},
-  4:{max:8,  pixel:7,  rush:5,  shadow:6},
-  5:{max:11, pixel:10, rush:8,  shadow:9}
+  2:{max:4,  pixel:3,  rush:2,  shadow:2},
+  3:{max:6,  pixel:5,  rush:4,  shadow:5},
+  4:{max:8,  pixel:7,  rush:6,  shadow:7},
+  5:{max:11, pixel:10, rush:8,  shadow:9},
+  6:{max:14, pixel:13, rush:11, shadow:12}
 };
-var HOUR_MS = 14000; /* 84-second night */
+var HOUR_MS = 15000; /* 90-second night */
+var PAY = {1:60,2:85,3:110,4:150,5:250.50,6:400};
+var PHONE = {
+  1:["PHONE: Hey, welcome to Max's. Easy first night — Max Bot and Pixel wander the WEST side.","PHONE: Check the cameras, flash the WEST light, slam the door if you see someone. Watch your power.","PHONE: Doors eat battery. Don't just leave them shut, alright? See you at 6."],
+  2:["PHONE: Night two. Rush wakes up in the East Cove — CAM 6. If he's gone, EAST door, fast.","PHONE: And Shadow Max... the scrapped one. He barely shows on camera. Listen for whispers."],
+  3:["PHONE: They're faster tonight. Pixel LOVES the cameras — staring at Max slows him, but Pixel speeds up.","PHONE: Shadow only moves while your monitor is down. Balance it. You got this."],
+  4:["PHONE: Almost there. If something golden appears in your office... flip the cameras. Immediately.","PHONE: Don't stare at it. Don't. Just flip the monitor."],
+  5:["PHONE: Last night on the contract. They're all angry. Power is life — every second of door counts.","PHONE: Survive this and the paycheck is yours. Good luck, guard."],
+  6:["PHONE: You came back?! Nobody comes back for night six. ...Fine. No advice. Just survive."],
+  0:["PHONE: Custom settings? Your funeral. The crew is exactly as aggressive as you made them."]
+};
+
+/* ================= SAVE / AUTOSAVE ================= */
+var SAVE_KEY = 'fnam_save_v2';
+var save = null;
+function defaultSave(){
+  return { cleared:{}, stars:{}, bestPower:{},
+    stats:{started:0,survived:0,deaths:0,deathsBy:{},doorSlams:0,camChecks:0,blackouts:0,customWins:0,goldenSeen:0,goldenDismissed:0},
+    settings:{vol:0.8,muted:false,vibrate:true,reduceFlash:false,captions:true},
+    selectedNight:1, mid:null };
+}
+
+function num(v,lo,hi,dflt){ var n=Number(v); if(!isFinite(n)) return dflt||0; return Math.min(hi,Math.max(lo,n)); }
+function sanitizeSave(p){
+  var out=defaultSave(); if(!p||typeof p!=='object') return out;
+  [1,2,3,4,5,6].forEach(function(n){
+    if(p.cleared&&p.cleared[n]) out.cleared[n]=true;
+    if(p.stars&&p.stars[n]!==undefined) out.stars[n]=Math.round(num(p.stars[n],0,3,0));
+    if(p.bestPower&&p.bestPower[n]!==undefined) out.bestPower[n]=Math.round(num(p.bestPower[n],0,100,0));
+  });
+  if(p.stats&&typeof p.stats==='object'){
+    ['started','survived','deaths','doorSlams','camChecks','blackouts','customWins','goldenSeen','goldenDismissed']
+      .forEach(function(k){ out.stats[k]=Math.round(num(p.stats[k],0,999999,0)); });
+    if(p.stats.deathsBy&&typeof p.stats.deathsBy==='object')
+      ['max','pixel','rush','shadow','golden'].forEach(function(id){
+        if(p.stats.deathsBy[id]!==undefined) out.stats.deathsBy[id]=Math.round(num(p.stats.deathsBy[id],0,999999,0));
+      });
+  }
+  if(p.settings&&typeof p.settings==='object'){
+    out.settings.vol=num(p.settings.vol,0,1,0.8);
+    out.settings.muted=!!p.settings.muted; out.settings.vibrate=p.settings.vibrate!==false;
+    out.settings.reduceFlash=!!p.settings.reduceFlash; out.settings.captions=p.settings.captions!==false;
+  }
+  out.selectedNight=Math.round(num(p.selectedNight,1,6,1));
+  if(p.mid&&typeof p.mid==='object'){
+    var m=p.mid, chars={};
+    CHARS.forEach(function(c){
+      var r=(m.chars&&m.chars[c.id])||{};
+      chars[c.id]={ pos:Math.round(num(r.pos,0,PATHS[c.id].length-1,0)),
+        cooldown:num(r.cooldown,0,60,0), atDoorT:num(r.atDoorT,0,10000,0) };
+    });
+    var custom=null;
+    if(m.customAI&&typeof m.customAI==='object'){ custom={};
+      CHARS.forEach(function(c){ custom[c.id]=Math.round(num(m.customAI[c.id],0,20,0)); }); }
+    out.mid={ night:Math.round(num(m.night,0,6,1)), customAI:custom,
+      hour:Math.round(num(m.hour,0,5,0)), hourT:num(m.hourT,0,HOUR_MS,0),
+      power:num(m.power,0,100,100), doorL:!!m.doorL, doorR:!!m.doorR,
+      cam:Math.round(num(m.cam,0,5,0)), chars:chars,
+      rushStage:Math.round(num(m.rushStage,0,3,0)), blackout:!!m.blackout, ts:num(m.ts,0,9e15,0) };
+  }
+  return out;
+}
+function loadSave(){
+  save = defaultSave();
+  try{
+    var raw = localStorage.getItem(SAVE_KEY);
+    if(raw) save = sanitizeSave(JSON.parse(raw));
+  }catch(e){}
+}
+function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){} }
+loadSave();
+var cleared = save.cleared;
+var selectedNight = save.selectedNight;
 
 /* ================= STATE ================= */
 var S = null;
-function freshState(night){
+function freshState(night, customAI){
   var st = {
-    night:night, hour:0, hourT:0, power:100, over:false, won:false,
+    night:night, customAI:customAI||null, hour:0, hourT:0, power:100,
+    over:false, won:false, paused:false,
     doorL:false, doorR:false, lightL:false, lightR:false,
-    camsOpen:false, cam:0, blackout:false, blackoutT:0,
-    chars:{}, tickAcc:0, staticT:0
+    camsOpen:false, cam:0, blackout:false, blackoutT:0, blackoutLimit:9000, blackoutHappened:false,
+    chars:{}, tickAcc:0, saveT:0, rushStage:0, rushSprintT:-1,
+    golden:{active:false,t:0}, phoneIdx:0, phoneT:0, warned:{},
+    heartT:0, scratchT:0, musicT:0, musicIdx:0, clankT:8+Math.random()*10,
+    nightStats:{doorSlams:0,camChecks:0}
   };
+  var baseCd = {max:3,pixel:5,rush:7,shadow:9};
   CHARS.forEach(function(c){
-    st.chars[c.id] = { pos: PATHS[c.id].indexOf(START[c.id]), atDoorT:0, runWarned:false, cooldown: 2+Math.random()*3 };
+    st.chars[c.id] = { pos: PATHS[c.id].indexOf(START[c.id]), atDoorT:0, cooldown: baseCd[c.id]+Math.random()*3, revealed:false, graceUsed:false };
   });
   return st;
 }
+function aiLevels(){ return S.customAI || AI_TABLE[S.night] || AI_TABLE[1]; }
+function serializeMid(){
+  if(!S || S.over) return null;
+  var chars={}; CHARS.forEach(function(c){ var s=S.chars[c.id]; chars[c.id]={pos:s.pos,cooldown:s.cooldown,atDoorT:s.atDoorT}; });
+  return { night:S.night, customAI:S.customAI, hour:S.hour, hourT:S.hourT, power:S.power,
+    doorL:S.doorL, doorR:S.doorR, cam:S.cam, chars:chars, rushStage:S.rushStage,
+    blackout:S.blackout, ts:Date.now() };
+}
+function autosave(){ if(S && !S.over){ save.mid = serializeMid(); } persist(); }
 
 /* ================= AUDIO ================= */
-var AC=null, muted=false;
-function ac(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC && AC.state==='suspended') AC.resume(); return AC; }
-function beep(freq, dur, type, vol, slideTo){
-  if(muted) return; var ctx=ac(); if(!ctx) return;
+var AC=null, master=null, noiseBuf=null;
+function ac(){
+  if(!AC){ try{
+    AC = new (window.AudioContext||window.webkitAudioContext)();
+    master = AC.createGain(); master.gain.value = save.settings.muted?0:save.settings.vol;
+    master.connect(AC.destination);
+    var len = AC.sampleRate*2; noiseBuf = AC.createBuffer(1,len,AC.sampleRate);
+    var d = noiseBuf.getChannelData(0); for(var i=0;i<len;i++) d[i]=Math.random()*2-1;
+  }catch(e){} }
+  if(AC && AC.state==='suspended') AC.resume();
+  return AC;
+}
+function applyVolume(){ if(master) master.gain.value = save.settings.muted?0:save.settings.vol; }
+function panNode(pan){
+  if(!AC || !AC.createStereoPanner || !pan) return master;
+  var p = AC.createStereoPanner(); p.pan.value = Math.max(-1,Math.min(1,pan)); p.connect(master); return p;
+}
+function tone(freq,dur,type,vol,slideTo,pan,delay){
+  if(save.settings.muted) return; var ctx=ac(); if(!ctx) return;
+  var t = ctx.currentTime + (delay||0);
   var o=ctx.createOscillator(), g=ctx.createGain();
-  o.type=type||'square'; o.frequency.setValueAtTime(freq, ctx.currentTime);
-  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime+dur);
-  g.gain.setValueAtTime(vol||0.06, ctx.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+dur);
-  o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+dur);
+  o.type=type||'square'; o.frequency.setValueAtTime(freq,t);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo),t+dur);
+  g.gain.setValueAtTime(vol||0.06,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(panNode(pan)); o.start(t); o.stop(t+dur+0.02);
 }
-function sndClick(){ beep(660, .05, 'square', .04); }
-function sndDoor(){ beep(140, .18, 'sawtooth', .09, 70); }
-function sndLight(){ beep(1200, .04, 'sine', .03); }
-function sndCam(){ beep(880, .06, 'square', .035, 990); }
-function sndStatic(){ if(muted) return; var ctx=ac(); if(!ctx) return;
-  var len=ctx.sampleRate*0.25, buf=ctx.createBuffer(1,len,ctx.sampleRate), d=buf.getChannelData(0);
-  for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*0.5;
-  var src=ctx.createBufferSource(); src.buffer=buf;
-  var g=ctx.createGain(); g.gain.setValueAtTime(.12,ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.25);
-  var f=ctx.createBiquadFilter(); f.type='highpass'; f.frequency.value=900;
-  src.connect(f); f.connect(g); g.connect(ctx.destination); src.start();
+function noise(dur,vol,filterType,freq,pan,delay,q){
+  if(save.settings.muted) return; var ctx=ac(); if(!ctx||!noiseBuf) return;
+  var t = ctx.currentTime + (delay||0);
+  var src=ctx.createBufferSource(); src.buffer=noiseBuf; src.loop=true;
+  src.playbackRate.value = 0.7+Math.random()*0.6;
+  var f=ctx.createBiquadFilter(); f.type=filterType||'bandpass'; f.frequency.value=freq||1000; f.Q.value=q||0.8;
+  var g=ctx.createGain(); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  src.connect(f); f.connect(g); g.connect(panNode(pan)); src.start(t); src.stop(t+dur+0.02);
 }
+function buzz(pat){ if(save.settings.vibrate && navigator.vibrate){ try{ navigator.vibrate(pat); }catch(e){} } }
+function sndClick(){ tone(660,.05,'square',.035); }
+function sndDoorClose(pan){ noise(.22,.20,'lowpass',420,pan); tone(96,.26,'sine',.22,48,pan); noise(.1,.08,'highpass',2400,pan,.01); tone(210,.12,'square',.05,90,pan); }
+function sndDoorOpen(pan){ tone(320,.18,'sawtooth',.035,540,pan); noise(.16,.05,'bandpass',900,pan); }
+function sndLight(){ tone(1250,.04,'sine',.025); noise(.05,.02,'highpass',4000); }
+function sndCamFlip(){ noise(.16,.10,'bandpass',1400); tone(760,.07,'square',.03,980); }
+function sndStatic(vol){ noise(.28,vol||.10,'highpass',1100); }
+function sndFootstep(pan,vol){ noise(.09,vol,'lowpass',300,pan); tone(64,.1,'sine',vol*0.9,40,pan); }
+function sndScratch(pan){ noise(.35,.07,'bandpass',2600,pan,0,6); noise(.28,.05,'bandpass',1900,pan,.12,6); }
+function sndWhisper(pan){ noise(.7,.055,'bandpass',1500,pan,0,4); noise(.5,.04,'bandpass',2300,pan,.25,5); }
+function sndHeartbeat(){ tone(58,.13,'sine',.20,42); tone(52,.11,'sine',.14,40,0,.17); }
+function sndSting(pan){ tone(1180,.28,'sawtooth',.06,880,pan); tone(1244,.28,'sawtooth',.05,932,pan); noise(.2,.05,'highpass',3000,pan); }
+function sndBang(pan){ noise(.3,.26,'lowpass',380,pan); tone(72,.4,'sine',.30,38,pan); noise(.14,.10,'bandpass',700,pan,.02); }
+function sndClank(pan){ tone(420+Math.random()*500,.35,'triangle',.035,300,pan); noise(.12,.03,'bandpass',1800,pan); }
+function sndAlarm(){ tone(980,.3,'square',.06,620); tone(980,.3,'square',.06,620,0,.36); }
+function sndPowerDown(){ tone(220,1.4,'sawtooth',.09,36); noise(1.1,.06,'lowpass',600); }
 function sndScream(){
-  if(muted) return; var ctx=ac(); if(!ctx) return;
-  [0, .12, .24].forEach(function(off, i){
-    var o=ctx.createOscillator(), g=ctx.createGain();
-    o.type='sawtooth'; var t=ctx.currentTime+off;
-    o.frequency.setValueAtTime(300+i*160, t);
-    o.frequency.exponentialRampToValueAtTime(1400+i*220, t+.16);
-    o.frequency.exponentialRampToValueAtTime(180, t+.5);
-    g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t+.55);
-    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+.6);
+  noise(.9,.30,'bandpass',1100,0,0,1.2); noise(.7,.22,'highpass',1800);
+  [0,.1,.2].forEach(function(off,i){
+    tone(280+i*170,.55,'sawtooth',.17,1500+i*240,0,off);
+    tone(1400+i*200,.4,'sawtooth',.10,170,0,off+.16);
   });
-  sndStatic();
+  tone(55,.9,'sine',.30,30);
 }
-function sndWin(){ [523,659,784,1046].forEach(function(f,i){ setTimeout(function(){ beep(f,.22,'triangle',.08); }, i*130); }); }
-function sndAlarm(){ beep(980,.3,'square',.07, 620); }
+function sndWin(){ [523,659,784,1046,1318].forEach(function(f,i){ tone(f,.3,'triangle',.085,null,0,i*0.13); }); noise(.8,.05,'highpass',5000,0,.5); }
+var MUSIC_BOX=[1046,784,880,1046,1318,1046,880,784,659,784,880,1046];
+function sndMusicNote(i){ tone(MUSIC_BOX[i%MUSIC_BOX.length],.7,'sine',.075); tone(MUSIC_BOX[i%MUSIC_BOX.length]*2,.35,'sine',.02); }
+/* ambient fan + fluorescent hum */
+var ambNodes=null;
+function startAmbient(){
+  stopAmbient(); if(save.settings.muted) return; var ctx=ac(); if(!ctx||!noiseBuf) return;
+  var src=ctx.createBufferSource(); src.buffer=noiseBuf; src.loop=true; src.playbackRate.value=0.32;
+  var f=ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=380;
+  var g=ctx.createGain(); g.gain.value=0.028;
+  src.connect(f); f.connect(g); g.connect(master); src.start();
+  var o=ctx.createOscillator(); o.type='sawtooth'; o.frequency.value=119;
+  var g2=ctx.createGain(); g2.gain.value=0.0035; o.connect(g2); g2.connect(master); o.start();
+  ambNodes={src:src,o:o,g:g};
+}
+function stopAmbient(){ if(ambNodes){ try{ambNodes.src.stop(); ambNodes.o.stop();}catch(e){} ambNodes=null; } }
+/* door-light buzz loops */
+var lightNodes={};
+function setLightBuzz(key,on){
+  if(on && !save.settings.muted && ac()){
+    if(lightNodes[key]) return;
+    var o=AC.createOscillator(); o.type='sawtooth'; o.frequency.value=93;
+    var g=AC.createGain(); g.gain.value=0.012;
+    var p=panNode(key==='lightL'?-0.7:0.7);
+    o.connect(g); g.connect(p); o.start(); lightNodes[key]={o:o};
+  } else if(lightNodes[key]){ try{lightNodes[key].o.stop();}catch(e){} delete lightNodes[key]; }
+}
+function stopAllBuzz(){ setLightBuzz('lightL',false); setLightBuzz('lightR',false); }
 
 /* ================= DOM ================= */
 function $(id){ return document.getElementById(id); }
-var els = {};
+var els={};
 ['menu','game','nightPick','castList','startBtn','startNightNum','nightVal','clockVal','powerPct','powerFill','usage',
- 'muteBtn','quitBtn','doorL','doorR','figL','figR','blackout','deskMon','camView','camScene','camName','camEmpty',
+ 'muteBtn','quitBtn','pauseBtn','fsBtn','doorL','doorR','figL','figR','eyesL','eyesR','blackout','deskMon','camView','camScene','camName','camEmpty',
  'staticLayer','camBar','btnCam','camState','btnDoorL','btnDoorR','btnLightL','btnLightR','scare','scareFig','scareWho','camTimestamp',
- 'gameOver','overText','overStats','retryBtn','overMenuBtn','nightWin','winText','nextNightBtn','winMenuBtn',
- 'allWin','againBtn','allMenuBtn','toast','viewport'].forEach(function(id){ els[id]=$(id); });
+ 'gameOver','overText','overStats','retryBtn','overMenuBtn','nightWin','winText','winStars','nextNightBtn','winMenuBtn',
+ 'allWin','allTitle','allText','payAmt','payTo','againBtn','allMenuBtn','night6Btn','toast','viewport','officeView','caption','goldenFig',
+ 'continueCard','continueText','continueBtn','discardBtn','customSliders','customStart','preset10','preset20','presetRand',
+ 'volSlider','setSound','setVibrate','setFlash','setCaptions','statsGrid','saveCode','copyCode','importCode',
+ 'pauseOl','resumeBtn','restartBtn','pauseMenuBtn','dust'].forEach(function(id){ els[id]=$(id); });
 
-var selectedNight = 1;
-var cleared = {}; /* in-memory only */
-var raf=null, lastTs=0;
+var raf=null, lastTs=0, wakeLock=null;
+function requestWake(){ try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){ wakeLock=w; }).catch(function(){}); }catch(e){} }
+function releaseWake(){ if(wakeLock){ try{wakeLock.release();}catch(e){} wakeLock=null; } }
 
-/* cast list */
 els.castList.innerHTML = CHARS.map(function(c){
   return '<div class="c"><div style="width:58px;flex:0 0 auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.7)) brightness(.95) contrast(1.1)">'+c.svg+'</div><div><div class="nm" style="color:'+c.accent+'">'+c.name+'</div><div class="ds">'+c.desc+'</div></div></div>';
 }).join('');
+/* dust motes */
+(function(){ var h=''; for(var i=0;i<20;i++){ h+='<span class="mote" style="left:'+(Math.random()*96)+'%;top:'+(Math.random()*80)+'%;animation-duration:'+(7+Math.random()*9)+'s;animation-delay:-'+(Math.random()*8)+'s"></span>'; } els.dust.innerHTML=h; })();
 
-/* night picker */
+function starsText(n){ var s=save.stars[n]||0; return s? '★'.repeat(s)+'☆'.repeat(3-s) : ''; }
 function renderNights(){
-  els.nightPick.innerHTML = [1,2,3,4,5].map(function(n){
-    var cls = 'night-btn' + (n===selectedNight?' sel':'') + (cleared[n]?' done':'');
-    return '<button class="'+cls+'" data-night="'+n+'">NIGHT '+n+'<small>'+(cleared[n]?'CLEARED':'12AM–6AM')+'</small></button>';
+  els.nightPick.innerHTML = [1,2,3,4,5,6].map(function(n){
+    var cls='night-btn'+(n===selectedNight?' sel':'')+(cleared[n]?' done':'');
+    var sub = n===6 ? 'NIGHTMARE' : (cleared[n]?'CLEARED':'12AM–6AM');
+    return '<button class="'+cls+'" data-night="'+n+'" aria-pressed="'+(n===selectedNight)+'">NIGHT '+n+'<small>'+sub+(starsText(n)?' · '+starsText(n):'')+'</small></button>';
   }).join('');
   els.startNightNum.textContent = selectedNight;
   Array.prototype.forEach.call(els.nightPick.querySelectorAll('button'), function(b){
-    b.addEventListener('click', function(){ selectedNight = parseInt(b.getAttribute('data-night'),10); sndClick(); renderNights(); });
+    b.addEventListener('click', function(){ selectedNight=parseInt(b.getAttribute('data-night'),10); save.selectedNight=selectedNight; persist(); sndClick(); renderNights(); });
   });
 }
-renderNights();
-
-var toastTimer=null;
-function toast(msg, ms){
-  els.toast.textContent = msg; els.toast.classList.add('on');
-  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ els.toast.classList.remove('on'); }, ms||2600);
+function renderContinue(){
+  var m=save.mid;
+  if(m && !S){
+    els.continueCard.style.display='block';
+    els.continueText.textContent = (m.night===0?'Custom night':('Night '+m.night))+' · '+hourLabel(m.hour)+' · '+Math.max(0,Math.round(m.power))+'% power — autosaved where you left off.';
+  } else els.continueCard.style.display='none';
 }
+function renderStats(){
+  var st=save.stats;
+  var best='—'; [1,2,3,4,5,6].forEach(function(n){ if(save.bestPower[n]!==undefined) best=Math.max(best==='—'?0:best, save.bestPower[n]); });
+  var items=[['NIGHTS SURVIVED',st.survived],['DEATHS',st.deaths],['BEST POWER LEFT',best==='—'?'—':best+'%'],
+    ['DOOR SLAMS',st.doorSlams],['CAMERA CHECKS',st.camChecks],['BLACKOUTS',st.blackouts],
+    ['CUSTOM WINS',st.customWins],['GOLDEN MAX SEEN',st.goldenSeen],['NIGHTS STARTED',st.started]];
+  els.statsGrid.innerHTML = items.map(function(it){ return '<div class="stat"><span class="sv">'+(typeof it[1]==='number'?it[1]:String(it[1]).replace(/[^0-9%—-]/g,''))+'</span><span class="sl">'+it[0]+'</span></div>'; }).join('');
+}
+var toastTimer=null;
+function toast(msg,ms){ els.toast.textContent=msg; els.toast.classList.add('on'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ els.toast.classList.remove('on'); },ms||2800); }
+var captionTimer=null;
+function caption(msg,ms){
+  if(!save.settings.captions) return;
+  els.caption.textContent=msg; els.caption.classList.add('on');
+  clearTimeout(captionTimer); captionTimer=setTimeout(function(){ els.caption.classList.remove('on'); },ms||2600);
+}
+function hourLabel(h){ return h===0?'12 AM':(h>=6?'6 AM':h+' AM'); }
 
 /* ================= GAME FLOW ================= */
-function show(id){
-  ['menu','game'].forEach(function(s){ els[s].classList.toggle('on', s===id); });
-}
-function startNight(n){
-  S = freshState(n);
-  els.nightVal.textContent = n;
-  els.gameOver.classList.remove('on'); els.nightWin.classList.remove('on'); els.allWin.classList.remove('on'); els.scare.classList.remove('on');
-  show('game');
-  setCam(0); renderCams(); syncControls(); updateHUD();
-  toast('NIGHT '+n+' — survive until 6 AM. Good luck, guard.', 3200);
-  beep(440,.15,'triangle',.06); setTimeout(function(){ beep(440,.15,'triangle',.06); }, 220);
-  lastTs = performance.now();
+function show(id){ ['menu','game'].forEach(function(s){ els[s].classList.toggle('on',s===id); }); }
+function hideOverlays(){ [els.gameOver,els.nightWin,els.allWin,els.scare,els.pauseOl].forEach(function(o){ o.classList.remove('on'); }); }
+function startNight(night, customAI, restore){
+  ac();
+  S = freshState(night, customAI);
+  if(restore){
+    S.hour=restore.hour||0; S.hourT=restore.hourT||0; S.power=restore.power;
+    S.doorL=!!restore.doorL; S.doorR=!!restore.doorR; S.cam=restore.cam||0;
+    S.rushStage=restore.rushStage||0;
+    CHARS.forEach(function(c){ var r=restore.chars&&restore.chars[c.id]; if(r){ S.chars[c.id].pos=r.pos; S.chars[c.id].cooldown=r.cooldown||0; S.chars[c.id].atDoorT=r.atDoorT||0; } });
+    if(restore.blackout || S.power<=0){ S.power=0; }
+  } else {
+    save.stats.started++; save.mid=null; persist();
+  }
+  hideOverlays(); show('game');
+  els.nightVal.textContent = night===0?'CUSTOM':night;
+  els.blackout.classList.remove('on'); els.goldenFig.classList.remove('on');
+  els.camView.classList.remove('on'); els.camBar.classList.remove('on');
+  hudCache={}; doorFigCache=''; camBarCache='';
+  setCam(S.cam); syncControls(); updateHUD(); renderDoorFigs();
+  if(S.power<=0) powerOut(true);
+  if(!S.blackout) startAmbient(); requestWake();
+  var label = night===0?'CUSTOM NIGHT':('NIGHT '+night+(night===6?' — NIGHTMARE':''));
+  toast(label+' — survive until 6 AM. Good luck, guard.',3200);
+  caption('[phone ringing…]',2200);
+  tone(880,.14,'triangle',.05); setTimeout(function(){ tone(880,.14,'triangle',.05); },230);
+  lastTs=performance.now();
   if(raf) cancelAnimationFrame(raf);
-  raf = requestAnimationFrame(loop);
+  raf=requestAnimationFrame(loop);
+  autosave();
 }
-function endLoop(){ if(raf) cancelAnimationFrame(raf); raf=null; }
-
+function endLoop(){ if(raf) cancelAnimationFrame(raf); raf=null; stopAmbient(); stopAllBuzz(); releaseWake(); }
+function cleanupToMenu(){
+  endLoop(); S=null; hideOverlays(); show('menu');
+  renderNights(); renderStats(); renderContinue();
+}
 function jumpscare(char, reason){
-  if(!S || S.over) return;
-  S.over = true; endLoop();
-  els.scareFig.innerHTML = char.svgBig;
-  els.scareWho.textContent = char.name + ' GOT YOU';
+  if(!S||S.over) return;
+  S.over=true;
+  save.stats.deaths++; save.stats.deathsBy[char.id]=(save.stats.deathsBy[char.id]||0)+1;
+  save.mid=null; persist();
+  endLoop(); syncControls();
+  els.scareFig.innerHTML=char.svg;
+  els.scareFig.className = save.settings.reduceFlash?'':'shake';
+  els.scareWho.textContent=char.name+' GOT YOU';
   els.scare.classList.add('on');
-  sndScream();
+  sndScream(); buzz([120,60,220]);
+  var night=S.night, hour=S.hour, power=S.power;
   setTimeout(function(){
     els.scare.classList.remove('on');
-    els.overText.textContent = reason || (char.name + ' slipped into the office.');
-    els.overStats.textContent = 'NIGHT '+S.night+' · REACHED ' + hourLabel(S.hour) + ' · POWER LEFT ' + Math.max(0,Math.round(S.power)) + '%';
+    els.overText.textContent=reason||(char.name+' slipped into the office.');
+    els.overStats.textContent=(night===0?'CUSTOM NIGHT':'NIGHT '+night)+' · REACHED '+hourLabel(hour)+' · POWER LEFT '+Math.max(0,Math.round(power))+'% · DEATHS TO '+char.name+': '+save.stats.deathsBy[char.id];
     els.gameOver.classList.add('on');
-  }, 1500);
+  }, save.settings.reduceFlash?900:1500);
 }
 function winNight(){
-  if(!S || S.over) return;
-  S.over = true; S.won = true; endLoop();
-  cleared[S.night] = true; renderNights();
-  sndWin();
-  if(S.night >= 5){ els.allWin.classList.add('on'); return; }
-  els.winText.textContent = 'Night '+S.night+' cleared. The crew powers down… but tomorrow they move faster.';
-  els.nextNightBtn.textContent = 'START NIGHT ' + (S.night+1) + ' →';
+  if(!S||S.over) return;
+  S.over=true; S.won=true;
+  var night=S.night, power=Math.max(0,Math.round(S.power));
+  save.stats.survived++; save.mid=null;
+  var stars=1+(power>=20?1:0)+((power>=40&&!S.blackoutHappened)?1:0);
+  if(night>=1){
+    cleared[night]=true;
+    if(stars>(save.stars[night]||0)) save.stars[night]=stars;
+    if(save.bestPower[night]===undefined||power>save.bestPower[night]) save.bestPower[night]=power;
+  } else save.stats.customWins++;
+  persist(); endLoop(); syncControls(); sndWin(); buzz([60,40,60,40,140]);
+  if(night===5||night===6){
+    els.allTitle.textContent = night===6?'NIGHTMARE SURVIVED':'YOU DID IT';
+    els.allText.textContent = night===6
+      ? 'Night six. The one nobody survives. Max Bot is filing a complaint about YOU.'
+      : 'Five nights. Every animatronic. One very tired security guard. Max\'s Arcade & Pizza owes you a paycheck — and hazard pay.';
+    els.payAmt.textContent='$'+(PAY[night]+power*0.25).toFixed(2);
+    els.payTo.textContent='PAY TO: Night Guard — '+(night===6?'NIGHT SIX':'FIVE NIGHTS')+' SURVIVED · '+power+'% POWER TO SPARE · '+'★'.repeat(stars);
+    els.night6Btn.style.display = night===5?'':'none';
+    els.allWin.classList.add('on'); return;
+  }
+  els.winText.textContent = night===0
+    ? 'Custom night cleared with '+power+'% power left. The crew bows to your settings.'
+    : 'Night '+night+' cleared with '+power+'% power left. The crew powers down… but tomorrow they move faster. Paycheck so far: $'+PAY[night].toFixed(2)+'.';
+  els.winStars.textContent='★'.repeat(stars)+'☆'.repeat(3-stars)+(stars<3?'  (finish with 20%+ / 40%+ power for more stars)':'  PERFECT SHIFT');
+  els.nextNightBtn.textContent = night===0?'PLAY CUSTOM AGAIN':'START NIGHT '+(night+1)+' →';
   els.nightWin.classList.add('on');
 }
-function hourLabel(h){ return h===0 ? '12 AM' : h + ' AM'; }
-
-function powerOut(){
-  S.blackout = true; S.blackoutT = 0;
-  S.doorL = false; S.doorR = false; S.lightL = false; S.lightR = false;
-  if(S.camsOpen) toggleCams(false);
+function powerOut(silent){
+  if(S.blackout) return;
+  S.blackout=true; S.blackoutHappened=true; S.blackoutT=0; S.blackoutLimit=7000+Math.random()*4500;
+  S.doorL=false; S.doorR=false; S.lightL=false; S.lightR=false;
+  if(S.camsOpen){ S.camsOpen=false; els.camView.classList.remove('on'); els.camBar.classList.remove('on'); }
   els.blackout.classList.add('on');
-  els.deskMon.innerHTML = 'POWER<br>FAILURE';
-  syncControls(); sndAlarm();
-  toast('POWER OUT — the doors are open and it is very, very dark…', 3400);
+  els.deskMon.innerHTML='POWER<br>FAILURE';
+  stopAmbient(); stopAllBuzz(); syncControls();
+  if(!silent){ sndPowerDown(); setTimeout(sndAlarm,900); save.stats.blackouts++; persist();
+    toast('POWER OUT — the doors are open and it is very, very dark…',3400);
+    caption('[power failure — music box playing somewhere]',3600); buzz([200,80,200]); }
 }
 
 /* ================= MAIN LOOP ================= */
 function loop(ts){
-  if(!S || S.over) return;
-  var dt = Math.min(100, ts - lastTs); lastTs = ts;
-  S.hourT += dt;
-  if(S.hourT >= HOUR_MS){
-    S.hourT = 0; S.hour++;
-    if(S.hour >= 6){ winNight(); return; }
-    beep(1180, .12, 'sine', .05);
-    if(S.night===1 && S.hour===3 && AI_TABLE[1].rush===0){ /* rush stays off night 1 */ }
+  if(!S||S.over) return;
+  var dt=Math.min(100,ts-lastTs); lastTs=ts;
+  if(S.paused){ raf=requestAnimationFrame(loop); return; }
+  S.hourT+=dt;
+  if(S.hourT>=HOUR_MS){
+    S.hourT=0; S.hour++;
+    if(S.hour>=6){ winNight(); return; }
+    tone(1180,.14,'sine',.05); caption('[clock chimes — '+hourLabel(S.hour)+']',2200);
+    if(S.hour===3) caption('[the building gets restless… they move faster now]',3000);
+    autosave();
   }
-  /* power */
+  /* phone intro */
+  var lines=PHONE[S.night]||PHONE[0];
+  if(S.phoneIdx<lines.length){
+    S.phoneT+=dt;
+    if(S.phoneT>2600 && (S.phoneIdx===0 || S.phoneT>7000)){ caption(lines[S.phoneIdx],6400); S.phoneIdx++; S.phoneT=0; }
+  }
+  /* power — doors are EXPENSIVE: holding both shut all night kills you */
   if(!S.blackout){
-    var usage = 1 + (S.doorL?1:0) + (S.doorR?1:0) + (S.lightL?1:0) + (S.lightR?1:0) + (S.camsOpen?1:0);
-    var drainPerSec = 0.16 + usage * 0.115;
-    S.power -= drainPerSec * (dt/1000);
-    if(S.power <= 0){ S.power = 0; powerOut(); }
+    var drain=0.26 + (S.doorL?0.58:0)+(S.doorR?0.58:0)+(S.lightL?0.16:0)+(S.lightR?0.16:0)+(S.camsOpen?0.20:0);
+    S.power-=drain*(dt/1000);
+    [30,15,5].forEach(function(th){
+      if(S.power<=th && !S.warned[th]){ S.warned[th]=true; sndAlarm(); toast('⚠ POWER AT '+th+'%',2400); caption('[low power warning]',2400); buzz(120); }
+    });
+    if(S.power<=0){ S.power=0; powerOut(); }
   } else {
-    S.blackoutT += dt;
-    if(S.blackoutT > 6000){
-      /* in the dark, whoever is closest gets you */
-      var killer = nearestChar();
-      jumpscare(killer, 'The power died at ' + hourLabel(S.hour) + '. In the dark, ' + killer.name + ' found you first.');
+    S.blackoutT+=dt; S.musicT+=dt;
+    if(S.musicT>560){ S.musicT=0; sndMusicNote(S.musicIdx++); }
+    if(S.blackoutT>S.blackoutLimit){
+      var killer=nearestChar();
+      jumpscare(killer,'The power died at '+hourLabel(S.hour)+'. In the dark, '+killer.name+' found you first.');
       return;
     }
   }
-  /* AI ticks */
-  S.tickAcc += dt;
-  if(S.tickAcc >= 1000){ S.tickAcc = 0; aiSecond(); }
-  /* door timers run continuously */
+  /* rush sprint through east hall */
+  if(S.rushSprintT>=0){
+    S.rushSprintT+=dt;
+    if(S.rushSprintT>950){ S.rushSprintT=-1; arriveAtDoor(charById('rush')); }
+  }
+  /* golden max */
+  if(S.golden.active){
+    S.golden.t+=dt;
+    if(S.golden.t>4500){ S.golden.active=false; els.goldenFig.classList.remove('on');
+      jumpscare(GOLDEN,'You stared at Golden Max too long. Flip the cameras next time — if there is a next time.'); return; }
+  }
+  S.tickAcc+=dt;
+  if(S.tickAcc>=1000){ S.tickAcc=0; aiSecond(); }
   doorLogic(dt);
+  /* heartbeat + scratching when someone waits at an open door */
+  var threatL=charAtDoor('left'), threatR=charAtDoor('right');
+  if((threatL&&!S.doorL)||(threatR&&!S.doorR)){
+    S.heartT+=dt; if(S.heartT>820){ S.heartT=0; sndHeartbeat(); }
+    S.scratchT+=dt; if(S.scratchT>1500){ S.scratchT=0; sndScratch(threatL&&!S.doorL?-0.8:0.8); }
+  }
+  S.clankT-=dt/1000;
+  if(S.clankT<=0){ S.clankT=9+Math.random()*14; if(!S.blackout){ sndClank(Math.random()*1.6-0.8); if(Math.random()<.5) caption('[distant metal clank]',1800); } }
+  S.saveT+=dt; if(S.saveT>2000){ S.saveT=0; autosave(); }
   updateHUD();
-  raf = requestAnimationFrame(loop);
+  raf=requestAnimationFrame(loop);
 }
 function nearestChar(){
-  var best=null, bestStep=99;
-  CHARS.forEach(function(c){
-    var st=S.chars[c.id]; var step = PATHS[c.id].length-1 - st.pos;
-    if(step < bestStep){ bestStep=step; best=c; }
-  });
-  return best || CHARS[0];
+  var best=CHARS[0],bestStep=99;
+  CHARS.forEach(function(c){ var step=PATHS[c.id].length-1-S.chars[c.id].pos; if(step<bestStep){bestStep=step;best=c;} });
+  return best;
 }
+function roomOf(c){ return PATHS[c.id][S.chars[c.id].pos]; }
 function aiSecond(){
-  var ai = AI_TABLE[S.night];
+  if(S.blackout) return;
+  var ai=aiLevels();
   CHARS.forEach(function(c){
-    var st = S.chars[c.id];
-    var lvl = ai[c.id];
+    var st=S.chars[c.id], lvl=ai[c.id]||0;
     if(lvl<=0) return;
     if(st.cooldown>0){ st.cooldown--; return; }
-    var path = PATHS[c.id];
-    var atDoor = st.pos >= path.length-1;
-    if(atDoor) return; /* handled by doorLogic */
-    var chance = lvl * 0.045 + (S.hour * 0.008);
-    if(Math.random() < chance){
-      st.pos++;
-      st.atDoorT = 0;
-      if(c.id==='rush' && st.pos===path.length-1){ onRushArrive(); }
-      if(S.camsOpen){ burstStatic(); }
-      if(Math.random()<.4) sndStatic();
+    var path=PATHS[c.id];
+    if(st.pos>=path.length-1) return; /* at door */
+    if(c.id==='rush' && S.rushSprintT>=0) return;
+    var chance, pan=c.side==='left'?-0.75:0.75;
+    if(c.id==='max'){
+      chance=lvl*0.032+S.hour*0.004;
+      if(S.camsOpen && S.cam===roomOf(c)) chance*=0.35; /* stared down */
+    } else if(c.id==='pixel'){
+      chance=lvl*0.036+S.hour*0.004;
+      chance*= S.camsOpen?1.45:0.7; /* loves an audience */
+    } else if(c.id==='shadow'){
+      if(S.camsOpen) return; /* only moves while monitor is down */
+      chance=lvl*0.040+S.hour*0.004;
+    } else if(c.id==='rush'){
+      if(S.camsOpen && S.cam===5) return; /* watching the cove keeps him put */
+      chance=lvl*0.030+S.hour*0.003;
     }
+    if(Math.random()>=chance) return;
+    /* --- move --- */
+    if(c.id==='rush'){
+      if(S.rushStage<3){
+        S.rushStage++;
+        caption('[curtain rustling — EAST COVE]',2000); noise(.3,.05,'bandpass',700,0.8);
+        if(S.camsOpen){ burstStatic(); renderCamFeed(); }
+        return;
+      }
+      /* SPRINT */
+      S.rushStage=0; st.pos=1; S.rushSprintT=0; st.revealed=false; st.graceUsed=false;
+      for(var i=0;i<5;i++) setTimeout((function(v){return function(){sndFootstep(0.85,v);};})(0.16+i*0.05), i*170);
+      caption('[RUNNING FOOTSTEPS — EAST HALL!]',2400); buzz([40,40,40,40,80]);
+      if(S.camsOpen){ burstStatic(); renderCamFeed(); }
+      return;
+    }
+    var before=roomOf(c);
+    st.pos++;
+    if(c.id==='pixel' && Math.random()<0.18 && st.pos<path.length-1) st.pos++; /* erratic lunge */
+    if(c.id==='pixel' && Math.random()<0.12 && st.pos>1) st.pos-=2; /* wanders off */
+    st.atDoorT=0; st.revealed=false; st.graceUsed=false;
+    var after=roomOf(c), prox=st.pos/(path.length-1);
+    if(c.id==='shadow'){ sndWhisper(pan); if(prox>=0.66) caption('[whispering — EAST side]',2200); }
+    else if(Math.random()<0.75) sndFootstep(pan,0.04+prox*0.11);
+    if(after===4) caption('[footsteps — WEST CORNER]',2200);
+    if(after===5 && c.id==='shadow') caption('[something in the EAST COVE…]',2200);
+    if(S.camsOpen){
+      if(S.cam===before||S.cam===after){ burstStatic(); sndStatic(.07); }
+      renderCamFeed(); renderCamBar();
+    }
+    if(st.pos>=path.length-1) arriveAtDoor(c);
   });
+  /* golden max — rare */
+  if(!S.golden.active && !S.camsOpen && (S.hour>=1||S.night>=4) && Math.random()<0.0045) spawnGolden();
 }
-function onRushArrive(){
-  toast('⚠ SOMETHING IS AT THE EAST DOOR', 1800);
-  els.viewport.classList.remove('warn-flash'); void els.viewport.offsetWidth; els.viewport.classList.add('warn-flash');
-  beep(220,.25,'sawtooth',.08,110);
+function arriveAtDoor(c){
+  var st=S.chars[c.id]; st.pos=PATHS[c.id].length-1; st.atDoorT=0; st.revealed=false; st.graceUsed=false;
+  var pan=c.side==='left'?-0.85:0.85;
+  sndScratch(pan);
+  caption(c.id==='rush'?'[SLAM against the EAST door frame!]':'[scratching at the '+(c.side==='left'?'WEST':'EAST')+' door]',2400);
+  buzz(70);
+  renderDoorFigs();
+  if(S.camsOpen) renderCamFeed();
+}
+function retreat(c,steps,cd){
+  var st=S.chars[c.id];
+  st.pos=Math.max(0,st.pos-steps); st.atDoorT=0; st.cooldown=cd; st.revealed=false; st.graceUsed=false;
+  if(c.id==='rush'){ st.pos=0; S.rushStage=0; }
+  renderDoorFigs(); if(S.camsOpen){ renderCamFeed(); renderCamBar(); }
 }
 function doorLogic(dt){
   CHARS.forEach(function(c){
-    var st = S.chars[c.id];
-    var path = PATHS[c.id];
-    if(st.pos < path.length-1) return; /* not at door */
-    var doorClosed = c.side==='left' ? S.doorL : S.doorR;
-    st.atDoorT += dt;
-    if(doorClosed){
-      if(st.atDoorT > 3800){
-        /* bonk — retreats */
-        st.pos = Math.max(0, st.pos - (2 + Math.floor(Math.random()*2)));
-        st.atDoorT = 0; st.cooldown = 3 + Math.random()*3;
-        beep(90,.2,'square',.07,60);
-        renderCams(); renderDoorFigs();
+    var st=S.chars[c.id], path=PATHS[c.id];
+    if(st.pos<path.length-1) return;
+    var closed=c.side==='left'?S.doorL:S.doorR;
+    var pan=c.side==='left'?-0.85:0.85;
+    st.atDoorT+=dt;
+    if(closed){
+      var need=c.id==='rush'?900:3000;
+      if(st.atDoorT>need){
+        if(c.id==='rush'){
+          var drain=1.5+S.night*0.6+Math.random()*2;
+          S.power=Math.max(0,S.power-drain);
+          sndBang(pan); buzz([90,40,90]);
+          caption('[RUSH bangs the EAST door — power -'+Math.round(drain)+'%]',2600);
+          els.viewport.classList.remove('warn-flash'); void els.viewport.offsetWidth; els.viewport.classList.add('warn-flash');
+          retreat(c,99,5+Math.random()*3);
+        } else {
+          sndBang(pan); caption('[banging on the '+(c.side==='left'?'WEST':'EAST')+' door — it gives up]',2400);
+          retreat(c, c.id==='pixel'?3:2, 4+Math.random()*4);
+        }
+        autosave();
       }
     } else {
-      var limit = c.id==='rush' ? 2600 : 4600;
-      if(st.atDoorT > limit){
+      var limit=c.id==='rush'?2400:(c.id==='shadow'?3800:4600);
+      if(st.atDoorT>limit){
         jumpscare(c, c.id==='rush'
           ? 'Rush sprinted straight through the open EAST door.'
-          : c.name + ' stood at the open ' + (c.side==='left'?'WEST':'EAST') + ' door — and you left it open.');
+          : c.name+' stood at the open '+(c.side==='left'?'WEST':'EAST')+' door — and you left it open.');
       }
     }
   });
   renderDoorFigs();
 }
+function spawnGolden(){
+  S.golden.active=true; S.golden.t=0;
+  save.stats.goldenSeen++; persist();
+  els.goldenFig.innerHTML=GOLDEN.svg;
+  els.goldenFig.classList.add('on');
+  sndWhisper(0); tone(1568,.8,'sine',.05,1175);
+  caption('[something golden is in the office — FLIP THE CAMERAS!]',3200);
+  buzz([60,40,60]);
+}
+function dismissGolden(){
+  if(!S||!S.golden.active) return;
+  S.golden.active=false; els.goldenFig.classList.remove('on');
+  save.stats.goldenDismissed++; persist();
+  sndStatic(.14); caption('[it\'s gone. it was never there.]',2200);
+}
+els.goldenFig.addEventListener('click', dismissGolden);
 
 /* ================= RENDER ================= */
+var hudCache={};
 function updateHUD(){
-  els.clockVal.textContent = hourLabel(S.hour);
-  if(els.camTimestamp) els.camTimestamp.innerHTML = hourLabel(S.hour).replace(' ',':00:00 ') + ' &nbsp;·&nbsp; NIGHT ' + S.night + ' &nbsp;·&nbsp; ' + ROOMS[S.cam].cam;
-  var p = Math.max(0, Math.round(S.power));
-  els.powerPct.textContent = p + '%';
-  els.powerFill.style.width = p + '%';
-  els.powerFill.className = p<=20 ? 'crit' : (p<=45 ? 'warn' : '');
-  els.powerFill.id = 'powerFill';
-  var usage = S.blackout ? 0 : 1 + (S.doorL?1:0)+(S.doorR?1:0)+(S.lightL?1:0)+(S.lightR?1:0)+(S.camsOpen?1:0);
-  var segs = els.usage.querySelectorAll('.seg');
-  for(var i=0;i<segs.length;i++) segs[i].classList.toggle('on', i<usage);
-  if(!S.blackout) els.deskMon.innerHTML = S.camsOpen ? 'MONITOR<br>ACTIVE' : 'SYS OK<br>ALL CAMS LIVE';
+  if(!S) return;
+  var clock=hourLabel(S.hour);
+  if(hudCache.clock!==clock){ hudCache.clock=clock; els.clockVal.textContent=clock; }
+  var p=Math.max(0,Math.round(S.power));
+  if(hudCache.p!==p){
+    hudCache.p=p;
+    els.powerPct.textContent=p+'%';
+    els.powerFill.style.width=p+'%';
+    els.powerFill.className=p<=20?'crit':(p<=45?'warn':'');
+  }
+  var usage=S.blackout?0:1+(S.doorL?1:0)+(S.doorR?1:0)+(S.lightL?1:0)+(S.lightR?1:0)+(S.camsOpen?1:0);
+  if(hudCache.usage!==usage){
+    hudCache.usage=usage;
+    var segs=els.usage.querySelectorAll('.seg');
+    for(var i=0;i<segs.length;i++) segs[i].classList.toggle('on',i<usage);
+  }
+  var mon=S.blackout?'POWER<br>FAILURE':(S.camsOpen?'MONITOR<br>ACTIVE':'SYS OK<br>ALL CAMS LIVE');
+  if(hudCache.mon!==mon){ hudCache.mon=mon; els.deskMon.innerHTML=mon; }
+  var frac=S.hourT/HOUR_MS, mm=Math.floor(frac*60), ss=Math.floor(frac*3600)%60;
+  var ts=clock.replace(' ',':'+(mm<10?'0':'')+mm+':'+(ss<10?'0':'')+ss+' ')+' &nbsp;·&nbsp; '+(S.night===0?'CUSTOM':'NIGHT '+S.night)+' &nbsp;·&nbsp; '+ROOMS[S.cam].cam;
+  if(hudCache.ts!==ts){ hudCache.ts=ts; els.camTimestamp.innerHTML=ts; }
 }
 function charAtDoor(side){
-  var found=null;
-  CHARS.forEach(function(c){
-    var st=S.chars[c.id];
-    if(c.side===side && st.pos >= PATHS[c.id].length-1) found=c;
-  });
+  if(!S) return null; var found=null;
+  CHARS.forEach(function(c){ if(c.side===side && S.chars[c.id].pos>=PATHS[c.id].length-1) found=c; });
   return found;
 }
+var doorFigCache='';
 function renderDoorFigs(){
-  var l = charAtDoor('left'), r = charAtDoor('right');
-  els.figL.innerHTML = l ? l.svg : '';
-  els.figR.innerHTML = r ? r.svg : '';
-  els.doorL.classList.toggle('lit', !!S.lightL && !S.blackout);
-  els.doorR.classList.toggle('lit', !!S.lightR && !S.blackout);
+  if(!S) return;
+  var l=charAtDoor('left'), r=charAtDoor('right');
+  var key=(l?l.id:'')+'|'+(r?r.id:'')+'|'+(S.lightL?1:0)+(S.lightR?1:0)+(S.blackout?1:0);
+  if(key===doorFigCache) return; doorFigCache=key;
+  els.figL.innerHTML=l?l.svg:''; els.figR.innerHTML=r?r.svg:'';
+  els.eyesL.classList.toggle('on',!!l&&!S.lightL&&!S.blackout);
+  els.eyesR.classList.toggle('on',!!r&&!S.lightR&&!S.blackout);
+  els.doorL.classList.toggle('lit',!!S.lightL&&!S.blackout);
+  els.doorR.classList.toggle('lit',!!S.lightR&&!S.blackout);
+  els.doorL.classList.toggle('threat',!!l); els.doorR.classList.toggle('threat',!!r);
 }
 function charsInRoom(roomIdx){
   var out=[];
-  CHARS.forEach(function(c){
-    var st=S.chars[c.id];
-    if(PATHS[c.id][st.pos]===roomIdx) out.push({c:c, st:st});
-  });
+  CHARS.forEach(function(c){ if(roomOf(c)===roomIdx) out.push({c:c,st:S.chars[c.id]}); });
   return out;
 }
+var DECOR=[
+ '<div class="decor stage"><i></i><i></i><i></i></div>',
+ '<div class="decor dining"><i class="tbl"></i><i class="tbl t2"></i><i class="tbl t3"></i></div>',
+ '<div class="decor hall"><i></i></div>',
+ '<div class="decor hall"><i></i></div>',
+ '<div class="decor corner"><i></i></div>',
+ '<div class="decor cove"><i></i><i class="cove-sign">OUT OF ORDER?</i></div>'
+];
 function setCam(i){
-  S.cam = i;
-  els.camName.textContent = ROOMS[i].cam + ' · ' + ROOMS[i].name;
-  renderCamFeed(); renderCamBar();
+  if(!S) return;
+  S.cam=i;
+  els.camName.textContent=ROOMS[i].cam+' · '+ROOMS[i].name;
+  renderCamFeed(); renderCamBar(); hudCache.ts=null; updateHUD();
 }
 function renderCamFeed(){
   if(!S) return;
-  var here = charsInRoom(S.cam);
-  els.camEmpty.style.display = here.length? 'none':'flex';
-  els.camScene.innerHTML = here.map(function(h, idx){
-    var cls = 'cam-fig';
-    if(h.st.pos===0) cls+=' far';
+  var here=charsInRoom(S.cam);
+  els.camEmpty.style.display=here.length?'none':'flex';
+  els.camScene.innerHTML=DECOR[S.cam]+here.map(function(h,idx){
+    var cls='cam-fig', style='';
+    if(S.cam===0) cls+=' far';
     if(S.cam===4||S.cam===5) cls+=' near';
-    /* Shadow Max barely registers on camera */
-    var op = h.c.id==='shadow' ? 'opacity:.45;' : '';
-    return '<div class="'+cls+'" style="'+op+' margin-bottom:'+(idx*6)+'px">'+h.c.svg+'</div>';
+    if(h.c.id==='shadow') style+='opacity:.38;';
+    if(h.c.id==='rush'&&S.cam===5&&S.rushSprintT<0){
+      var stg=S.rushStage;
+      style+='opacity:'+(0.35+stg*0.2)+';transform:translateX('+((3-stg)*-14)+'%) scale('+(0.78+stg*0.09)+');';
+    }
+    return '<div class="'+cls+'" style="'+style+'margin-bottom:'+(idx*6)+'px">'+h.c.svg+'</div>';
   }).join('');
 }
+var camBarCache='';
 function renderCamBar(){
-  els.camBar.innerHTML = ROOMS.map(function(r,i){
-    var threat = charsInRoom(i).length>0 && (i===4||i===5);
-    return '<button class="cam-btn'+(S.cam===i?' sel':'')+'" data-cam="'+i+'">'+r.cam+' · '+r.name+'<span class="dot'+(threat?' on':'')+'"></span></button>';
+  if(!S) return;
+  var key=S.cam+'';
+  if(key===camBarCache && els.camBar.children.length) return;
+  camBarCache=key;
+  els.camBar.innerHTML=ROOMS.map(function(r,i){
+    return '<button class="cam-btn'+(S.cam===i?' sel':'')+'" data-cam="'+i+'">'+r.cam+' · '+r.name+'</button>';
   }).join('');
-  Array.prototype.forEach.call(els.camBar.querySelectorAll('.cam-btn'), function(b){
-    b.addEventListener('click', function(){ sndCam(); burstStatic(); setCam(parseInt(b.getAttribute('data-cam'),10)); });
+  Array.prototype.forEach.call(els.camBar.querySelectorAll('.cam-btn'),function(b){
+    b.addEventListener('click',function(){ if(!S||S.paused) return; sndCamFlip(); burstStatic(); setCam(parseInt(b.getAttribute('data-cam'),10)); });
   });
 }
-function renderCams(){ renderCamFeed(); renderCamBar(); }
 var staticTO=null;
-function burstStatic(){
-  els.staticLayer.classList.add('burst');
-  clearTimeout(staticTO); staticTO=setTimeout(function(){ els.staticLayer.classList.remove('burst'); }, 260);
-}
+function burstStatic(){ els.staticLayer.classList.add('burst'); clearTimeout(staticTO); staticTO=setTimeout(function(){ els.staticLayer.classList.remove('burst'); },260); }
 
 /* ================= CONTROLS ================= */
 function syncControls(){
-  var dis = !S || S.blackout;
-  els.btnDoorL.classList.toggle('active', !!S.doorL);
-  els.btnDoorR.classList.toggle('active', !!S.doorR);
-  els.btnDoorL.querySelector('.s').textContent = 'WEST · ' + (S.doorL?'SHUT':'OPEN');
-  els.btnDoorR.querySelector('.s').textContent = 'EAST · ' + (S.doorR?'SHUT':'OPEN');
-  els.btnLightL.classList.toggle('active', !!S.lightL);
-  els.btnLightR.classList.toggle('active', !!S.lightR);
-  els.btnCam.classList.toggle('active', !!S.camsOpen);
-  els.camState.textContent = 'MONITOR · ' + (S.camsOpen?'UP':'DOWN');
-  els.doorL.classList.toggle('closed', !!S.doorL);
-  els.doorR.classList.toggle('closed', !!S.doorR);
-  [els.btnDoorL, els.btnDoorR, els.btnLightL, els.btnLightR, els.btnCam].forEach(function(b){ b.disabled = dis; });
-  renderDoorFigs(); updateHUD();
+  if(!S) return;
+  var dis=S.blackout||S.over;
+  els.btnDoorL.classList.toggle('active',!!S.doorL);
+  els.btnDoorR.classList.toggle('active',!!S.doorR);
+  els.btnDoorL.querySelector('.s').textContent='WEST · '+(S.doorL?'SHUT':'OPEN');
+  els.btnDoorR.querySelector('.s').textContent='EAST · '+(S.doorR?'SHUT':'OPEN');
+  els.btnDoorL.setAttribute('aria-pressed',!!S.doorL);
+  els.btnDoorR.setAttribute('aria-pressed',!!S.doorR);
+  els.btnLightL.classList.toggle('active',!!S.lightL);
+  els.btnLightR.classList.toggle('active',!!S.lightR);
+  els.btnCam.classList.toggle('active',!!S.camsOpen);
+  els.camState.textContent='MONITOR · '+(S.camsOpen?'UP':'DOWN');
+  els.doorL.classList.toggle('closed',!!S.doorL);
+  els.doorR.classList.toggle('closed',!!S.doorR);
+  [els.btnDoorL,els.btnDoorR,els.btnLightL,els.btnLightR,els.btnCam].forEach(function(b){ b.disabled=dis; });
+  doorFigCache=''; renderDoorFigs(); updateHUD();
+}
+function toggleDoor(side){
+  if(!S||S.blackout||S.over||S.paused) return;
+  var key=side==='left'?'doorL':'doorR', pan=side==='left'?-0.8:0.8;
+  S[key]=!S[key];
+  if(S[key]){ sndDoorClose(pan); buzz(35); S.nightStats.doorSlams++; save.stats.doorSlams++; }
+  else sndDoorOpen(pan);
+  /* one grace adjustment per arrival — no flicker exploit */
+  CHARS.forEach(function(c){
+    var st=S.chars[c.id];
+    if(c.side===side && st.pos>=PATHS[c.id].length-1 && !st.graceUsed){
+      st.graceUsed=true;
+      st.atDoorT=Math.min(st.atDoorT, S[key]?1200:1400);
+    }
+  });
+  persist(); syncControls(); autosave();
 }
 function toggleCams(force){
-  if(S.blackout) return;
-  S.camsOpen = typeof force==='boolean' ? force : !S.camsOpen;
-  els.camView.classList.toggle('on', S.camsOpen);
-  els.camBar.classList.toggle('on', S.camsOpen);
-  if(S.camsOpen){ burstStatic(); renderCams(); }
+  if(!S||S.blackout||S.over||S.paused) return;
+  if(S.golden.active) dismissGolden();
+  S.camsOpen=typeof force==='boolean'?force:!S.camsOpen;
+  els.camView.classList.toggle('on',S.camsOpen);
+  els.camBar.classList.toggle('on',S.camsOpen);
+  if(S.camsOpen){ S.nightStats.camChecks++; save.stats.camChecks++; persist(); burstStatic(); sndStatic(.08); renderCamFeed(); camBarCache=''; renderCamBar(); }
   syncControls();
 }
-els.btnDoorL.addEventListener('click', function(){ if(!S||S.blackout) return; S.doorL=!S.doorL; sndDoor(); syncControls(); });
-els.btnDoorR.addEventListener('click', function(){ if(!S||S.blackout) return; S.doorR=!S.doorR; sndDoor(); syncControls(); });
-els.btnCam.addEventListener('click', function(){ if(!S||S.blackout) return; sndCam(); toggleCams(); });
-function bindLight(btn, key){
-  function on(e){ e.preventDefault(); if(!S||S.blackout) return; if(!S[key]){ S[key]=true; sndLight(); syncControls(); } }
-  function off(){ if(!S) return; if(S[key]){ S[key]=false; syncControls(); } }
-  btn.addEventListener('pointerdown', on);
-  btn.addEventListener('pointerup', off);
-  btn.addEventListener('pointerleave', off);
-  btn.addEventListener('pointercancel', off);
-  btn.addEventListener('keydown', function(e){ if(e.key===' '||e.key==='Enter') on(e); });
-  btn.addEventListener('keyup', off);
+function setLight(key,on){
+  if(!S||S.blackout||S.over||S.paused) { if(!on&&S&&S[key]){S[key]=false;setLightBuzz(key,false);syncControls();} return; }
+  if(S[key]===on) return;
+  S[key]=on; setLightBuzz(key,on);
+  if(on){
+    sndLight();
+    var side=key==='lightL'?'left':'right', c=charAtDoor(side);
+    if(c && !S.chars[c.id].revealed){
+      S.chars[c.id].revealed=true;
+      sndSting(side==='left'?-0.85:0.85); buzz([80,40,80]);
+      caption('['+c.name+' IS AT THE '+(side==='left'?'WEST':'EAST')+' DOOR!]',2400);
+    }
+  }
+  syncControls();
 }
-bindLight(els.btnLightL, 'lightL');
-bindLight(els.btnLightR, 'lightR');
+els.btnDoorL.addEventListener('click',function(){ toggleDoor('left'); });
+els.btnDoorR.addEventListener('click',function(){ toggleDoor('right'); });
+els.btnCam.addEventListener('click',function(){ sndCamFlip(); toggleCams(); });
+function bindLight(btn,key){
+  btn.addEventListener('pointerdown',function(e){ e.preventDefault(); ac(); setLight(key,true); });
+  ['pointerup','pointerleave','pointercancel'].forEach(function(ev){ btn.addEventListener(ev,function(){ setLight(key,false); }); });
+  btn.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+}
+bindLight(els.btnLightL,'lightL');
+bindLight(els.btnLightR,'lightR');
+/* office look-around pan */
+els.viewport.addEventListener('pointermove',function(e){
+  if(!S||S.camsOpen||S.paused) return;
+  var r=els.viewport.getBoundingClientRect();
+  var x=(e.clientX-r.left)/r.width-0.5;
+  els.officeView.style.transform='translateX('+(-x*26)+'px) scale(1.045)';
+});
+els.viewport.addEventListener('pointerleave',function(){ els.officeView.style.transform=''; });
 
-els.muteBtn.addEventListener('click', function(){
-  muted = !muted; els.muteBtn.textContent = 'SOUND: ' + (muted?'OFF':'ON');
-  if(!muted) sndClick();
+function setPaused(on){
+  if(!S||S.over) return;
+  S.paused=on;
+  els.pauseOl.classList.toggle('on',on);
+  if(on){ setLight('lightL',false); setLight('lightR',false); autosave(); }
+  else { lastTs=performance.now(); ac(); }
+}
+els.pauseBtn.addEventListener('click',function(){ sndClick(); setPaused(true); });
+els.resumeBtn.addEventListener('click',function(){ sndClick(); setPaused(false); });
+els.restartBtn.addEventListener('click',function(){ var n=S?S.night:selectedNight, cu=S?S.customAI:null; startNight(n,cu); });
+els.pauseMenuBtn.addEventListener('click',function(){ autosave(); cleanupToMenu(); });
+els.quitBtn.addEventListener('click',function(){ if(S&&!S.over) autosave(); cleanupToMenu(); });
+els.fsBtn.addEventListener('click',function(){
+  sndClick();
+  try{
+    if(document.fullscreenElement) document.exitFullscreen();
+    else if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  }catch(e){}
 });
-els.quitBtn.addEventListener('click', function(){
-  endLoop(); S=null;
-  els.gameOver.classList.remove('on'); els.nightWin.classList.remove('on'); els.allWin.classList.remove('on');
-  show('menu');
+function syncMuteBtn(){ els.muteBtn.textContent='SOUND: '+(save.settings.muted?'OFF':'ON'); }
+els.muteBtn.addEventListener('click',function(){
+  save.settings.muted=!save.settings.muted; persist(); applyVolume(); syncMuteBtn(); syncSettingsUI();
+  if(save.settings.muted){ stopAmbient(); stopAllBuzz(); }
+  else { sndClick(); if(S&&!S.over&&!S.blackout) startAmbient(); }
+});
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){ if(S&&!S.over){ autosave(); if(!S.paused) setPaused(true); } }
+  else if(S&&!S.over) requestWake();
+});
+window.addEventListener('pagehide',function(){ if(S&&!S.over) autosave(); });
+document.addEventListener('keydown',function(e){
+  var tag=(e.target&&e.target.tagName)||'';
+  if(tag==='TEXTAREA'||tag==='INPUT') return;
+  if(!S||!els.game.classList.contains('on')) return;
+  var k=e.key.toLowerCase();
+  if(k===' '||k.indexOf('arrow')===0) e.preventDefault();
+  if(e.repeat) return;
+  if(k==='p'||k==='escape'){ setPaused(!S.paused); return; }
+  if(S.paused||S.over) return;
+  if(k==='a') toggleDoor('left');
+  else if(k==='d') toggleDoor('right');
+  else if(k==='q') setLight('lightL',true);
+  else if(k==='e') setLight('lightR',true);
+  else if(k==='c'){ sndCamFlip(); toggleCams(); }
+  else if(k==='m') els.muteBtn.click();
+  else if(S.camsOpen&&k>='1'&&k<='6'){ sndCamFlip(); burstStatic(); setCam(parseInt(k,10)-1); }
+});
+document.addEventListener('keyup',function(e){
+  if(!S) return; var k=e.key.toLowerCase();
+  if(k==='q') setLight('lightL',false);
+  if(k==='e') setLight('lightR',false);
 });
 
-/* keyboard: A/D doors, Q/E lights hold, C cams, 1-6 cams */
-document.addEventListener('keydown', function(e){
-  if(!S || S.over || els.game.classList.contains('on')===false) return;
-  var k = e.key.toLowerCase();
-  if(k==='a'){ S.doorL=!S.doorL; sndDoor(); syncControls(); }
-  if(k==='d'){ S.doorR=!S.doorR; sndDoor(); syncControls(); }
-  if(k==='c'){ sndCam(); toggleCams(); }
-  if(S.camsOpen && k>='1' && k<='6'){ setCam(parseInt(k,10)-1); sndCam(); }
+/* ================= MENU: custom / settings / save code ================= */
+var customAI={max:8,pixel:8,rush:8,shadow:8};
+function renderCustom(){
+  els.customSliders.innerHTML=CHARS.map(function(c){
+    return '<label class="slider-row"><span class="slider-name" style="color:'+c.accent+'">'+c.name+'</span>'
+      +'<input type="range" min="0" max="20" step="1" value="'+customAI[c.id]+'" data-char="'+c.id+'" aria-label="'+c.name+' aggression">'
+      +'<span class="slider-val" id="cv-'+c.id+'">'+customAI[c.id]+'</span></label>';
+  }).join('');
+  Array.prototype.forEach.call(els.customSliders.querySelectorAll('input'),function(inp){
+    inp.addEventListener('input',function(){
+      customAI[inp.getAttribute('data-char')]=parseInt(inp.value,10);
+      $('cv-'+inp.getAttribute('data-char')).textContent=inp.value;
+    });
+  });
+}
+function setPreset(v){
+  CHARS.forEach(function(c){ customAI[c.id]= typeof v==='function'?v():v; });
+  renderCustom(); sndClick();
+}
+els.preset10.addEventListener('click',function(){ setPreset(10); });
+els.preset20.addEventListener('click',function(){ setPreset(20); toast('MAX MODE — all 20. Good luck. You will need it.',3000); });
+els.presetRand.addEventListener('click',function(){ setPreset(function(){ return Math.floor(Math.random()*21); }); });
+els.customStart.addEventListener('click',function(){ startNight(0,JSON.parse(JSON.stringify(customAI))); });
+
+function syncSettingsUI(){
+  els.volSlider.value=Math.round(save.settings.vol*100);
+  els.setSound.checked=!save.settings.muted;
+  els.setVibrate.checked=!!save.settings.vibrate;
+  els.setFlash.checked=!!save.settings.reduceFlash;
+  els.setCaptions.checked=!!save.settings.captions;
+  document.body.classList.toggle('reduce-flash',!!save.settings.reduceFlash);
+}
+els.volSlider.addEventListener('input',function(){ save.settings.vol=els.volSlider.value/100; persist(); applyVolume(); });
+els.volSlider.addEventListener('change',function(){ sndClick(); });
+els.setSound.addEventListener('change',function(){ save.settings.muted=!els.setSound.checked; persist(); applyVolume(); syncMuteBtn(); });
+els.setVibrate.addEventListener('change',function(){ save.settings.vibrate=els.setVibrate.checked; persist(); if(save.settings.vibrate) buzz(50); });
+els.setFlash.addEventListener('change',function(){ save.settings.reduceFlash=els.setFlash.checked; persist(); syncSettingsUI(); });
+els.setCaptions.addEventListener('change',function(){ save.settings.captions=els.setCaptions.checked; persist(); });
+
+els.copyCode.addEventListener('click',function(){
+  var code='';
+  try{ code=btoa(unescape(encodeURIComponent(JSON.stringify(save)))); }catch(e){}
+  els.saveCode.value=code; els.saveCode.select();
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(function(){ toast('Save code copied — paste it anywhere to restore progress.',3200); },function(){ toast('Save code is in the box — copy it manually.',3200); });
+  else toast('Save code is in the box — copy it manually.',3200);
 });
-document.addEventListener('keyup', function(e){
-  if(!S) return;
-  var k=e.key.toLowerCase();
-  if(k==='q' && S.lightL){ S.lightL=false; syncControls(); }
-  if(k==='e' && S.lightR){ S.lightR=false; syncControls(); }
-});
-document.addEventListener('keydown', function(e){
-  if(!S || S.over) return;
-  var k=e.key.toLowerCase();
-  if(k==='q' && !S.lightL && !S.blackout){ S.lightL=true; sndLight(); syncControls(); }
-  if(k==='e' && !S.lightR && !S.blackout){ S.lightR=true; sndLight(); syncControls(); }
+els.importCode.addEventListener('click',function(){
+  try{
+    var p=JSON.parse(decodeURIComponent(escape(atob(els.saveCode.value.trim()))));
+    if(!p||typeof p!=='object'||!p.stats) throw new Error('bad');
+    save=sanitizeSave(p);
+    cleared=save.cleared; selectedNight=save.selectedNight;
+    persist(); applyVolume(); syncMuteBtn(); syncSettingsUI(); renderNights(); renderStats(); renderContinue();
+    toast('Save restored — welcome back, guard.',3200); sndWin();
+  }catch(e){ toast('That save code did not work — check you pasted the whole thing.',3400); sndAlarm(); }
 });
 
 /* menu / overlay buttons */
-els.startBtn.addEventListener('click', function(){ ac(); startNight(selectedNight); });
-els.retryBtn.addEventListener('click', function(){ els.gameOver.classList.remove('on'); startNight(S?S.night:selectedNight); });
-els.overMenuBtn.addEventListener('click', function(){ els.gameOver.classList.remove('on'); show('menu'); });
-els.nextNightBtn.addEventListener('click', function(){ var n=(S?S.night:1)+1; els.nightWin.classList.remove('on'); startNight(n); });
-els.winMenuBtn.addEventListener('click', function(){ els.nightWin.classList.remove('on'); show('menu'); });
-els.againBtn.addEventListener('click', function(){ els.allWin.classList.remove('on'); selectedNight=1; renderNights(); startNight(1); });
-els.allMenuBtn.addEventListener('click', function(){ els.allWin.classList.remove('on'); show('menu'); });
+els.startBtn.addEventListener('click',function(){ startNight(selectedNight); });
+els.continueBtn.addEventListener('click',function(){
+  var m=save.mid; if(!m) return;
+  startNight(m.night,m.customAI||null,m);
+});
+els.discardBtn.addEventListener('click',function(){ save.mid=null; persist(); renderContinue(); sndClick(); toast('Autosave discarded. Fresh shift it is.',2600); });
+els.retryBtn.addEventListener('click',function(){ startNight(S?S.night:selectedNight, S?S.customAI:null); });
+els.overMenuBtn.addEventListener('click',cleanupToMenu);
+els.nextNightBtn.addEventListener('click',function(){
+  if(S&&S.night===0) startNight(0,S.customAI);
+  else startNight(Math.min(6,(S?S.night:1)+1));
+});
+els.winMenuBtn.addEventListener('click',cleanupToMenu);
+els.againBtn.addEventListener('click',function(){ selectedNight=1; save.selectedNight=1; persist(); startNight(1); });
+els.night6Btn.addEventListener('click',function(){ startNight(6); });
+els.allMenuBtn.addEventListener('click',cleanupToMenu);
+
+/* init */
+renderNights(); renderCustom(); renderStats(); renderContinue(); syncSettingsUI(); syncMuteBtn();
 })();
 </script>
 </body>
