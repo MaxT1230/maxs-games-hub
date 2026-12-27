@@ -2,33 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<!-- max-app-mode v1 -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#07070c">
-<style id="max-app-mode-css">
-html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-canvas,button,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-input,textarea,select{font-size:max(16px,1em)!important}
-button,[role="button"],input[type="button"],input[type="submit"]{min-height:48px!important;min-width:48px!important;box-sizing:border-box}
-</style>
-<script id="max-app-mode-js">
-(function(){if(window.__maxAppMode)return;window.__maxAppMode=1;
-var lastTap=0,fsTried=false;
-['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
-document.addEventListener('dblclick',function(e){if(!e.target.closest('input,textarea,select'))e.preventDefault();},{passive:false});
-document.addEventListener('touchend',function(e){var now=Date.now();var t=e.target;
-var interactive=t.closest&&t.closest('input,textarea,select,button,a,[role="button"],canvas');
-if(!interactive&&now-lastTap<350&&e.cancelable)e.preventDefault();lastTap=now;},{passive:false});
-document.addEventListener('click',function(e){if(fsTried)return;var b=e.target.closest&&e.target.closest('button,a,[role="button"]');
-if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))return;fsTried=true;
-try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
-})();
-</script>
-
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070812">
 <link rel="icon" href="data:,">
 <title>Max Pinball</title>
 <style>
@@ -64,20 +43,21 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   .flipBtn small{display:block;font-size:11px;letter-spacing:.22em;color:#bcd4ff;margin-top:1px}
   .flipBtn.on{background:linear-gradient(180deg,rgba(255,190,40,.85),rgba(220,110,10,.8));border-color:#ffe45e;box-shadow:0 0 30px rgba(255,180,40,.8)}
   #midBtns{display:flex;flex-direction:column;gap:7px;align-items:center}
-  #launchBtn{width:min(25vw,132px);height:58px;border-radius:18px;border:2px solid rgba(255,228,94,.8);
+  #launchBtn{width:min(25vw,132px);height:64px;border-radius:18px;border:2px solid rgba(255,228,94,.8);
     background:linear-gradient(180deg,rgba(255,170,20,.75),rgba(200,80,0,.75));color:#fff;
     font-size:15px;font-weight:900;letter-spacing:.06em;cursor:pointer;box-shadow:0 0 22px rgba(255,160,30,.55)}
   #launchBtn small{display:block;font-size:10px;font-weight:700;color:#fff3c4}
-  .miniBtn{width:min(25vw,132px);height:38px;border-radius:13px;border:1.5px solid rgba(140,220,255,.7);
+  .miniBtn{width:min(25vw,132px);height:46px;border-radius:13px;border:1.5px solid rgba(140,220,255,.7);
     background:rgba(10,30,60,.72);color:#dff3ff;font-size:12.5px;font-weight:900;letter-spacing:.05em;cursor:pointer}
   .miniBtn.ready{background:linear-gradient(180deg,rgba(55,224,139,.85),rgba(10,140,80,.85));color:#04240f;border-color:#a7ffd2}
   #powerWrap{width:min(25vw,132px);height:10px;border-radius:6px;background:rgba(255,255,255,.16);overflow:hidden;border:1px solid rgba(255,255,255,.35)}
   #powerBar{height:100%;width:0%;background:linear-gradient(90deg,#37e08b,#ffe45e,#ff4d4d)}
-  .iconBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 86px);z-index:8;width:44px;height:44px;
+  .iconBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 86px);z-index:8;width:52px;height:52px;
     border-radius:50%;border:1px solid rgba(140,190,255,.5);background:rgba(10,12,34,.6);
     color:#fff;font-size:18px;cursor:pointer;backdrop-filter:blur(4px)}
   #pauseBtn{right:12px}#soundBtn{left:12px}
-  #camBtn{left:12px;top:calc(env(safe-area-inset-top,0px) + 138px);font-size:16px}
+  #camBtn{left:12px;top:calc(env(safe-area-inset-top,0px) + 146px);font-size:16px}
+  #fsBtn{left:12px;top:calc(env(safe-area-inset-top,0px) + 206px);font-size:17px}
   .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
     padding:14px;background:radial-gradient(ellipse at 50% 35%,rgba(20,30,90,.5),rgba(4,5,18,.86) 78%)}
   .card{max-width:540px;width:100%;text-align:center;padding:20px 20px 18px;border-radius:26px;
@@ -127,10 +107,35 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
     .stat{min-width:70px;padding:4px 10px 5px}#scoreStat{min-width:120px}
     #mission{font-size:12px;margin-top:4px}
     .iconBtn{top:calc(env(safe-area-inset-top,0px) + 64px);width:40px;height:40px}
-    #camBtn{top:calc(env(safe-area-inset-top,0px) + 110px)}
+    #camBtn{top:calc(env(safe-area-inset-top,0px) + 116px)}
+    #fsBtn{top:calc(env(safe-area-inset-top,0px) + 168px)}
     .card{padding:14px 18px 12px}.bigBtn{margin-top:10px;padding:12px}
   }
 </style>
+<!-- max-app-mode v1 -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#07070c">
+<style id="max-app-mode-css">
+html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+canvas,button,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input,textarea,select{font-size:max(16px,1em)!important}
+button,[role="button"],input[type="button"],input[type="submit"]{min-height:48px!important;min-width:48px!important;box-sizing:border-box}
+</style>
+<script id="max-app-mode-js">
+(function(){if(window.__maxAppMode)return;window.__maxAppMode=1;
+var lastTap=0,fsTried=false;
+['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
+document.addEventListener('dblclick',function(e){if(!e.target.closest('input,textarea,select'))e.preventDefault();},{passive:false});
+document.addEventListener('touchend',function(e){var now=Date.now();var t=e.target;
+var interactive=t.closest&&t.closest('input,textarea,select,button,a,[role="button"],canvas');
+if(!interactive&&now-lastTap<350&&e.cancelable)e.preventDefault();lastTap=now;},{passive:false});
+document.addEventListener('click',function(e){if(fsTried)return;var b=e.target.closest&&e.target.closest('button,a,[role="button"]');
+if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))return;fsTried=true;
+try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
+})();
+</script>
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -147,6 +152,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
 
 <button class="iconBtn hidden" id="soundBtn" aria-label="Sound on or off">🔊</button>
 <button class="iconBtn hidden" id="camBtn" aria-label="Camera angle">🎥</button>
+<button class="iconBtn hidden" id="fsBtn" aria-label="Fullscreen">⛶</button>
 <button class="iconBtn hidden" id="pauseBtn" aria-label="Pause">⏸</button>
 
 <div id="controls" class="hidden">
@@ -165,6 +171,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
     <h1>MAX <span class="gold">PINBALL</span></h1>
     <p class="tag" id="menuTag">5 tables · multiball · phased bosses · power-ups</p>
     <button class="bigBtn" id="startBtn">▶&nbsp; PLAY</button>
+    <button class="bigBtn altBtn hidden" id="continueBtn">⏵&nbsp; CONTINUE</button>
     <div class="secLab">TABLE</div>
     <div class="chips" id="tableChips"></div>
     <div class="secLab">MODE</div>
@@ -186,12 +193,13 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
         <div>👹 Clear missions to face the table boss — <b>3 phases</b>, timed jackpots.</div>
         <div>⚡ Earn <b>POWER</b> charges from ramps &amp; lanes. <b>NUDGE</b> saves drains — 4 quick nudges = TILT.</div>
         <div>🎥 Camera button cycles Classic / Close / Top. Slow-mo kicks in on a near-drain.</div>
+        <div>💾 Everything autosaves — refresh and hit <b>CONTINUE</b> to resume mid-game.</div>
       </div>
     </details>
     <details>
       <summary>Challenge a Friend &amp; save code</summary>
       <div class="how">
-        <div>Paste a friend's <b>Beat My Score</b> code, or your <b>career save code</b> from a past session. Progress lives in the code — copy yours after a game to keep it.</div>
+        <div>Paste a friend's <b>Beat My Score</b> code, or your <b>career save code</b> from a past session. Progress and your current game autosave on this device — the code is a backup for another device.</div>
       </div>
       <div class="codeRow"><input id="codeIn" placeholder="Paste code here" autocomplete="off"><button id="codeBtn">LOAD</button></div>
       <div class="codeRow"><input id="saveOut" readonly placeholder="Your career save code"><button id="saveBtn">COPY</button></div>
@@ -202,6 +210,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
       <div class="slRow"><label>🎵 Music</label><input type="range" id="musicVol" min="0" max="100" value="55"><span class="pct" id="musicPct">55%</span></div>
       <div class="slRow"><label>🔔 Effects</label><input type="range" id="sfxVol" min="0" max="100" value="85"><span class="pct" id="sfxPct">85%</span></div>
       <div class="slRow"><label>📣 Callouts</label><input type="checkbox" id="calloutTgl" checked style="width:22px;height:22px;accent-color:#ffb300"><span style="font-weight:600;color:#9db8ff">“MULTIBALL!” voice</span></div>
+      <div class="slRow"><label>📳 Vibration</label><input type="checkbox" id="vibTgl" checked style="width:22px;height:22px;accent-color:#ffb300"><span style="font-weight:600;color:#9db8ff">jackpots, drains &amp; tilt</span></div>
     </details>
   </div>
 </div>
@@ -500,7 +509,12 @@ function tone(f,dur,type,v,slide,music){
   osc(type||"sine",f,slide||0,0,dur,v||0.16,music?0.15:0.12,music,
       type==="sawtooth"?2400:0);
 }
+var vibrateOn=true;
 function sfx(n,a,pan){
+  if(vibrateOn&&navigator.vibrate){
+    var vib={drain:90,tilt:[120,60,120],jackpot:[40,40,90],boss:110,extra:[60,40,70],multiball:[50,40,50],fanfare:[50,40,90],nudge:25}[n];
+    if(vib)try{navigator.vibrate(vib)}catch(e){}
+  }
   if(muted||!audio())return;
   var i;
   /* stereo position: explicit pan, else derived from the object that made the sound */
@@ -1268,7 +1282,7 @@ function gameOver(){
   }
   $("challengeOut").value=encodeCode("MAXPIN",{score:final,table:T().id,name:"Max"});
   $("over").classList.remove("hidden");sfx("gameover");
-  refreshCareerUI();
+  savedRun=null;refreshCareerUI();updateContinueBtn();persist();
 }
 
 /* ================= game flow ================= */
@@ -1280,22 +1294,24 @@ function newGame(){
   S.extra=false;S.mult=1;S.bumperHits=0;S.ramps=0;S.multiballs=0;
   S.spelled=false;S.jackpot=false;S.boss=false;S.litTarget=-1;S.extraAwarded=false;S.paused=false;
   S.powerCharges=1;S.shield=false;S.magnetUntil=0;S.wideUntil=0;S.slowUntil=0;S.extraFlipUntil=0;S.dailyHit=false;
+  S.saveUntil=0;S.tiltUntil=0;S.nudges=0;S.shake=0;launch.charging=false;launch.power=0;savedRun=null;
   targets.forEach(function(t){t.down=false;});lanes.forEach(function(l){l.lit=false;});
   spawnBall(4.6,8.35,0,0,true);
   $("menu").classList.add("hidden");$("over").classList.add("hidden");$("paused").classList.add("hidden");
   $("hud").classList.remove("hidden");$("controls").classList.remove("hidden");
-  $("pauseBtn").classList.remove("hidden");$("soundBtn").classList.remove("hidden");$("camBtn").classList.remove("hidden");
-  updateHUD();sfx("start");
+  $("pauseBtn").classList.remove("hidden");$("soundBtn").classList.remove("hidden");$("camBtn").classList.remove("hidden");$("fsBtn").classList.remove("hidden");
+  updateHUD();sfx("start");requestWake();persist();
   toast(sel.mode==="2p"?"PLAYER 1":T().name.toUpperCase(),
     sel.mode==="daily"?"⭐ Daily: "+dailyGoal().label():"Hold LAUNCH, release to shoot");
 }
 function toMenu(){
+  if(S.mode==="play")savedRun=captureRun();
   S.mode="menu";S.paused=false;S.boss=false;
   S.balls.slice().forEach(removeBall);spawnBall(4.6,8.35,0,0,true);
   $("menu").classList.remove("hidden");$("over").classList.add("hidden");$("paused").classList.add("hidden");
   $("hud").classList.add("hidden");$("controls").classList.add("hidden");
-  $("pauseBtn").classList.add("hidden");$("soundBtn").classList.add("hidden");$("camBtn").classList.add("hidden");
-  buildChips();refreshCareerUI();
+  $("pauseBtn").classList.add("hidden");$("soundBtn").classList.add("hidden");$("camBtn").classList.add("hidden");$("fsBtn").classList.add("hidden");
+  buildChips();refreshCareerUI();updateContinueBtn();persist();
 }
 function launchBall(){
   var b=S.balls.filter(function(o){return o.state==="ready"})[0];
@@ -1364,22 +1380,33 @@ function nudge(){
     toast("TILT!","Flippers dead for 3 seconds");sfx("tilt");callout("Tilt!");}
   setTimeout(function(){S.nudges=Math.max(0,S.nudges-1)},4000);
 }
+var pauseStarted=0;
 function togglePause(){
   if(S.mode!=="play")return;
-  S.paused=!S.paused;$("paused").classList.toggle("hidden",!S.paused);sfx("pause",S.paused?1:0);
+  S.paused=!S.paused;
+  if(S.paused){pauseStarted=performance.now();setFlip("L",false);setFlip("R",false);launch.charging=false;persist();}
+  else if(pauseStarted){
+    var shift=performance.now()-pauseStarted;pauseStarted=0;
+    ["bossUntil","litChangeAt","saveUntil","magnetUntil","wideUntil","slowUntil","extraFlipUntil","tiltUntil"]
+      .forEach(function(k){if(S[k]>0)S[k]+=shift;});
+    requestWake();
+  }
+  $("paused").classList.toggle("hidden",!S.paused);sfx("pause",S.paused?1:0);
 }
 function toggleMute(){muted=!muted;$("soundBtn").textContent=muted?"🔇":"🔊";applyVol();
   if(muted&&window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}}
 function cycleCam(){camMode=(camMode+1)%3;toast("🎥 "+camNames[camMode]+" camera","");sfx("ui");}
-$("startBtn").addEventListener("click",function(){audio();newGame();});
-$("againBtn").addEventListener("click",function(){audio();newGame();});
+$("startBtn").addEventListener("click",function(){audio();goFullscreen();newGame();});
+$("continueBtn").addEventListener("click",function(){audio();goFullscreen();continueGame();});
+$("againBtn").addEventListener("click",function(){audio();goFullscreen();newGame();});
 $("menuBtn").addEventListener("click",toMenu);
 $("quitBtn").addEventListener("click",toMenu);
 $("resumeBtn").addEventListener("click",togglePause);
 $("restartBtn").addEventListener("click",function(){S.paused=false;newGame();});
 $("pauseBtn").addEventListener("click",togglePause);
-$("soundBtn").addEventListener("click",function(){audio();toggleMute();});
-$("camBtn").addEventListener("click",function(){audio();cycleCam();});
+$("soundBtn").addEventListener("click",function(){audio();toggleMute();persist();});
+$("camBtn").addEventListener("click",function(){audio();cycleCam();persist();});
+$("fsBtn").addEventListener("click",function(){audio();goFullscreen();});
 
 /* ================= menu chips / codes / sound UI ================= */
 function chipBtn(label,sub,selected,fn){
@@ -1461,8 +1488,10 @@ function syncVol(){
 }
 bindVol("musicVol","musicPct","music");bindVol("musicVol2","musicPct2","music");
 bindVol("sfxVol","sfxPct","sfx");bindVol("sfxVol2","sfxPct2","sfx");
-$("calloutTgl").addEventListener("change",function(){callouts=$("calloutTgl").checked;
+$("calloutTgl").addEventListener("change",function(){callouts=$("calloutTgl").checked;persist();
   if(callouts){audio();callout("Callouts on!");}});
+$("vibTgl").addEventListener("change",function(){vibrateOn=$("vibTgl").checked;persist();
+  if(vibrateOn&&navigator.vibrate)try{navigator.vibrate(30)}catch(e){}});
 
 /* ================= share score card ================= */
 $("shareBtn").addEventListener("click",function(){
@@ -1584,7 +1613,8 @@ function frame(now){
       tr.geometry.attributes.position.needsUpdate=true;
       tr.visible=b.state!=="ready"&&sel.trail!=="off";
       if(sel.trail==="gold")tr.material.color.setHex(0xffd23e);
-      else if(sel.trail==="rainbow")tr.material.color.setHSL((now/900)%1,0.9,0.6);}
+      else if(sel.trail==="rainbow")tr.material.color.setHSL((now/900)%1,0.9,0.6);
+      else tr.material.color.setHex((SKINS.filter(function(x){return x.id===sel.skin})[0]||SKINS[0]).trail);}
   });
   bumperMeshes.forEach(function(bm,idx){
     bm.flash=Math.max(0,bm.flash-rawDt*5);
@@ -1603,11 +1633,136 @@ function frame(now){
   bossLight.intensity=S.boss?1.5+Math.sin(now/140)*0.7:Math.max(0,bossLight.intensity-rawDt*3);
   renderer.render(scene,camera);
 }
+
+/* ================= autosave + app mode ================= */
+var savedRun=null,STORE_KEY="maxpinball.v1";
+function num(v,d){v=Number(v);return isFinite(v)?v:d;}
+function captureRun(){
+  if(S.mode!=="play")return savedRun;
+  var now=(S.paused&&pauseStarted)?pauseStarted:performance.now();
+  return {sel:{table:sel.table,mode:sel.mode,skin:sel.skin,power:sel.power,trail:sel.trail},
+    score:S.score,scores:S.scores.slice(),player:S.player,ballNum:S.ballNum,
+    ballsPlayed:S.ballsPlayed.slice(),extra:S.extra,mult:S.mult,
+    bumperHits:S.bumperHits,ramps:S.ramps,spelled:S.spelled,jackpot:S.jackpot,
+    multiballs:S.multiballs,boss:S.boss,bossPhase:S.bossPhase,bossHits:S.bossHits,
+    bossNeed:S.bossNeed,bossLeft:S.boss?Math.max(5000,S.bossUntil-now):0,litTarget:S.litTarget,
+    extraAwarded:S.extraAwarded,powerCharges:S.powerCharges,shield:S.shield,dailyHit:S.dailyHit,
+    saveLeft:Math.max(0,S.saveUntil-now),magnetLeft:Math.max(0,S.magnetUntil-now),
+    wideLeft:Math.max(0,S.wideUntil-now),slowLeft:0,extraFlipLeft:Math.max(0,S.extraFlipUntil-now),
+    targets:targets.map(function(t){return !!t.down}),lanes:lanes.map(function(l){return !!l.lit}),
+    balls:S.balls.map(function(b){return{x:b.x,z:b.z,vx:b.vx,vz:b.vz,state:b.state,rampT:b.rampT};}),
+    challenge:S.challenge};
+}
+function persist(){
+  try{
+    if(S.mode==="play")savedRun=captureRun();
+    localStorage.setItem(STORE_KEY,JSON.stringify({career:career,sel:sel,vol:vol,
+      muted:muted,callouts:callouts,vibrateOn:vibrateOn,camMode:camMode,run:savedRun}));
+  }catch(e){}
+  updateContinueBtn();
+}
+function updateContinueBtn(){
+  var b=$("continueBtn");if(!b)return;
+  var show=!!(savedRun&&S.mode!=="play");
+  b.classList.toggle("hidden",!show);
+  if(show)b.innerHTML="⏵&nbsp; CONTINUE · "+fmt(savedRun.sel&&savedRun.sel.mode==="2p"?Math.max(savedRun.scores[0],savedRun.scores[1]):savedRun.score)+" pts";
+}
+function loadSave(){
+  var d=null;try{d=JSON.parse(localStorage.getItem(STORE_KEY)||"null");}catch(e){}
+  if(!d)return;
+  if(d.career)["xp","games","multiballs","bosses","ramps","best","streak"].forEach(function(k){
+    career[k]=Math.max(0,Math.min(1e12,Math.floor(num(d.career[k],0))));});
+  if(d.career){career.lastDaily=typeof d.career.lastDaily==="string"?d.career.lastDaily:"";
+    career.dailyDone=typeof d.career.dailyDone==="string"?d.career.dailyDone:"";}
+  if(d.sel){
+    sel.table=Math.max(0,Math.min(TABLES.length-1,Math.floor(num(d.sel.table,0))));
+    if(["solo","daily","2p"].indexOf(d.sel.mode)>=0)sel.mode=d.sel.mode;
+    if(SKINS.some(function(x){return x.id===d.sel.skin}))sel.skin=d.sel.skin;
+    if(POWERS.some(function(x){return x.id===d.sel.power}))sel.power=d.sel.power;
+    if(TRAILS.some(function(x){return x.id===d.sel.trail}))sel.trail=d.sel.trail;
+  }
+  if(d.vol){vol.music=Math.max(0,Math.min(1,num(d.vol.music,0.55)));
+    vol.sfx=Math.max(0,Math.min(1,num(d.vol.sfx,0.85)));}
+  muted=!!d.muted;callouts=d.callouts!==false;vibrateOn=d.vibrateOn!==false;
+  camMode=Math.max(0,Math.min(2,Math.floor(num(d.camMode,0))));
+  savedRun=(d.run&&d.run.balls)?d.run:null;
+}
+function continueGame(){
+  if(!savedRun){newGame();return;}
+  var r=savedRun,now=performance.now();
+  if(r.sel){sel.table=Math.max(0,Math.min(TABLES.length-1,Math.floor(num(r.sel.table,0))));
+    if(["solo","daily","2p"].indexOf(r.sel.mode)>=0)sel.mode=r.sel.mode;
+    if(SKINS.some(function(x){return x.id===r.sel.skin}))sel.skin=r.sel.skin;
+    if(POWERS.some(function(x){return x.id===r.sel.power}))sel.power=r.sel.power;
+    if(TRAILS.some(function(x){return x.id===r.sel.trail}))sel.trail=r.sel.trail;}
+  S.gameTable=sel.table;applyTable();
+  S.balls.slice().forEach(removeBall);
+  S.mode="play";S.score=num(r.score,0);S.scores=[num(r.scores&&r.scores[0],0),num(r.scores&&r.scores[1],0)];
+  S.player=r.player?1:0;S.ballNum=(r.ballNum==="E")?"E":Math.max(1,Math.min(3,Math.floor(num(r.ballNum,1))));
+  S.ballsPlayed=[Math.floor(num(r.ballsPlayed&&r.ballsPlayed[0],0)),Math.floor(num(r.ballsPlayed&&r.ballsPlayed[1],0))];
+  S.extra=!!r.extra;S.mult=Math.max(1,Math.min(5,Math.floor(num(r.mult,1))));
+  S.bumperHits=Math.floor(num(r.bumperHits,0));S.ramps=Math.floor(num(r.ramps,0));
+  S.spelled=!!r.spelled;S.jackpot=!!r.jackpot;S.multiballs=Math.floor(num(r.multiballs,0));
+  S.boss=!!r.boss;S.bossPhase=Math.floor(num(r.bossPhase,0));S.bossHits=Math.floor(num(r.bossHits,0));
+  S.bossNeed=Math.floor(num(r.bossNeed,3));S.bossUntil=now+num(r.bossLeft,30000);
+  S.litTarget=Math.floor(num(r.litTarget,-1));S.litChangeAt=now+6000;
+  S.extraAwarded=!!r.extraAwarded;S.powerCharges=Math.max(0,Math.floor(num(r.powerCharges,1)));
+  S.shield=!!r.shield;S.dailyHit=!!r.dailyHit;S.challenge=r.challenge||null;
+  S.saveUntil=now+num(r.saveLeft,0);S.magnetUntil=now+num(r.magnetLeft,0);
+  S.wideUntil=now+num(r.wideLeft,0);S.slowUntil=0;S.extraFlipUntil=now+num(r.extraFlipLeft,0);
+  S.tiltUntil=0;S.nudges=0;S.shake=0;
+  targets.forEach(function(t,i){t.down=!!(r.targets&&r.targets[i]);});
+  lanes.forEach(function(l,i){l.lit=!!(r.lanes&&r.lanes[i]);});
+  (r.balls||[]).slice(0,3).forEach(function(sb){
+    var b=spawnBall(num(sb.x,4.6),num(sb.z,8.35),num(sb.vx,0),num(sb.vz,0),sb.state==="ready");
+    if(sb.state==="ramp"){b.state="ramp";b.rampT=Math.max(0,Math.min(0.95,num(sb.rampT,0)));}
+  });
+  if(!S.balls.length)spawnBall(4.6,8.35,0,0,true);
+  $("menu").classList.add("hidden");$("over").classList.add("hidden");
+  $("hud").classList.remove("hidden");$("controls").classList.remove("hidden");
+  $("pauseBtn").classList.remove("hidden");$("soundBtn").classList.remove("hidden");
+  $("camBtn").classList.remove("hidden");$("fsBtn").classList.remove("hidden");
+  S.paused=false;updateHUD();requestWake();
+  toast("⏵ CONTINUED","Ball "+S.ballNum+" · "+fmt(sel.mode==="2p"?S.scores[S.player]:S.score)+" pts");
+  /* freeze briefly so a mid-flight ball doesn't drain before you're ready */
+  togglePause();
+}
+var wakeLock=null;
+function requestWake(){
+  try{if(navigator.wakeLock&&navigator.wakeLock.request)
+    navigator.wakeLock.request("screen").then(function(w){wakeLock=w;},function(){});}catch(e){}
+}
+function goFullscreen(){
+  try{var el=document.documentElement;
+    if(!document.fullscreenElement&&el.requestFullscreen){
+      var pr=el.requestFullscreen();if(pr&&pr.catch)pr.catch(function(){});}}catch(e){}
+  requestWake();
+}
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){if(S.mode==="play"&&!S.paused)togglePause();persist();}
+  else if(S.mode==="play")requestWake();
+});
+window.addEventListener("pagehide",persist);
+window.addEventListener("blur",function(){setFlip("L",false);setFlip("R",false);});
+document.addEventListener("gesturestart",function(e){e.preventDefault();});
+document.addEventListener("dblclick",function(e){e.preventDefault();});
+document.addEventListener("touchmove",function(e){
+  if(!(e.target.closest&&e.target.closest(".card")))e.preventDefault();
+},{passive:false});
+document.addEventListener("contextmenu",function(e){
+  if(!(e.target.closest&&e.target.closest("input")))e.preventDefault();});
+setInterval(function(){if(S.mode==="play"&&!S.paused)persist();},2000);
+
+loadSave();
 initGL();
 applyTable();
 buildChips();
 refreshCareerUI();
+syncVol();
+$("calloutTgl").checked=callouts;$("vibTgl").checked=vibrateOn;
+$("soundBtn").textContent=muted?"🔇":"🔊";
 spawnBall(4.6,8.35,0,0,true);
+updateContinueBtn();
 requestAnimationFrame(frame);
 })();
 </script>
