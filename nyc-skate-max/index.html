@@ -50,7 +50,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   #objective{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #timer{font-size:13px;font-weight:700;color:#ffd34d;font-variant-numeric:tabular-nums}
   #hudBtns{display:flex;gap:6px;pointer-events:auto}
-  .iconBtn{width:42px;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(8,14,28,.62);font-size:17px;font-weight:800;backdrop-filter:blur(6px)}
+  .iconBtn{width:46px;height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(8,14,28,.62);font-size:17px;font-weight:800;backdrop-filter:blur(6px)}
   .iconBtn:active{background:rgba(47,110,255,.75)}
   #trickPop{position:fixed;left:50%;top:21%;transform:translateX(-50%);text-align:center;z-index:6;pointer-events:none;opacity:0;transition:opacity .18s}
   #trickName{font-size:clamp(22px,6vw,38px);font-weight:900;letter-spacing:.02em;text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 22px rgba(255,180,0,.45)}
@@ -66,14 +66,14 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   .ctl{border:1.5px solid rgba(255,255,255,.28);background:rgba(8,14,28,.58);backdrop-filter:blur(5px);border-radius:16px;font-weight:900;letter-spacing:.04em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;touch-action:none}
   .ctl small{font-size:9px;font-weight:700;letter-spacing:.14em;color:#bcd4ff}
   .ctl.held{background:rgba(47,110,255,.85);border-color:#fff}
-  .steer{width:66px;height:86px;font-size:30px}
-  #rightGrid{display:grid;grid-template-columns:repeat(3,62px);gap:7px;pointer-events:auto}
-  #rightGrid .ctl{height:54px;font-size:13px}
+  .steer{width:76px;height:98px;font-size:32px}
+  #rightGrid{display:grid;grid-template-columns:repeat(3,70px);gap:8px;pointer-events:auto}
+  #rightGrid .ctl{height:60px;font-size:14px}
   #btnOllie{background:rgba(255,150,0,.72);font-size:15px}
   #btnOllie.held{background:rgba(255,170,0,.95)}
   #btnPush{background:rgba(20,160,90,.62)}
   #btnPush.held{background:rgba(20,190,105,.95)}
-  #btnManual{grid-column:span 3;height:40px !important;font-size:12px}
+  #btnManual{grid-column:span 3;height:48px !important;font-size:13px}
   @media (max-height:500px){
     .steer{width:58px;height:64px}
     #rightGrid{grid-template-columns:repeat(3,56px)}
@@ -110,6 +110,14 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   .volRow{display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 12px;border:1.5px solid rgba(255,255,255,.18);border-radius:14px;background:rgba(255,255,255,.05);font-size:13px;font-weight:800}
   .volRow input[type=range]{flex:1;accent-color:#ffb400;height:28px;min-width:0}
   .volRow .volVal{min-width:42px;text-align:right;font-variant-numeric:tabular-nums;color:#ffd34d}
+  #bestLine{margin:-6px 0 2px;font-size:12.5px;font-weight:800;color:#ffd34d;line-height:1.5}
+  #continueBtn{margin-top:14px;width:100%;min-height:56px;border:none;border-radius:16px;background:linear-gradient(180deg,#37d67a,#1da85c);color:#04150b;font-size:18px;font-weight:900;letter-spacing:.04em;box-shadow:0 8px 24px rgba(55,214,122,.35);display:none}
+  #continueBtn:active{transform:translateY(2px)}
+  .utilRow{display:flex;gap:8px;margin-top:10px}
+  .utilRow button{flex:1;min-height:48px;border-radius:13px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);font-weight:900;font-size:13px;padding:6px 4px}
+  #codeBox{display:none;margin-top:10px;text-align:left}
+  #codeBox textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;font:12px ui-monospace,monospace;padding:9px;resize:vertical}
+  #codeMsg{font-size:12px;font-weight:800;color:#7ee2a8;min-height:16px;margin-top:5px}
   #errBox{position:fixed;left:10px;right:10px;bottom:10px;z-index:50;display:none;background:#7a1020;color:#fff;border-radius:12px;padding:12px 14px;font-size:13px;font-weight:700}
   @media (max-width:480px){
     .choices{grid-template-columns:repeat(3,1fr)} .choice b{font-size:12.5px} .choice span{font-size:10px}
@@ -168,6 +176,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   <div class="card">
     <h1><span class="nyc">NYC</span> SKATE <span class="max">MAX</span></h1>
     <p class="tag">Skate the city in blue #11 — ollie the stairs, grind the rails, stack the combo.</p>
+    <div id="bestLine"></div>
     <div class="sect">PICK YOUR SPOT</div>
     <div class="choices" id="spotChoices">
       <button class="choice sel" data-spot="times"><b>Times Square</b><span>Billboards, taxis &amp; ledges</span></button>
@@ -182,11 +191,22 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
       <button class="choice" data-mode="trick"><b>Trick Challenge</b><span>6 tricks in 2:00</span></button>
       <button class="choice" data-mode="race"><b>Checkpoint Race</b><span>8 gates, fastest time</span></button>
     </div>
+    <button id="continueBtn">▶ CONTINUE RUN</button>
     <button id="startBtn">▶ START SKATING</button>
     <div class="volRow"><span aria-hidden="true">♪</span><label for="volMenu">Volume</label><input class="volRange" id="volMenu" type="range" min="0" max="100" value="80" aria-label="Sound volume"><span class="volVal">80%</span></div>
+    <div class="utilRow">
+      <button class="fsBtn">⛶ Fullscreen</button>
+      <button class="vibBtn">📳 Vibrate: On</button>
+      <button id="codeBtn">💾 Save code</button>
+    </div>
+    <div id="codeBox">
+      <textarea id="codeText" aria-label="Save code" placeholder="Your save code appears here — or paste a code and tap Load."></textarea>
+      <div class="utilRow"><button id="codeCopy">Copy code</button><button id="codeLoad">Load code</button></div>
+      <div id="codeMsg"></div>
+    </div>
     <p class="how"><b>Hold PUSH</b> to roll · <b>◀ ▶</b> steer · <b>OLLIE</b> to jump<br>
     In the air: <b>FLIP</b> + <b>GRAB</b> · Land on a rail with <b>GRIND</b> · Hold <b>MANUAL</b> on the ground<br>
-    Chain tricks without bailing to grow your combo multiplier. Keyboard: WASD / arrows, Space, J K L, Shift.</p>
+    Chain tricks without bailing to grow your combo multiplier. Keyboard: WASD / arrows, Space ollie, J flip, K grab, L grind, M manual, Shift brake, R reset.</p>
   </div>
 </div>
 
@@ -196,6 +216,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
     <p class="tag" id="pauseInfo"></p>
     <div class="btnRow"><button class="primary" id="resumeBtn">▶ KEEP SKATING</button></div>
     <div class="btnRow"><button id="restartBtn">Restart run</button><button id="quitBtn">Change spot / mode</button></div>
+    <div class="utilRow"><button class="fsBtn">⛶ Fullscreen</button><button class="vibBtn">📳 Vibrate: On</button></div>
     <div class="volRow"><span aria-hidden="true">♪</span><label for="volPause">Volume</label><input class="volRange" id="volPause" type="range" min="0" max="100" value="80" aria-label="Sound volume"><span class="volVal">80%</span></div>
   </div>
 </div>
@@ -206,7 +227,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
     <p class="tag" id="endSub"></p>
     <div class="resultGrid">
       <div class="plate"><div class="v" id="endScore">0</div><div class="k">SCORE</div></div>
-      <div class="plate"><div class="v" id="endBest">0</div><div class="k" id="endBestLbl">SESSION BEST</div></div>
+      <div class="plate"><div class="v" id="endBest">0</div><div class="k" id="endBestLbl">BEST</div></div>
       <div class="plate"><div class="v" id="endTricks">0</div><div class="k">TRICKS LANDED</div></div>
       <div class="plate"><div class="v" id="endCombo">×1</div><div class="k">BEST COMBO</div></div>
     </div>
@@ -1278,6 +1299,158 @@ var input={left:false,right:false,push:false,brake:false,grab:false,grind:false,
 var camHeading=Math.PI, camPos=new THREE.Vector3(0,5,38);
 var reducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* ============================== AUTOSAVE / SAVE CODES ==============================
+   Everything persists on-device: bests, volume, spot/mode, lifetime stats,
+   and the run in progress (Continue after a refresh). Save codes move it. */
+var SAVE_KEY='nycSkateMaxSaveV1';
+var save={best:{free:0,trick:0,race:0},volume:0.8,soundOn:true,spot:'times',mode:'free',vibrate:true,
+  life:{runs:0,tricks:0,stars:0,gates:0,challenges:0,bails:0,totalScore:0,bestCombo:1},run:null};
+try{
+  var rawSave=localStorage.getItem(SAVE_KEY);
+  if(rawSave){
+    var parsedSave=JSON.parse(rawSave);
+    if(parsedSave&&typeof parsedSave==='object'){
+      if(parsedSave.best)save.best={free:+parsedSave.best.free||0,trick:+parsedSave.best.trick||0,race:+parsedSave.best.race||0};
+      if(typeof parsedSave.volume==='number')save.volume=Math.max(0,Math.min(1,parsedSave.volume));
+      if(typeof parsedSave.soundOn==='boolean')save.soundOn=parsedSave.soundOn;
+      if(SPOTS[parsedSave.spot])save.spot=parsedSave.spot;
+      if(['free','trick','race'].indexOf(parsedSave.mode)>=0)save.mode=parsedSave.mode;
+      if(typeof parsedSave.vibrate==='boolean')save.vibrate=parsedSave.vibrate;
+      if(parsedSave.life)for(var lk in save.life)if(typeof parsedSave.life[lk]==='number')save.life[lk]=parsedSave.life[lk];
+      if(parsedSave.run&&SPOTS[parsedSave.run.spot])save.run=parsedSave.run;
+    }
+  }
+}catch(e){}
+volume=save.volume; soundOn=save.soundOn;
+G.spot=save.spot; G.mode=save.mode; G.sessionBest=save.best;
+G.lifeTricksCounted=0;
+function writeSave(){
+  save.volume=volume; save.soundOn=soundOn; save.spot=G.spot; save.mode=G.mode;
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}
+}
+function countLifeTricks(){
+  var d=G.tricksLanded-(G.lifeTricksCounted||0);
+  if(d>0){save.life.tricks+=d;G.lifeTricksCounted=G.tricksLanded;}
+}
+function updateBestLive(){
+  if(G.mode!=='race'&&G.score>save.best[G.mode])save.best[G.mode]=G.score;
+  if(G.bestMult>save.life.bestCombo)save.life.bestCombo=G.bestMult;
+}
+function autosaveRun(){
+  if((G.state==='play'||G.state==='pause')&&!G.finished){
+    countLifeTricks(); updateBestLive();
+    save.run={spot:G.spot,mode:G.mode,score:G.score,tricksLanded:G.tricksLanded,bestMult:G.bestMult,
+      stats:G.stats,timer:G.timer,raceTime:G.raceTime,gateIdx:G.gateIdx,challengeIdx:G.challengeIdx,
+      x:G.x,z:G.z,heading:G.heading,tokens:tokens.map(function(t){return t.taken?1:0;})};
+  }
+  writeSave();
+}
+function refreshBestLine(){
+  var el=document.getElementById('bestLine'); if(!el)return;
+  var parts=[];
+  if(save.best.free>0)parts.push('Free best '+fmt(save.best.free));
+  if(save.best.trick>0)parts.push('Challenge best '+fmt(save.best.trick));
+  if(save.best.race>0)parts.push('Race best '+fmtTime(save.best.race));
+  if(save.life.stars>0)parts.push('★ '+save.life.stars);
+  if(save.life.tricks>0)parts.push(save.life.tricks+' tricks landed');
+  el.textContent=parts.join('  ·  ');
+  el.style.display=parts.length?'block':'none';
+  var cb=document.getElementById('continueBtn');
+  if(save.run){
+    cb.style.display='block';
+    cb.textContent='▶ CONTINUE — '+SPOTS[save.run.spot].name+' · '+
+      (save.run.mode==='race'?('Gate '+Math.min(save.run.gateIdx+1,8)+'/8 · '+fmtTime(save.run.raceTime)):
+       save.run.mode==='trick'?('Challenge '+Math.min(save.run.challengeIdx+1,6)+'/6 · '+fmt(save.run.score)+' pts'):
+       (fmt(save.run.score)+' pts'));
+  }else cb.style.display='none';
+  document.querySelectorAll('.vibBtn').forEach(function(b){
+    b.textContent='📳 Vibrate: '+(save.vibrate?'On':'Off');
+  });
+}
+function buzz(pattern){
+  if(save.vibrate&&navigator.vibrate){try{navigator.vibrate(pattern);}catch(e){}}
+}
+var wakeLockObj=null;
+function requestWakeLock(){
+  if(navigator.wakeLock&&!wakeLockObj){
+    navigator.wakeLock.request('screen').then(function(w){
+      wakeLockObj=w; w.addEventListener('release',function(){wakeLockObj=null;});
+    }).catch(function(){});
+  }
+}
+function toggleFullscreen(){
+  try{
+    if(document.fullscreenElement)document.exitFullscreen();
+    else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();
+  }catch(e){}
+}
+function clearInputs(){
+  for(var k in input)input[k]=false;
+  document.querySelectorAll('.ctl.held').forEach(function(el){el.classList.remove('held');});
+}
+function continueRun(){
+  var r=save.run; if(!r)return;
+  initAudio(); sfx.click();
+  G.spot=r.spot; G.mode=r.mode;
+  selectChoice('spotChoices','data-spot',G.spot);
+  selectChoice('modeChoices','data-mode',G.mode);
+  buildSpot(G.spot);
+  tokens.forEach(function(t,i){
+    t.taken=!!(r.tokens&&r.tokens[i]);
+    t.mesh.visible=!t.taken; t.ring.visible=!t.taken;
+  });
+  G.score=r.score||0; G.pending=0; G.pendingTricks=[]; G.mult=1;
+  G.bestMult=r.bestMult||1; G.tricksLanded=r.tricksLanded||0; G.lifeTricksCounted=G.tricksLanded;
+  G.stats=r.stats||{ollies:0,flips:0,grind:0,manual:0,grabs:0};
+  G.timer=(typeof r.timer==='number')?r.timer:120;
+  G.raceTime=r.raceTime||0; G.gateIdx=r.gateIdx||0; G.challengeIdx=r.challengeIdx||0;
+  G.finished=false;
+  resetSkater(false);
+  G.x=(typeof r.x==='number')?r.x:spawn.x; G.z=(typeof r.z==='number')?r.z:spawn.z;
+  G.heading=(typeof r.heading==='number')?r.heading:spawn.heading;
+  G.y=groundHeightAt(G.x,G.z); G.speed=0; camHeading=G.heading;
+  snapCamera();
+  gates.forEach(function(g,i){
+    g.group.visible=(G.mode==='race');
+    setGateState(g,i<G.gateIdx?'done':(i===G.gateIdx?'next':'wait'));
+  });
+  document.getElementById('menu').classList.add('hidden');
+  document.getElementById('endMenu').classList.add('hidden');
+  document.getElementById('pauseMenu').classList.add('hidden');
+  hud.classList.add('on'); controlsEl.classList.add('on');
+  G.state='play';
+  requestWakeLock();
+  trickPop('WELCOME BACK, MAX','Run restored — hold PUSH to roll');
+  updateHUD();
+}
+function encodeSaveCode(){
+  autosaveRun();
+  return 'SKATE1-'+btoa(unescape(encodeURIComponent(JSON.stringify(save))));
+}
+function decodeSaveCode(code){
+  code=(code||'').trim();
+  if(code.indexOf('SKATE1-')===0)code=code.slice(7);
+  var obj=JSON.parse(decodeURIComponent(escape(atob(code))));
+  if(!obj||typeof obj!=='object'||!obj.best)throw new Error('bad code');
+  return obj;
+}
+function applyLoadedSave(obj){
+  save.best={free:+obj.best.free||0,trick:+obj.best.trick||0,race:+obj.best.race||0};
+  G.sessionBest=save.best;
+  if(typeof obj.volume==='number')volume=Math.max(0,Math.min(1,obj.volume));
+  if(typeof obj.soundOn==='boolean')soundOn=obj.soundOn;
+  if(SPOTS[obj.spot])G.spot=obj.spot;
+  if(['free','trick','race'].indexOf(obj.mode)>=0)G.mode=obj.mode;
+  if(typeof obj.vibrate==='boolean')save.vibrate=obj.vibrate;
+  if(obj.life)for(var lk2 in save.life)if(typeof obj.life[lk2]==='number')save.life[lk2]=obj.life[lk2];
+  save.run=(obj.run&&SPOTS[obj.run.spot])?obj.run:null;
+  selectChoice('spotChoices','data-spot',G.spot);
+  selectChoice('modeChoices','data-mode',G.mode);
+  buildSpot(G.spot); resetSkater(true); snapCamera();
+  applyMaster(); syncSoundUI(); refreshBestLine(); writeSave();
+}
+
+
 /* ============================== UI ============================== */
 var $=function(id){return document.getElementById(id);};
 var hud=$('hud'),controlsEl=$('controls');
@@ -1303,7 +1476,15 @@ function updateHUD(){
     tim='⏱ '+fmtTime(G.timer);
   }else{
     title='CHECKPOINT RACE';
-    obj='Gate '+Math.min(G.gateIdx+1,8)+' of 8 — follow the green beam';
+    var arrow='';
+    if(gates[G.gateIdx]){
+      var ga=Math.atan2(gates[G.gateIdx].x-G.x,gates[G.gateIdx].z-G.z);
+      var gd=((ga-G.heading)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;
+      var arrows=['↑','↖','←','↙','↓','↘','→','↗'];
+      arrow=' '+arrows[Math.round(((gd+Math.PI*2)%(Math.PI*2))/(Math.PI/4))%8]+' '+
+        Math.round(Math.hypot(gates[G.gateIdx].x-G.x,gates[G.gateIdx].z-G.z))+'m';
+    }
+    obj='Gate '+Math.min(G.gateIdx+1,8)+' of 8'+arrow;
     tim='⏱ '+fmtTime(G.raceTime);
   }
   $('objTitle').textContent=title;
@@ -1319,13 +1500,13 @@ $('spotChoices').addEventListener('click',function(e){
   initAudio(); sfx.click();
   G.spot=b.getAttribute('data-spot');
   selectChoice('spotChoices','data-spot',G.spot);
-  buildSpot(G.spot); resetSkater(true); snapCamera();
+  buildSpot(G.spot); resetSkater(true); snapCamera(); writeSave();
 });
 $('modeChoices').addEventListener('click',function(e){
   var b=e.target.closest('.choice'); if(!b)return;
   initAudio(); sfx.click();
   G.mode=b.getAttribute('data-mode');
-  selectChoice('modeChoices','data-mode',G.mode);
+  selectChoice('modeChoices','data-mode',G.mode); writeSave();
 });
 
 /* ============================== FLOW ============================== */
@@ -1333,12 +1514,14 @@ function resetSkater(toSpawn){
   if(toSpawn){G.x=spawn.x;G.z=spawn.z;G.heading=spawn.heading;camHeading=spawn.heading;}
   G.y=groundHeightAt(G.x,G.z); G.vy=0; G.speed=0; G.grounded=true;
   G.grinding=null; G.manual=false; G.flipT=-1; G.grabbing=false; G.bailT=0;
+  G.flipDone=false; G.grabTime=0; G.spun=0; G.airTime=0;
   G.pending=0; G.pendingTricks=[]; G.mult=1;
   skater.rotation.set(0,G.heading,0);
   bodyG.rotation.set(0,0,0); boardG.rotation.set(0,0,0);
 }
 function startRun(){
   initAudio(); sfx.click();
+  save.run=null; save.life.runs++; G.lifeTricksCounted=0;
   if(currentSpot!==G.spot)buildSpot(G.spot);
   tokens.forEach(function(t){t.taken=false;t.mesh.visible=true;t.ring.visible=true;});
   G.score=0;G.pending=0;G.pendingTricks=[];G.mult=1;G.bestMult=1;G.tricksLanded=0;
@@ -1354,6 +1537,7 @@ function startRun(){
   $('pauseMenu').classList.add('hidden');
   hud.classList.add('on'); controlsEl.classList.add('on');
   G.state='play';
+  requestWakeLock(); autosaveRun(); refreshBestLine();
   if(G.mode==='free')trickPop('FREE SKATE','Hold PUSH to roll');
   else if(G.mode==='trick')trickPop('TRICK CHALLENGE','First: '+CHALLENGES[0].text);
   else trickPop('CHECKPOINT RACE','Hit gate 1!');
@@ -1368,17 +1552,24 @@ function setGateState(g,state){
 function endRun(title,sub){
   if(G.finished)return; G.finished=true; G.state='end';
   bankCombo(true);
-  var bestLbl='SESSION BEST', bestVal;
+  countLifeTricks();
+  var bestLbl='BEST', bestVal, isNewBest=false;
   if(G.mode==='race'&&G.gateIdx>=8){
     var t=G.raceTime;
-    if(!G.sessionBest.race||t<G.sessionBest.race)G.sessionBest.race=t;
-    bestVal=fmtTime(G.sessionBest.race); bestLbl='SESSION BEST TIME';
+    if(!save.best.race||t<save.best.race){isNewBest=save.best.race>0;save.best.race=t;}
+    bestVal=fmtTime(save.best.race); bestLbl='BEST TIME';
     $('endScore').textContent=fmtTime(t);
+  }else if(G.mode==='race'){
+    bestVal=save.best.race?fmtTime(save.best.race):'—'; bestLbl='BEST TIME';
+    $('endScore').textContent=fmt(G.score);
   }else{
-    if(G.score>G.sessionBest[G.mode])G.sessionBest[G.mode]=G.score;
-    bestVal=fmt(G.sessionBest[G.mode]);
+    if(G.score>save.best[G.mode]){isNewBest=save.best[G.mode]>0;save.best[G.mode]=G.score;}
+    bestVal=fmt(save.best[G.mode]);
     $('endScore').textContent=fmt(G.score);
   }
+  if(isNewBest)sub='★ NEW BEST! '+sub;
+  save.run=null; clearInputs(); writeSave(); refreshBestLine();
+  buzz(isNewBest?[60,50,60,50,140]:[50,40,90]);
   $('endTitle').textContent=title;
   $('endSub').textContent=sub;
   $('endBest').textContent=bestVal;
@@ -1390,7 +1581,8 @@ function endRun(title,sub){
   silenceLoops();
 }
 function toMenu(){
-  G.state='menu';
+  autosaveRun();
+  G.state='menu'; clearInputs(); refreshBestLine();
   hud.classList.remove('on'); controlsEl.classList.remove('on');
   $('pauseMenu').classList.add('hidden'); $('endMenu').classList.add('hidden');
   $('menu').classList.remove('hidden');
@@ -1401,12 +1593,12 @@ function toMenu(){
 $('startBtn').addEventListener('click',startRun);
 $('againBtn').addEventListener('click',startRun);
 $('restartBtn').addEventListener('click',startRun);
-$('resumeBtn').addEventListener('click',function(){initAudio();$('pauseMenu').classList.add('hidden');controlsEl.classList.add('on');G.state='play';});
+$('resumeBtn').addEventListener('click',function(){initAudio();$('pauseMenu').classList.add('hidden');controlsEl.classList.add('on');G.state='play';requestWakeLock();});
 $('quitBtn').addEventListener('click',toMenu);
 $('endQuitBtn').addEventListener('click',toMenu);
 $('btnPause').addEventListener('click',function(){
   if(G.state!=='play')return;
-  G.state='pause'; controlsEl.classList.remove('on');
+  G.state='pause'; clearInputs(); autosaveRun(); controlsEl.classList.remove('on');
   $('pauseInfo').textContent=SPOTS[G.spot].name+' · Score '+fmt(G.score);
   $('pauseMenu').classList.remove('hidden');
   silenceLoops();
@@ -1415,7 +1607,7 @@ $('btnReset').addEventListener('click',function(){
   if(G.state!=='play')return;
   initAudio();
   var keepScore=G.score;
-  resetSkater(true); G.score=keepScore; snapCamera();
+  resetSkater(true); G.score=keepScore; snapCamera(); autosaveRun();
   trickPop('RESET','Back at the start');
 });
 function syncSoundUI(){
@@ -1434,7 +1626,7 @@ $('btnSound').addEventListener('click',function(){
   if(soundOn&&volume<=0)volume=0.8;
   applyMaster();
   if(!soundOn)silenceLoops();
-  syncSoundUI();
+  syncSoundUI(); writeSave();
   if(soundOn)sfx.click();
 });
 document.querySelectorAll('.volRange').forEach(function(r){
@@ -1444,11 +1636,53 @@ document.querySelectorAll('.volRange').forEach(function(r){
     soundOn=volume>0;
     applyMaster();
     if(!soundOn)silenceLoops();
-    syncSoundUI();
+    syncSoundUI(); writeSave();
   });
   r.addEventListener('change',function(){ if(soundOn)sfx.click(); });
 });
 syncSoundUI();
+$('continueBtn').addEventListener('click',continueRun);
+document.querySelectorAll('.fsBtn').forEach(function(b){
+  b.addEventListener('click',function(){initAudio();sfx.click();toggleFullscreen();});
+});
+document.querySelectorAll('.vibBtn').forEach(function(b){
+  b.addEventListener('click',function(){
+    initAudio(); save.vibrate=!save.vibrate; writeSave(); refreshBestLine();
+    if(save.vibrate)buzz(40); sfx.click();
+  });
+});
+$('codeBtn').addEventListener('click',function(){
+  initAudio(); sfx.click();
+  var box=$('codeBox');
+  var open=box.style.display==='block';
+  box.style.display=open?'none':'block';
+  if(!open){$('codeText').value=encodeSaveCode();$('codeMsg').textContent='Copy this code to back up or move your progress.';}
+});
+$('codeCopy').addEventListener('click',function(){
+  var ta=$('codeText'); ta.value=encodeSaveCode(); ta.select();
+  function done(){$('codeMsg').textContent='✓ Save code copied.';}
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(ta.value).then(done,function(){try{document.execCommand('copy');}catch(e){}done();});
+  else{try{document.execCommand('copy');}catch(e){}done();}
+});
+$('codeLoad').addEventListener('click',function(){
+  try{
+    applyLoadedSave(decodeSaveCode($('codeText').value));
+    $('codeMsg').textContent='✓ Save loaded — bests, settings and run restored.';
+    sfx.gate();
+  }catch(e){
+    $('codeMsg').textContent='That code did not work — check it and try again.';
+  }
+});
+/* auto-pause + autosave when the phone switches away */
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){
+    if(G.state==='play')$('btnPause').click();
+    autosaveRun();
+  }else if(G.state==='play')requestWakeLock();
+});
+window.addEventListener('pagehide',function(){autosaveRun();});
+window.addEventListener('blur',function(){clearInputs();});
 
 /* ============================== TRICKS / SCORING ============================== */
 function addPending(name,pts){
@@ -1460,8 +1694,11 @@ function bankCombo(silent){
   if(G.pending<=0){G.mult=1;return;}
   var total=G.pending*G.mult;
   G.score+=total;
+  save.life.totalScore+=total;
+  if(G.mult>=4)buzz(35);
   if(!silent){trickPop(G.pendingTricks.length>1?G.pendingTricks.length+'-TRICK COMBO!':'LANDED IT','+'+fmt(total));sfx.bank(G.mult);}
   G.pending=0;G.pendingTricks=[];G.mult=1;
+  updateBestLive(); autosaveRun();
   checkChallenge(); updateHUD();
 }
 function growMult(){
@@ -1471,20 +1708,23 @@ function growMult(){
 function bail(reason){
   if(G.bailT>0)return;
   G.bailT=1.25; G.speed=0; G.vy=0; G.grinding=null; G.manual=false;
-  G.flipT=-1; G.grabbing=false;
+  G.flipT=-1; G.grabbing=false; G.flipDone=false; G.grabTime=0; G.spun=0;
+  save.life.bails++; buzz([70,40,90]);
   var lost=G.pending*G.mult;
   G.pending=0;G.pendingTricks=[];G.mult=1;
   G.shake=reducedMotion?0:0.5;
   sfx.bail();
   trickPop('BAILED!',reason+(lost>0?' · lost '+fmt(lost):''));
   $('balanceWrap').style.display='none';
+  autosaveRun();
   updateHUD();
 }
 function checkChallenge(){
   if(G.mode!=='trick'||G.state!=='play')return;
   var c=CHALLENGES[G.challengeIdx];
   if(c&&c.check()){
-    G.score+=500; G.challengeIdx++;
+    G.score+=500; save.life.totalScore+=500; save.life.challenges++; G.challengeIdx++;
+    buzz([40,40,80]);
     sfx.gate();
     if(G.challengeIdx>=CHALLENGES.length){
       var bonus=Math.round(G.timer)*25; G.score+=bonus;
@@ -1545,7 +1785,7 @@ function tryGrindSnap(){
       if(G.speed<4.5)G.speed=4.5;
       G.flipT=-1;
       addPending('50-50 Grind',200); growMult();
-      sfx.grindStart();
+      sfx.grindStart(); buzz(25);
       return true;
     }
   }
@@ -1555,7 +1795,9 @@ function tryGrindSnap(){
 /* ============================== INPUT ============================== */
 function bindHold(id,key,onDown){
   var el=$(id);
-  function down(e){e.preventDefault();initAudio();input[key]=true;el.classList.add('held');if(onDown)onDown();}
+  function down(e){e.preventDefault();initAudio();input[key]=true;el.classList.add('held');
+    try{el.setPointerCapture(e.pointerId);}catch(err){}
+    if(onDown)onDown();}
   function up(e){if(e)e.preventDefault();input[key]=false;el.classList.remove('held');}
   el.addEventListener('pointerdown',down);
   el.addEventListener('pointerup',up);
@@ -1727,7 +1969,8 @@ function stepPhysics(dt){
     var tk=tokens[t2];
     if(!tk.taken&&Math.abs(G.y+0.9-tk.y)<1.5&&Math.hypot(G.x-tk.x,G.z-tk.z)<1.15){
       tk.taken=true;tk.mesh.visible=false;tk.ring.visible=false;
-      G.score+=250;sfx.star();trickPop('★ NYC STAR','+250');
+      G.score+=250;save.life.stars++;save.life.totalScore+=250;
+      sfx.star();buzz(30);trickPop('★ NYC STAR','+250');autosaveRun();
       checkChallenge();updateHUD();
     }
   }
@@ -1735,7 +1978,8 @@ function stepPhysics(dt){
   if(G.mode==='race'&&G.gateIdx<gates.length){
     var gt=gates[G.gateIdx];
     if(Math.hypot(G.x-gt.x,G.z-gt.z)<2.5){
-      setGateState(gt,'done'); G.gateIdx++; sfx.gate(); G.score+=300;
+      setGateState(gt,'done'); G.gateIdx++; sfx.gate(); buzz([35,35,70]);
+      G.score+=300; save.life.gates++; save.life.totalScore+=300; autosaveRun();
       if(G.gateIdx>=gates.length){
         sfx.win();
         var medal=G.raceTime<55?'🥇 Gold pace!':(G.raceTime<80?'🥈 Silver pace!':'🥉 Finished the course!');
@@ -1760,8 +2004,12 @@ function land(floor){
   var spinDeg=Math.abs(G.spun)*180/Math.PI;
   if(spinDeg>140){addPending(Math.round(spinDeg/180)*180+'° Spin',Math.round(spinDeg*1.6));airTricks++;G.tricksLanded++;}
   if(G.airTime>0.85){addPending('Big Air',Math.round(G.airTime*180));airTricks++;}
+  if(airTricks>0&&G.airTime>0.45&&fallSpeed<9.5){
+    G.pending+=50; G.pendingTricks.push('Clean Landing');
+  }
   G.flipDone=false;G.grabTime=0;G.grabbing=false;G.spun=0;
   sfx.land(fallSpeed>9);
+  if(fallSpeed>9)buzz(45);
   if(airTricks>0)growMult();
   if(G.pending>0&&!input.manual)bankCombo();
   checkChallenge(); updateHUD();
@@ -1922,9 +2170,12 @@ function updateCamera(dt,t){
 }
 
 /* ============================== MAIN LOOP ============================== */
-buildSpot('times');
+buildSpot(G.spot);
 resetSkater(true); snapCamera();
-var clock=new THREE.Clock(), elapsed=0, hudTick=0;
+selectChoice('spotChoices','data-spot',G.spot);
+selectChoice('modeChoices','data-mode',G.mode);
+syncSoundUI(); refreshBestLine();
+var clock=new THREE.Clock(), elapsed=0, hudTick=0, autosaveTick=0;
 /* adaptive quality: step resolution/shadows down if the phone struggles */
 var qualityStep=0, fpsFrames=0, fpsTime=0;
 function adaptQuality(dt){
@@ -1959,6 +2210,8 @@ function frame(){
       if(G.mode==='race'&&!G.finished)G.raceTime+=dt;
       hudTick+=dt;
       if(hudTick>0.12){hudTick=0;updateHUD();}
+      autosaveTick+=dt;
+      if(autosaveTick>2.5){autosaveTick=0;autosaveRun();}
     }
     poseSkater(dt,elapsed);
     updateCamera(dt,elapsed);
