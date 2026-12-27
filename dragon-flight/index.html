@@ -3,7 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- max-app-mode v1 -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#07070c">
+<style id="max-app-mode-css">
+html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+canvas,button,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input,textarea,select{font-size:max(16px,1em)!important}
+button,[role="button"],input[type="button"],input[type="submit"]{min-height:48px!important;min-width:48px!important;box-sizing:border-box}
+</style>
+<script id="max-app-mode-js">
+(function(){if(window.__maxAppMode)return;window.__maxAppMode=1;
+var lastTap=0,fsTried=false;
+['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
+document.addEventListener('dblclick',function(e){if(!e.target.closest('input,textarea,select'))e.preventDefault();},{passive:false});
+document.addEventListener('touchend',function(e){var now=Date.now();var t=e.target;
+var interactive=t.closest&&t.closest('input,textarea,select,button,a,[role="button"],canvas');
+if(!interactive&&now-lastTap<350&&e.cancelable)e.preventDefault();lastTap=now;},{passive:false});
+document.addEventListener('click',function(e){if(fsTried)return;var b=e.target.closest&&e.target.closest('button,a,[role="button"]');
+if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))return;fsTried=true;
+try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
+})();
+</script>
+
 <meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2e6fd8">
 <link rel="icon" href="data:,">
 <title>Dragon Flight</title>
 <style>
@@ -35,7 +64,7 @@ button{font-family:inherit;cursor:pointer}
 #arrowWrap{position:absolute;left:50%;top:19%;transform:translateX(-50%);text-align:center}
 #arrow{font-size:40px;color:#ffd75e;text-shadow:0 2px 10px rgba(0,0,0,.55);display:inline-block;transition:transform .1s linear;line-height:1}
 #arrowDist{font-size:13px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.7)}
-#toast{position:absolute;left:50%;bottom:31%;transform:translateX(-50%);background:rgba(10,24,48,.78);border:1px solid #ffd75e;color:#ffe9a8;font-weight:800;font-size:17px;padding:10px 20px;border-radius:16px;opacity:0;transition:opacity .25s;white-space:nowrap;max-width:94vw}
+#toast{position:absolute;left:50%;bottom:31%;transform:translateX(-50%);background:rgba(10,24,48,.78);border:1px solid #ffd75e;color:#ffe9a8;font-weight:800;font-size:17px;padding:10px 20px;border-radius:16px;opacity:0;transition:opacity .25s;text-align:center;max-width:94vw}
 #toast.show{opacity:1}
 #savedTag{position:absolute;left:12px;bottom:calc(150px + var(--bottom-padding,0px));font-size:12px;font-weight:700;color:#cfeeff;text-shadow:0 1px 4px rgba(0,0,0,.7);opacity:0;transition:opacity .3s}
 #savedTag.show{opacity:.95}
@@ -56,7 +85,7 @@ button{font-family:inherit;cursor:pointer}
 .bigBtn small{display:block;font-size:20px;line-height:1.05}
 /* ---------- Overlays ---------- */
 .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:14px;background:linear-gradient(180deg,rgba(8,20,48,.25),rgba(8,20,48,.55))}
-.card{background:rgba(10,26,54,.88);border:2px solid rgba(255,215,94,.6);border-radius:24px;padding:20px 22px;max-width:560px;width:100%;max-height:94dvh;overflow-y:auto;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.55);}
+.card{touch-action:pan-y;-webkit-overflow-scrolling:touch;background:rgba(10,26,54,.88);border:2px solid rgba(255,215,94,.6);border-radius:24px;padding:20px 22px;max-width:560px;width:100%;max-height:94dvh;overflow-y:auto;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.55);}
 h1{font-family:Georgia,serif;font-size:clamp(36px,8vw,56px);margin:0;letter-spacing:2px;background:linear-gradient(180deg,#fff3c4,#ffb340 60%,#e85d1f);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
 .sub{margin:4px 0 12px;font-size:15px;color:#cfeeff}
 .modeRow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
@@ -75,12 +104,19 @@ h1{font-family:Georgia,serif;font-size:clamp(36px,8vw,56px);margin:0;letter-spac
 .menuBtn{display:block;width:100%;min-height:56px;margin-top:10px;border-radius:15px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.09);color:#fff;font-size:17px;font-weight:900}
 .menuBtn.primary{background:linear-gradient(180deg,#ffb340,#e85d1f);border:none}
 .menuBtn.danger{color:#ffb3a8}
+.volRow{display:flex;align-items:center;gap:12px;margin-top:12px;font-weight:900;font-size:15px}
+.volRow input{flex:1;height:34px;accent-color:#ffb340}
+#saveCodeInput{width:100%;min-height:48px;margin-top:10px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#cfeeff;font-size:13px;padding:10px;touch-action:auto;-webkit-user-select:text;user-select:text}
+.codeRow{display:flex;gap:10px}.codeRow .menuBtn{flex:1}
 h2{font-family:Georgia,serif;font-size:34px;margin:0 0 6px;color:#ffd75e}
 #endStats{font-size:16px;line-height:1.7;color:#eaf6ff}
 #errorBox{position:fixed;left:10px;right:10px;top:10px;z-index:99;background:#7a1408;color:#fff;padding:12px;border-radius:12px;font-size:14px;display:none;white-space:pre-wrap}
 @media (max-width:640px){
  #stats{min-width:132px;padding:6px 9px}#hearts{font-size:14px}#counters{font-size:12px;gap:8px}
- #quest{max-width:44vw;padding:6px 9px}#questTitle{font-size:13px}#questText{font-size:11px}
+ #quest{top:calc(100px + env(safe-area-inset-top,0px));left:10px;transform:none;max-width:calc(100vw - 112px);padding:6px 9px;text-align:left}
+ .topBtn{width:40px;height:40px;font-size:16px}#guideBtn{padding:0 7px;font-size:11px}
+ #stats{min-width:118px}#questTitle{font-size:13px}#questText{font-size:11px}
+ #arrowWrap{top:27%}
  #minimap{width:76px;height:76px;top:calc(60px + env(safe-area-inset-top,0px))}
  #flightInfo{top:calc(142px + env(safe-area-inset-top,0px));font-size:11px}
  #joyBase{width:118px;height:118px;left:12px}
@@ -92,30 +128,6 @@ h2{font-family:Georgia,serif;font-size:34px;margin:0 0 6px;color:#ffd75e}
 }
 @media (max-height:500px){#minimap{display:none}#flightInfo{display:none}#arrowWrap{top:24%}}
 </style>
-<!-- max-app-mode v1 -->
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#07070c">
-<style id="max-app-mode-css">
-html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-canvas,button,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-input,textarea,select{font-size:max(16px,1em)!important}
-button,[role="button"],input[type="button"],input[type="submit"]{min-height:48px!important;min-width:48px!important;box-sizing:border-box}
-</style>
-<script id="max-app-mode-js">
-(function(){if(window.__maxAppMode)return;window.__maxAppMode=1;
-var lastTap=0,fsTried=false;
-['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
-document.addEventListener('dblclick',function(e){if(!e.target.closest('input,textarea,select'))e.preventDefault();},{passive:false});
-document.addEventListener('touchend',function(e){var now=Date.now();var t=e.target;
-var interactive=t.closest&&t.closest('input,textarea,select,button,a,[role="button"],canvas');
-if(!interactive&&now-lastTap<350&&e.cancelable)e.preventDefault();lastTap=now;},{passive:false});
-document.addEventListener('click',function(e){if(fsTried)return;var b=e.target.closest&&e.target.closest('button,a,[role="button"]');
-if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))return;fsTried=true;
-try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
-})();
-</script>
 </head>
 <body>
 <div id="scene"></div>
@@ -137,7 +149,8 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
   <div id="topBtns">
     <button class="topBtn" id="guideBtn" title="Auto-fly guide">🧭 GUIDE</button>
     <button class="topBtn" id="soundBtn" title="Sound">🔊</button>
-    <button class="topBtn" id="pauseBtn" title="Pause">⏸</button>
+    <button class="topBtn" id="fsBtn" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+    <button class="topBtn" id="pauseBtn" title="Pause" aria-label="Pause">⏸</button>
   </div>
   <canvas id="minimap" width="208" height="208"></canvas>
   <div id="flightInfo"><span id="speedCt">0</span> km/h<br><span id="altCt">0</span> m</div>
@@ -169,7 +182,7 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
     <div id="colorName"></div>
     <button id="startBtn">▶ TAKE FLIGHT</button>
     <div id="saveInfo">🐉 Loading your dragon…</div>
-    <p class="howto"><b>Steer</b> with the joystick (or WASD / arrows) · hold <b>FLAP</b> to climb &amp; boost · tap <b>FIRE</b> for dragon breath · <b>ROAR</b> scares storm drakes · <b>🧭 GUIDE</b> auto-flies to your target. Progress <b>autosaves</b> — close it and come back anytime.</p>
+    <p class="howto"><b>Steer</b> with the joystick (or WASD / arrows) · hold <b>FLAP</b> to climb &amp; boost · tap <b>FIRE</b> for dragon breath · <b>ROAR</b> scares storm drakes · <b>🧭 GUIDE</b> auto-flies to your target. Progress <b>autosaves</b> — close it and come back anytime. Keys: <b>Space</b> flap · <b>F</b> fire · <b>R</b> roar · <b>Shift</b> dive · <b>G</b> guide · pinch to zoom the camera.</p>
   </div>
 </div>
 
@@ -180,6 +193,10 @@ try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscr
     <button class="menuBtn primary" id="resumeBtn">▶ KEEP FLYING</button>
     <button class="menuBtn" id="restartBtn">↻ Restart flight</button>
     <button class="menuBtn" id="soundBtn2">🔊 Sound: ON</button>
+    <div class="volRow"><span>🔈</span><input type="range" id="volSlider" min="0" max="100" value="90" aria-label="Volume"><span>🔊</span></div>
+    <button class="menuBtn" id="fsBtn2">⛶ Fullscreen</button>
+    <input id="saveCodeInput" placeholder="Save code — copy yours or paste one here" autocomplete="off">
+    <div class="codeRow"><button class="menuBtn" id="copyCodeBtn">📋 Copy save code</button><button class="menuBtn" id="loadCodeBtn">📥 Load code</button></div>
     <button class="menuBtn" id="menuBtn">🏠 Main menu</button>
     <button class="menuBtn danger" id="resetSaveBtn">🗑 Reset saved progress</button>
   </div>
@@ -208,7 +225,7 @@ function angDiff(a,b){var d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Ma
 
 /* ================= SAVE (autosave) ================= */
 var SAVE_KEY="dragon-flight-save-v1";
-var save={coins:0,gems:0,quest:0,progress:0,color:0,xp:0,level:1,totalRings:0,bestRush:0,muted:false,pos:null,yaw:0,questDone:false};
+var save={coins:0,gems:0,quest:0,progress:0,color:0,xp:0,level:1,totalRings:0,bestRush:0,muted:false,volume:0.9,pos:null,yaw:0,questDone:false};
 try{var raw=localStorage.getItem(SAVE_KEY);if(raw){var p=JSON.parse(raw);for(var k in save)if(p[k]!==undefined)save[k]=p[k];save._restored=true;}}catch(e){}
 var saveFlashT=0;
 function autosave(flash){
@@ -224,12 +241,27 @@ document.addEventListener("visibilitychange",function(){if(document.hidden)autos
 setInterval(function(){if(state==="play")autosave(true);},4000);
 
 /* ================= AUDIO ================= */
-var AC=null,master=null,windGain=null,fireGain=null;
+var AC=null,master=null,windGain=null,fireGain=null,reverbSend=null;
+var REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
 function initAudio(){
   if(AC){if(AC.state==="suspended")AC.resume();return;}
   try{
     AC=new (window.AudioContext||window.webkitAudioContext)();
-    master=AC.createGain();master.gain.value=save.muted?0:0.9;master.connect(AC.destination);
+    master=AC.createGain();master.gain.value=save.muted?0:(save.volume==null?0.9:save.volume);
+    var comp=AC.createDynamicsCompressor();
+    comp.threshold.value=-16;comp.ratio.value=5;comp.attack.value=0.004;comp.release.value=0.18;
+    master.connect(comp);comp.connect(AC.destination);
+    // generated-impulse reverb for open-sky space
+    try{
+      var irLen=Math.floor(AC.sampleRate*1.7),ir=AC.createBuffer(2,irLen,AC.sampleRate);
+      for(var ch=0;ch<2;ch++){var dd=ir.getChannelData(ch);
+        for(var ii=0;ii<irLen;ii++)dd[ii]=(Math.random()*2-1)*Math.pow(1-ii/irLen,2.6);}
+      var conv=AC.createConvolver();conv.buffer=ir;
+      var wet=AC.createGain();wet.gain.value=0.32;
+      reverbSend=AC.createGain();reverbSend.gain.value=1;
+      reverbSend.connect(conv);conv.connect(wet);wet.connect(master);
+    }catch(e){reverbSend=null;}
     // wind loop
     var len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0),last=0;
     for(var i=0;i<len;i++){var w=Math.random()*2-1;last=(last+0.02*w)/1.02;d[i]=last*3.2;}
@@ -242,6 +274,15 @@ function initAudio(){
     var lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=900;
     fireGain=AC.createGain();fireGain.gain.value=0;
     src2.connect(lp);lp.connect(fireGain);fireGain.connect(master);src2.start();
+    // gentle ocean waves far below
+    var src3=AC.createBufferSource();src3.buffer=buf;src3.loop=true;src3.playbackRate.value=0.42;
+    var lp3=AC.createBiquadFilter();lp3.type="lowpass";lp3.frequency.value=420;
+    var oceanGain=AC.createGain();oceanGain.gain.value=0.05;
+    var lfo=AC.createOscillator();lfo.frequency.value=0.09;
+    var lfoG=AC.createGain();lfoG.gain.value=0.028;
+    lfo.connect(lfoG);lfoG.connect(oceanGain.gain);
+    src3.connect(lp3);lp3.connect(oceanGain);oceanGain.connect(master);
+    src3.start();lfo.start();
   }catch(e){}
 }
 function noiseBurst(dur,f0,f1,vol,type){
@@ -258,7 +299,7 @@ function tone(freq,dur,vol,type,slideTo,delay){
   var o=AC.createOscillator();o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
   if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
   var g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+0.02);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
-  o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+0.05);
+  o.connect(g);g.connect(master);if(reverbSend)g.connect(reverbSend);o.start(t);o.stop(t+dur+0.05);
 }
 var sfx={
   flap:function(big){noiseBurst(big?0.5:0.34,big?900:650,140,big?0.5:0.3,"bandpass");},
@@ -288,21 +329,35 @@ var sfx={
   fanfare:function(){[523,659,784,1047].forEach(function(f,i){tone(f,0.55,0.28,"triangle",null,i*0.13);});},
   splash:function(){noiseBurst(0.5,1200,300,0.4,"bandpass");},
   drakeDown:function(){tone(392,0.8,0.3,"sawtooth",65);noiseBurst(0.7,600,100,0.4);},
-  click:function(){tone(660,0.09,0.18,"triangle");}
+  click:function(){tone(660,0.09,0.18,"triangle");},
+  chirp:function(){var f=rand(2400,3400);tone(f,0.14,0.035,"sine",f*1.35);tone(f*1.1,0.12,0.028,"sine",f*0.9,0.16);},
+  warn:function(pan){
+    if(!AC)return;var t=AC.currentTime;
+    var o=AC.createOscillator();o.type="sawtooth";
+    o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(190,t+0.32);
+    var g=AC.createGain();g.gain.setValueAtTime(0.001,t);
+    g.gain.exponentialRampToValueAtTime(0.09,t+0.05);g.gain.exponentialRampToValueAtTime(0.001,t+0.36);
+    o.connect(g);
+    if(AC.createStereoPanner){var pn=AC.createStereoPanner();pn.pan.value=clamp(pan||0,-1,1);g.connect(pn);pn.connect(master);}
+    else g.connect(master);
+    o.start(t);o.stop(t+0.4);
+  }
 };
-var musicT=0,chordI=0;
+var musicT=0,chordI=0,birdT=3;
 var CHORDS=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];
 function musicTick(dt){
-  if(!AC||save.muted)return;musicT-=dt;
+  if(!AC||save.muted)return;musicT-=dt;birdT-=dt;
+  if(birdT<=0){birdT=rand(3.5,9);if(state==="play")sfx.chirp();}
   if(musicT<=0){musicT=4.2;var ch=CHORDS[chordI++%CHORDS.length];
     ch.forEach(function(f){tone(f,4.4,0.045,"triangle");tone(f*2,4.4,0.015,"sine");});}
 }
 /* ================= THREE SETUP ================= */
 var renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
 renderer.setPixelRatio(1);
+var perfScale=1;
 function fitRenderer(){
   var scale=Math.min(1,1150/Math.max(innerWidth,1),760/Math.max(innerHeight,1));
-  scale=Math.max(scale,0.55);
+  scale=Math.max(scale,0.55)*perfScale;
   renderer.setSize(Math.round(innerWidth*scale),Math.round(innerHeight*scale),false);
   renderer.domElement.style.width=innerWidth+"px";
   renderer.domElement.style.height=innerHeight+"px";
@@ -729,7 +784,7 @@ function setDragonColor(idx){
   scene.remove(dragon);
   dragonObj=buildDragon(idx,true);dragon=dragonObj.group;
   dragon.rotation.order="YXZ";dragon.position.copy(pos);dragon.rotation.copy(rot);
-  scene.add(dragon);
+  scene.add(dragon);applyDragonScale();
 }
 
 /* ================= PARTICLES ================= */
@@ -862,14 +917,34 @@ function shootFireball(from,target){
   fireballs.push({mesh:m,vel:vel,life:6});
 }
 
+/* birds circling the isles */
+var birds=[];
+(function(){
+  var birdMat=mat(0x2b3a55,0.8),bellyB=mat(0xf4f7fb,0.8);
+  for(var i=0;i<14;i++){
+    var b=new THREE.Group();
+    var bd=new THREE.Mesh(new THREE.ConeGeometry(0.32,1.7,7),birdMat);
+    bd.rotation.x=-Math.PI/2;b.add(bd);
+    var bl=new THREE.Mesh(new THREE.SphereGeometry(0.3,8,6),bellyB);
+    bl.position.set(0,-0.12,0.15);b.add(bl);
+    var wl=new THREE.Mesh(new THREE.PlaneGeometry(2.1,0.62),new THREE.MeshStandardMaterial({color:0x3d5578,side:THREE.DoubleSide,roughness:0.8}));
+    wl.rotation.x=-Math.PI/2;wl.position.x=-1.05;var pl=new THREE.Group();pl.add(wl);b.add(pl);
+    var wr=wl.clone();wr.position.x=1.05;var pr=new THREE.Group();pr.add(wr);b.add(pr);
+    scene.add(b);
+    var isl=islandDefs[i%islandDefs.length];
+    birds.push({g:b,pl:pl,pr:pr,cx:isl.x,cz:isl.z,r:rand(24,44),h:isl.topY+rand(16,30),
+      a:Math.random()*6.28,sp:rand(0.14,0.26)*(i%2?1:-1),ph:Math.random()*6.28});
+  }
+})();
 /* ================= GAME STATE ================= */
 var state="menu"; // menu | play | pause | end
 var mode="quest";
 var yaw=0,pitch=0,roll=0,speed=0,flapPhase=0,prevFlapSin=0;
 var hearts=5,stamina=100,guide=false,firing=false,flapHeld=false,diveHeld=false;
-var roarT=0,roarCd=0,hurtCd=0,shake=0,timeAlive=0,rushT=0,rushScore=0,menuT=0;
+var roarT=0,roarCd=0,hurtCd=0,shake=0,timeAlive=0,rushT=0,rushScore=0,menuT=0,lastHurtT=99,camDist=26,boostingNow=false;
 var joyX=0,joyY=0,keys={};
 var camPos=new THREE.Vector3(0,48,66);
+var prevDragonPos=new THREE.Vector3(0,48,86);
 var QUESTS=[
  {type:"ring",need:5,title:"Quest 1 · First Flight",text:"Fly through 5 golden rings",reward:50},
  {type:"gem",need:8,title:"Quest 2 · Sky Jewels",text:"Collect 8 sky gems 💎",reward:80},
@@ -882,11 +957,12 @@ function toast(msg,ms){
   var t=$("toast");t.textContent=msg;t.classList.add("show");
   clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show");},ms||2600);
 }
+function applyDragonScale(){var sc=1+Math.min(10,Math.max(0,save.level-1))*0.022;dragon.scale.setScalar(sc);}
 function addXP(n){
   save.xp+=n;
   while(save.xp>=save.level*120){save.xp-=save.level*120;save.level++;
     toast("⭐ Level "+save.level+"! Your dragon grows stronger!",3200);
-    burst(dragon.position,50,0xffd75e,13,1.1,5);sfx.fanfare();}
+    burst(dragon.position,50,0xffd75e,13,1.1,5);sfx.fanfare();buzz(60);applyDragonScale();}
 }
 function questEvent(type){
   if(mode!=="quest"||save.questDone)return;
@@ -910,7 +986,7 @@ function questEvent(type){
 }
 function startQuestSetup(){
   var q=QUESTS[save.quest];
-  if(q&&q.type==="brazier"){
+  if(q&&q.type==="brazier"&&save.progress===0){
     braziers.forEach(function(b){b.lit=false;b.flame.visible=false;b.inner.visible=false;b.beacon.visible=true;});
   }
   if(q&&q.type==="drake"){
@@ -956,7 +1032,7 @@ function targetPos(){
 }
 function hurt(n,why){
   if(hurtCd>0||state!=="play")return;
-  hurtCd=1.1;hearts-=n;shake=Math.max(shake,0.7);
+  hurtCd=1.1;hearts-=n;shake=REDUCED?0:Math.max(shake,0.7);buzz(90);lastHurtT=0;
   sfx.hurt();$("vignette").style.opacity=1;
   setTimeout(function(){$("vignette").style.opacity=0;},260);
   burst(dragon.position,26,0xff4444,10,0.7,2);
@@ -969,7 +1045,7 @@ function hurt(n,why){
 }
 function doRoar(){
   if(state!=="play"||roarCd>0)return;
-  roarCd=2.2;roarT=1.15;sfx.roar();shake=Math.max(shake,0.35);
+  roarCd=2.2;roarT=1.15;sfx.roar();shake=REDUCED?0:Math.max(shake,0.35);buzz(70);
   shock.position.copy(dragon.position);
   shock.quaternion.copy(camera.quaternion);
   shock.visible=true;shockT=0;
@@ -1010,11 +1086,12 @@ function resetFlight(useSave){
   rings.forEach(function(r,i){var d=r.pos.distanceTo(dragon.position);if(d<bd){bd=d;nextRingIdx=i;}});
   refreshRingColors();
   var fwd=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
-  camPos.copy(dragon.position).addScaledVector(fwd,-26).add(new THREE.Vector3(0,9,0));
+  camPos.copy(dragon.position).addScaledVector(fwd,-camDist).add(new THREE.Vector3(0,9,0));
+  prevDragonPos.copy(dragon.position);
   updateHUD();updateQuestUI();
 }
 function startGame(){
-  initAudio();sfx.click();
+  initAudio();sfx.click();requestWake();
   $("menu").classList.add("hidden");$("endMenu").classList.add("hidden");$("pauseMenu").classList.add("hidden");
   $("hud").classList.remove("hidden");$("controls").classList.remove("hidden");
   state="play";
@@ -1036,7 +1113,7 @@ function showPause(){
   $("pauseMenu").classList.remove("hidden");
 }
 function resumeGame(){
-  initAudio();sfx.click();
+  initAudio();sfx.click();requestWake();
   $("pauseMenu").classList.add("hidden");state="play";
 }
 function toMenu(){
@@ -1112,7 +1189,7 @@ $("endMenuBtn").addEventListener("click",toMenu);
 $("againBtn").addEventListener("click",function(){$("endMenu").classList.add("hidden");$("controls").classList.remove("hidden");state="play";if(mode==="rush"){rushT=60;rushScore=0;}if(mode==="quest"&&save.questDone)mode="free";resetFlight(false);updateQuestUI();});
 function toggleSound(){
   save.muted=!save.muted;
-  if(master)master.gain.value=save.muted?0:0.9;
+  if(master)master.gain.value=save.muted?0:(save.volume==null?0.9:save.volume);
   $("soundBtn").textContent=save.muted?"🔇":"🔊";
   $("soundBtn2").textContent=save.muted?"🔇 Sound: OFF":"🔊 Sound: ON";
   autosave(false);
@@ -1129,7 +1206,7 @@ $("resetSaveBtn").addEventListener("click",function(){
   var btn=this;
   if(btn.dataset.arm){ 
     try{localStorage.removeItem(SAVE_KEY);}catch(e){}
-    save={coins:0,gems:0,quest:0,progress:0,color:save.color,xp:0,level:1,totalRings:0,bestRush:0,muted:save.muted,pos:null,yaw:0,questDone:false};
+    save={coins:0,gems:0,quest:0,progress:0,color:save.color,xp:0,level:1,totalRings:0,bestRush:0,muted:save.muted,volume:save.volume,pos:null,yaw:0,questDone:false};
     hearts=5;updateHUD();updateQuestUI();refreshSaveInfo();autosave(true);
     btn.textContent="🗑 Reset saved progress";delete btn.dataset.arm;
     toast("🗑 Save reset — fresh adventure!",2600);showPauseRefresh();
@@ -1151,6 +1228,83 @@ bindHold("flapBtn",function(){flapHeld=true;if(state==="play")sfx.flap(true);},f
 bindHold("diveBtn",function(){diveHeld=true;},function(){diveHeld=false;});
 bindHold("roarBtn",function(){doRoar();});
 bindHold("fireBtn",function(){if(state==="play")setFiring(!firing);});
+/* fullscreen + wake lock */
+var wakeLock=null;
+function requestWake(){try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){wakeLock=w;}).catch(function(){});}catch(e){}}
+function toggleFullscreen(){
+  initAudio();sfx.click();
+  try{
+    if(document.fullscreenElement)document.exitFullscreen();
+    else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();
+  }catch(e){}
+}
+$("fsBtn").addEventListener("click",toggleFullscreen);
+$("fsBtn2").addEventListener("click",toggleFullscreen);
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden&&state==="play")requestWake();
+  if(document.hidden&&state==="play")showPause();
+});
+/* volume slider */
+var volSlider=$("volSlider");
+volSlider.value=Math.round((save.volume==null?0.9:save.volume)*100);
+volSlider.addEventListener("input",function(){
+  initAudio();save.volume=volSlider.value/100;
+  if(save.volume>0&&save.muted){save.muted=false;$("soundBtn").textContent="🔊";$("soundBtn2").textContent="🔊 Sound: ON";}
+  if(master)master.gain.value=save.muted?0:save.volume;
+  autosave(false);
+});
+/* save codes */
+function makeSaveCode(){
+  var data={coins:save.coins,gems:save.gems,quest:save.quest,progress:save.progress,color:save.color,
+    xp:save.xp,level:save.level,totalRings:save.totalRings,bestRush:save.bestRush,questDone:save.questDone};
+  return "DRAGON-"+btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+}
+$("copyCodeBtn").addEventListener("click",function(){
+  initAudio();sfx.click();
+  var code=makeSaveCode(),inp=$("saveCodeInput");
+  inp.value=code;inp.select();
+  function done(){toast("📋 Save code copied — keep it safe!",2600);}
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(code).then(done).catch(function(){try{document.execCommand("copy");}catch(e){}done();});
+  else{try{document.execCommand("copy");}catch(e){}done();}
+});
+$("loadCodeBtn").addEventListener("click",function(){
+  initAudio();
+  var raw=$("saveCodeInput").value.trim();
+  try{
+    if(raw.indexOf("DRAGON-")!==0)throw new Error("bad");
+    var d=JSON.parse(decodeURIComponent(escape(atob(raw.slice(7)))));
+    ["coins","gems","quest","progress","color","xp","level","totalRings","bestRush"].forEach(function(k){
+      if(typeof d[k]==="number"&&isFinite(d[k]))save[k]=Math.max(0,Math.floor(d[k]));});
+    save.quest=clamp(save.quest,0,QUESTS.length);
+    save.color=clamp(save.color,0,DRAGON_COLORS.length-1);
+    save.level=Math.max(1,save.level);
+    save.questDone=!!d.questDone||save.quest>=QUESTS.length;
+    setDragonColor(save.color);
+    document.querySelectorAll(".swatch").forEach(function(x,j){x.classList.toggle("sel",j===save.color);});
+    $("colorName").textContent="🐉 "+DRAGON_COLORS[save.color].name;
+    braziers.forEach(function(b){b.lit=false;b.flame.visible=false;b.inner.visible=false;b.beacon.visible=true;});
+    updateHUD();updateQuestUI();refreshSaveInfo();autosave(true);
+    sfx.fanfare();toast("📥 Save code loaded — ⭐ Lv "+save.level+"!",3000);showPauseRefresh2();
+  }catch(e){toast("⚠️ That save code doesn't look right.",2600);}
+});
+function showPauseRefresh2(){
+  $("pauseInfo").textContent="🪙 "+save.coins+" · 💎 "+save.gems+" · ⭐ Level "+save.level+
+    (save.questDone?" · 🏆 All quests done":" · 📜 Quest "+Math.min(save.quest+1,6)+" of 6")+" · 💾 Autosaved";
+}
+/* pinch zoom + wheel */
+var pinchD=0;
+document.addEventListener("touchmove",function(e){
+  if(e.touches.length===2){
+    e.preventDefault();
+    var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    if(pinchD>0)camDist=clamp(camDist*(pinchD/d),16,42);
+    pinchD=d;
+  }
+},{passive:false});
+document.addEventListener("touchend",function(e){if(e.touches.length<2)pinchD=0;});
+addEventListener("wheel",function(e){if(state==="play")camDist=clamp(camDist+Math.sign(e.deltaY)*2.5,16,42);},{passive:true});
+document.addEventListener("contextmenu",function(e){if(state==="play")e.preventDefault();});
 /* joystick */
 var joyActive=false,joyId=null;
 var joyBase=$("joyBase"),joyKnob=$("joyKnob");
@@ -1227,12 +1381,12 @@ function forwardVec(out){
 }
 function animateDragon(dt,t){
   var gliding=diveHeld||speed>40;
-  var rate=flapHeld?11.5:(gliding?2.2:6.4);
+  var rate=(flapHeld||boostingNow)?11.5:(gliding?2.2:6.4);
   flapPhase+=dt*rate;
   var s=Math.sin(flapPhase);
   if(state==="play"&&prevFlapSin>0.55&&s<=0.55&&!gliding)sfx.flap(flapHeld);
   prevFlapSin=s;
-  var amp=flapHeld?0.95:(gliding?0.14:0.62);
+  var amp=(flapHeld||boostingNow)?0.95:(gliding?0.14:0.62);
   var flap=s*amp+0.12;
   dragonObj.wingL.rotation.z=-flap;
   dragonObj.wingR.rotation.z=flap;
@@ -1290,7 +1444,7 @@ function updatePlay(dt,t){
   if(diveHeld)pitch=lerp(pitch,-0.72,dt*2.6);
   roll=lerp(roll,rollTarget,dt*4.5);
   /* speed + stamina */
-  var boosting=flapHeld||flapHeldAuto;
+  var boosting=flapHeld||flapHeldAuto;boostingNow=boosting;
   var targetSpeed=25+(boosting?15:0)+(diveHeld?20:0)-Math.max(0,pitch)*13+Math.max(0,-pitch)*10;
   if(boosting&&stamina>0)stamina-=dt*15;
   if(firing){
@@ -1379,9 +1533,21 @@ function updatePlay(dt,t){
   }
   /* rings */
   var ring=rings[nextRingIdx];
-  if(dragon.position.distanceTo(ring.pos)<7.6){
+  var ringHit=dragon.position.distanceTo(ring.pos)<3.6;
+  if(!ringHit){
+    V1.set(0,0,1).applyQuaternion(ring.mesh.quaternion);
+    var dPrev=V2.subVectors(prevDragonPos,ring.pos).dot(V1);
+    var dNow=V3.subVectors(dragon.position,ring.pos).dot(V1);
+    if((dPrev<=0&&dNow>=0)||(dPrev>=0&&dNow<=0)){
+      var tt=Math.abs(dPrev)/(Math.abs(dPrev)+Math.abs(dNow)+0.0001);
+      V2.copy(prevDragonPos).lerp(dragon.position,tt);
+      if(V2.distanceTo(ring.pos)<7.2)ringHit=true;
+    }
+  }
+  prevDragonPos.copy(dragon.position);
+  if(ringHit){
     burst(ring.pos,52,0xffd75e,14,1,4);
-    sfx.ring();save.totalRings++;save.coins+=5;addXP(8);
+    sfx.ring();buzz(35);save.totalRings++;save.coins+=5;addXP(8);
     if(mode==="rush"){rushScore++;toast("⭕ Ring "+rushScore+"! "+Math.ceil(rushT)+"s left",1300);}
     else toast("⭕ Ring! +5 🪙",1400);
     nextRingIdx=(nextRingIdx+1)%rings.length;
@@ -1407,14 +1573,16 @@ function updatePlay(dt,t){
     }
   });
   /* timers */
+  lastHurtT+=dt;
+  if(lastHurtT>22&&hearts>0&&hearts<5){lastHurtT=0;hearts++;updateHUD();toast("❤️ Your dragon recovered a heart!",1800);tone(784,0.4,0.18,"triangle",1047);}
   if(roarCd>0)roarCd-=dt;
   if(roarT>0)roarT-=dt;
   if(hurtCd>0)hurtCd-=dt;
   if(shake>0)shake=Math.max(0,shake-dt*1.8);
   /* camera */
   V1.set(-Math.sin(yaw),0,-Math.cos(yaw));
-  V2.copy(dragon.position).addScaledVector(V1,-26);
-  V2.y=dragon.position.y+8.5-pitch*7;
+  V2.copy(dragon.position).addScaledVector(V1,-camDist);
+  V2.y=dragon.position.y+camDist*0.33-pitch*7;
   if(V2.y<4)V2.y=4;
   camPos.lerp(V2,1-Math.exp(-dt*3.4));
   camera.position.copy(camPos);
@@ -1424,8 +1592,8 @@ function updatePlay(dt,t){
   camera.fov=lerp(camera.fov,diveHeld||speed>40?70:62,dt*3);
   camera.updateProjectionMatrix();
   /* audio levels */
-  if(windGain)windGain.gain.value=save.muted?0:clamp(0.03+speed/240,0,0.24);
-  if(fireGain)fireGain.gain.value=(firing&&!save.muted)?0.5:0;
+  if(windGain&&AC)windGain.gain.setTargetAtTime(save.muted?0:clamp(0.03+speed/240,0,0.24),AC.currentTime,0.18);
+  if(fireGain&&AC)fireGain.gain.setTargetAtTime((firing&&!save.muted)?0.5:0,AC.currentTime,0.07);
   musicTick(dt);
   /* HUD refresh */
   uiT-=dt;
@@ -1450,6 +1618,7 @@ $("diveBtn").addEventListener("pointerdown",function(){diveBtnHeld=true;});
 ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
   $("diveBtn").addEventListener(ev,function(){diveBtnHeld=false;});
 });
+var smokeAcc=0;
 function updateWorld(dt,t){
   ocean.tex.offset.x+=dt*0.006;ocean.tex.offset.y+=dt*0.004;
   clouds.forEach(function(c){
@@ -1486,6 +1655,27 @@ function updateWorld(dt,t){
     shrine.group.userData.orb.rotation.y+=dt*1.4;
     var os=1+Math.sin(t*2.6)*0.14;
     shrine.group.userData.orb.scale.set(os,os,os);
+  }
+  birds.forEach(function(b){
+    b.a+=dt*b.sp;
+    b.g.position.set(b.cx+Math.cos(b.a)*b.r,b.h+Math.sin(t*1.3+b.ph)*1.6,b.cz+Math.sin(b.a)*b.r);
+    var bdirx=-Math.sin(b.a)*Math.sign(b.sp),bdirz=Math.cos(b.a)*Math.sign(b.sp);
+    b.g.rotation.y=Math.atan2(-bdirx,-bdirz);
+    var bf=Math.sin(t*9+b.ph)*0.65;
+    b.pl.rotation.z=bf;b.pr.rotation.z=-bf;
+  });
+  /* volcano smoke + waterfall mist */
+  smokeAcc+=dt;
+  if(smokeAcc>0.14){
+    smokeAcc=0;
+    var vol=islandDefs[2];
+    spawnP(new THREE.Vector3(vol.x+rand(-2,2),vol.topY+15,vol.z+rand(-2,2)),
+      new THREE.Vector3(rand(0.5,1.6),rand(3.5,5.5),rand(-0.5,0.5)),rand(1.6,2.8),0x8a8f99,1.2);
+    [7,11].forEach(function(fi){
+      var fd=islandDefs[fi];
+      spawnP(new THREE.Vector3(fd.x+fd.r*0.72,rand(2,fd.topY),fd.z+rand(-2,2)),
+        new THREE.Vector3(rand(0.5,1.5),rand(-0.5,0.8),rand(-0.8,0.8)),rand(0.7,1.3),0xbfeaff,0);
+    });
   }
   /* drakes */
   drakes.forEach(function(d){
@@ -1526,7 +1716,9 @@ function updateWorld(dt,t){
         if(dist<105){
           d.obj.mouth.getWorldPosition(V1);
           shootFireball(V1,dragon.position.clone());
-          tone(320,0.4,0.16,"sawtooth",90);
+          V2.subVectors(d.obj.group.position,dragon.position);
+          var rightX=Math.cos(yaw),rightZ=-Math.sin(yaw);
+          sfx.warn(clamp((V2.x*rightX+V2.z*rightZ)/Math.max(20,dist),-1,1));
         }
       }
     }
@@ -1570,10 +1762,17 @@ function menuScene(dt,t){
   if(windGain)windGain.gain.value=0;
   if(fireGain)fireGain.gain.value=0;
 }
+var fpsAcc=0,fpsN=0,fpsT=0;
 function frame(){
   requestAnimationFrame(frame);
   try{
-    var dt=Math.min(clock.getDelta(),0.05);
+    var rawDt=clock.getDelta();
+    var dt=Math.min(rawDt,0.05);
+    if(rawDt>0&&rawDt<0.25){fpsAcc+=1/rawDt;fpsN++;fpsT+=rawDt;
+      if(fpsT>2.5){var fps=fpsAcc/fpsN;fpsAcc=0;fpsN=0;fpsT=0;
+        if(fps<42&&perfScale>0.6){perfScale=Math.max(0.6,perfScale-0.15);fitRenderer();}
+        else if(fps>57&&perfScale<1){perfScale=Math.min(1,perfScale+0.1);fitRenderer();}
+      }}
     elapsed+=dt;
     if(state==="play"){
       updatePlay(dt,elapsed);
@@ -1593,14 +1792,11 @@ function frame(){
 }
 /* init */
 dragon.position.set(74,50,0);
-refreshSaveInfo();updateHUD();updateQuestUI();
+refreshSaveInfo();updateHUD();updateQuestUI();applyDragonScale();
 if(save._restored&&(save.coins||save.quest||save.level>1))
   setTimeout(function(){toast("💾 Saved progress restored — ⭐ Lv "+save.level,3000);},600);
 frame();
 },30);
-</script>
-</body>
-</html>
 </script>
 </body>
 </html>
