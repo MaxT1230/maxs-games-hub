@@ -1753,7 +1753,7 @@ setTimeout(syncAccountState,1400);
 
 <!-- MAX'S FAVORITES LINK: Max's personal top 10 live on their own page (favorites/); not counted in the hub total -->
 <style>
-  #maxFavoritesLink{scroll-margin-top:76px;margin-top:34px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:20px 22px;border-radius:24px;text-decoration:none;color:#fff;border:1px solid rgba(255,46,77,.45);background:linear-gradient(120deg,rgba(255,46,77,.20),rgba(255,138,61,.10) 55%,rgba(255,210,63,.12)),#101225;box-shadow:0 24px 54px rgba(0,0,0,.5)}
+  #maxFavoritesLink{scroll-margin-top:76px;width:calc(100% - 36px);max-width:1064px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:20px 22px;border-radius:24px;text-decoration:none;color:#fff;border:1px solid rgba(255,46,77,.45);background:linear-gradient(120deg,rgba(255,46,77,.20),rgba(255,138,61,.10) 55%,rgba(255,210,63,.12)),#101225;box-shadow:0 24px 54px rgba(0,0,0,.5)}
   #maxFavoritesLink:active{transform:scale(.99)}
   #maxFavoritesLink h2{margin:0;font-size:clamp(24px,4vw,34px);letter-spacing:-.02em}
   #maxFavoritesLink p{margin:5px 0 0;color:#c6cbe0;line-height:1.45}
@@ -1767,10 +1767,12 @@ var banner=document.createElement('a');
 banner.id='maxFavoritesLink';
 banner.href='favorites/';
 banner.innerHTML='<div><h2>🔥 Max’s Favorites</h2><p>Max’s personal top 10 games, ranked #1 to #10 — on their own page.</p></div><span class="mghFavGo">SEE TOP 10 →</span>';
-/* Sit right under the finder, above Top Picks / Featured. */
+/* Sit directly under the hub video (player + title), above the hub header. */
+var video=document.getElementById('hubVideo');
 var finder=document.getElementById('mghFinder');
 var anchor=document.getElementById('topPicks')||document.getElementById('featuredCard');
-if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(banner,anchor);
+if(video&&video.parentNode)video.parentNode.insertBefore(banner,video.nextSibling);
+else if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(banner,anchor);
 else if(finder&&finder.parentNode)finder.parentNode.insertBefore(banner,finder.nextSibling);
 else document.querySelector('.wrap').appendChild(banner);
 /* Jump link in the finder, first in line — goes to the separate favorites page. */
