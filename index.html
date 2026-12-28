@@ -55,9 +55,10 @@
 <style>#mghDlg input{font-size:16px}body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}</style>
 </head>
 <body>
-<div style="max-width:420px;margin:0 auto 18px auto;padding:10px 8px 0 8px;">
+<!-- hub-video-inline v2: player plays in hub, only title below links to YouTube -->
+<div id="hubVideo" style="max-width:420px;margin:0 auto 18px auto;padding:10px 8px 0 8px;">
   <div style="position:relative;width:100%;padding-top:177.78%;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 8px 30px rgba(0,0,0,.45);">
-    <iframe src="https://www.youtube.com/embed/QSaEoJrEJnM?playsinline=1&amp;rel=0" title="ALL 12 GAMES - THE VIDEO" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;display:block;"></iframe>
+    <iframe id="hubVideoPlayer" src="https://www.youtube-nocookie.com/embed/QSaEoJrEJnM?playsinline=1&amp;rel=0&amp;modestbranding=1" title="ALL 12 GAMES - THE VIDEO" loading="eager" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;display:block;pointer-events:auto;z-index:1;"></iframe>
   </div>
   <p style="text-align:center;font-family:Arial,sans-serif;font-weight:bold;margin:10px 0 0 0;font-size:15px;"><a href="https://youtube.com/shorts/QSaEoJrEJnM?is=LnTx5HOfq5tKJmHi" target="_blank" rel="noopener" aria-label="Watch ALL 12 GAMES - THE VIDEO on YouTube" style="color:#FFDD46;text-decoration:none;">&#9654; ALL 12 GAMES - THE VIDEO</a></p>
 </div>
