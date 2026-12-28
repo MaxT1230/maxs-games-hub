@@ -56,13 +56,48 @@
 </head>
 <body>
 <div class="wrap">
-<!-- hub-video-inline v2: player plays in hub, only title below links to YouTube -->
-<div id="hubVideo" style="max-width:420px;margin:0 auto 18px auto;padding:10px 8px 0 8px;">
-  <div style="position:relative;width:100%;padding-top:177.78%;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 8px 30px rgba(0,0,0,.45);">
-    <iframe id="hubVideoPlayer" src="https://www.youtube-nocookie.com/embed/QSaEoJrEJnM?playsinline=1&amp;rel=0&amp;modestbranding=1" title="ALL 12 GAMES - THE VIDEO" loading="eager" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;display:block;pointer-events:auto;z-index:1;"></iframe>
+<!-- hub-theme-song: EDM theme, plays on tap only (no autoplay), loops -->
+<div id="hubTheme" style="max-width:420px;margin:0 auto 22px auto;padding:0 8px;">
+  <div style="display:flex;align-items:center;gap:10px;background:linear-gradient(120deg,#1a1a2b,#101018);border:1px solid #3d3d5c;border-radius:999px;padding:8px 14px 8px 8px;box-shadow:0 8px 30px rgba(0,0,0,.45);">
+    <button id="hubThemeBtn" type="button" aria-label="Play hub theme song" aria-pressed="false" style="flex:0 0 auto;width:52px;height:52px;border-radius:50%;border:0;background:#ffd23f;color:#14100a;font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 0 18px rgba(255,210,63,.45);touch-action:manipulation;">&#9654;</button>
+    <div style="flex:1 1 auto;min-width:0;text-align:left;">
+      <div style="font-family:Arial,sans-serif;font-weight:900;font-size:14px;color:#f2f2f5;letter-spacing:.04em;">&#127911; HUB THEME SONG</div>
+      <div id="hubThemeStatus" style="font-family:Arial,sans-serif;font-size:12px;color:#bdbdce;">Tap play &middot; loops</div>
+    </div>
+    <label for="hubThemeVol" aria-label="Theme song volume" style="flex:0 0 auto;font-size:16px;">&#128266;</label>
+    <input id="hubThemeVol" type="range" min="0" max="100" value="80" aria-label="Theme song volume" style="flex:0 1 90px;min-width:56px;accent-color:#ffd23f;height:44px;cursor:pointer;">
   </div>
-  <p style="text-align:center;font-family:Arial,sans-serif;font-weight:bold;margin:10px 0 0 0;font-size:15px;"><a href="https://youtube.com/shorts/QSaEoJrEJnM?is=LnTx5HOfq5tKJmHi" target="_blank" rel="noopener" aria-label="Watch ALL 12 GAMES - THE VIDEO on YouTube" style="color:#FFDD46;text-decoration:none;">&#9654; ALL 12 GAMES - THE VIDEO</a></p>
+  <audio id="hubThemeAudio" src="theme.mp3" loop preload="metadata"></audio>
 </div>
+<script>
+(function(){
+  var audio=document.getElementById('hubThemeAudio');
+  var btn=document.getElementById('hubThemeBtn');
+  var vol=document.getElementById('hubThemeVol');
+  var status=document.getElementById('hubThemeStatus');
+  if(!audio||!btn||!vol)return;
+  try{var saved=localStorage.getItem('hubThemeVolume');if(saved!==null&&saved!==''){vol.value=saved;}}catch(e){}
+  audio.volume=Math.min(1,Math.max(0,(parseInt(vol.value,10)||0)/100));
+  function sync(){
+    var playing=!audio.paused&&!audio.ended;
+    btn.innerHTML=playing?'&#10073;&#10073;':'&#9654;';
+    btn.setAttribute('aria-label',playing?'Pause hub theme song':'Play hub theme song');
+    btn.setAttribute('aria-pressed',playing?'true':'false');
+    if(status)status.textContent=playing?'Playing \u00b7 loops':'Tap play \u00b7 loops';
+  }
+  btn.addEventListener('click',function(){
+    if(audio.paused){var p=audio.play();if(p&&p.catch)p.catch(function(){sync();});}
+    else{audio.pause();}
+  });
+  vol.addEventListener('input',function(){
+    audio.volume=Math.min(1,Math.max(0,(parseInt(vol.value,10)||0)/100));
+    try{localStorage.setItem('hubThemeVolume',vol.value);}catch(e){}
+  });
+  audio.addEventListener('play',sync);
+  audio.addEventListener('pause',sync);
+  sync();
+})();
+</script>
   <header>
     <div class="badge">🕹️ The Full Collection</div>
     <h1>The Official <span>Games Hub</span></h1>
@@ -118,7 +153,15 @@
     </div>
   </section>
 
-  <footer>All games created by Max Tempelman • <a href="https://www.instagram.com/max_111403" target="_blank" rel="noopener">@max_111403</a> on Instagram<br>Ask <a href="ai-max/">AI Max</a> • More from Max: <a href="https://mt.maxtempelman.workers.dev" target="_blank" rel="noopener">maxtempelman.workers.dev</a></footer>
+  <footer>
+<!-- hub-video-inline v2: player plays in hub, only title below links to YouTube -->
+<div id="hubVideo" style="max-width:420px;margin:0 auto 18px auto;padding:10px 8px 0 8px;">
+  <div style="position:relative;width:100%;padding-top:177.78%;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 8px 30px rgba(0,0,0,.45);">
+    <iframe id="hubVideoPlayer" src="https://www.youtube-nocookie.com/embed/QSaEoJrEJnM?playsinline=1&amp;rel=0&amp;modestbranding=1" title="ALL 12 GAMES - THE VIDEO" loading="eager" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;display:block;pointer-events:auto;z-index:1;"></iframe>
+  </div>
+  <p style="text-align:center;font-family:Arial,sans-serif;font-weight:bold;margin:10px 0 0 0;font-size:15px;"><a href="https://youtube.com/shorts/QSaEoJrEJnM?is=LnTx5HOfq5tKJmHi" target="_blank" rel="noopener" aria-label="Watch ALL 12 GAMES - THE VIDEO on YouTube" style="color:#FFDD46;text-decoration:none;">&#9654; ALL 12 GAMES - THE VIDEO</a></p>
+</div>
+All games created by Max Tempelman • <a href="https://www.instagram.com/max_111403" target="_blank" rel="noopener">@max_111403</a> on Instagram<br>Ask <a href="ai-max/">AI Max</a> • More from Max: <a href="https://mt.maxtempelman.workers.dev" target="_blank" rel="noopener">maxtempelman.workers.dev</a></footer>
 </div>
 <script>
   var btns=document.querySelectorAll('.fbtn[data-filter]');
@@ -1767,7 +1810,7 @@ var banner=document.createElement('a');
 banner.id='maxFavoritesLink';
 banner.href='favorites/';
 banner.innerHTML='<div><h2>🔥 Max’s Favorites</h2><p>Max’s personal top 10 games, ranked #1 to #10 — on their own page.</p></div><span class="mghFavGo">SEE TOP 10 →</span>';
-/* Video is above everything, then the hub title/header, then Favorites under the video. */
+/* Theme song is above everything, then the hub title/header, then Favorites; video lives in the footer. */
 var video=document.getElementById('hubVideo');
 var header=document.querySelector('.wrap > header');
 var finder=document.getElementById('mghFinder');
