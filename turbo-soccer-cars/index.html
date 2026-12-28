@@ -219,9 +219,9 @@ h1 .a{color:#37a6ff} h1 .b{color:#ffd60a} h1 .c{color:#ff8a1e}
     </div>
     <div class="label">RIVAL SKILL</div>
     <div class="seg" id="segDiff">
-      <button data-v="0">ROOKIE<small>learn the ropes</small></button>
-      <button data-v="1" class="sel">PRO<small>a real fight</small></button>
-      <button data-v="2">LEGEND<small>good luck…</small></button>
+      <button data-v="0">ROOKIE<small>slow reactions, loose aim</small></button>
+      <button data-v="1" class="sel">PRO<small>predicts, aims, rotates</small></button>
+      <button data-v="2">LEGEND<small>aerials + demolitions</small></button>
     </div>
     <div class="label">MATCH LENGTH</div>
     <div class="seg" id="segLen">
@@ -424,6 +424,7 @@ addEventListener('resize',function(){
 
 /* arena constants */
 var FW=32,FL=48,GOAL_W=8,GOAL_H=6,GOAL_D=5.5,CEIL=20,BALL_R=1.15;
+var BALL_G=20.5,CAR_G=23.5; /* ball floats a touch longer than cars, like the real thing */
 
 function canvasTex(w,h,draw){
   var c=document.createElement('canvas');c.width=w;c.height=h;
@@ -674,9 +675,12 @@ function makeCar(team,isPlayer,colorHex,accentHex){
     team:team,isPlayer:!!isPlayer,mesh:buildCarMesh(colorHex,accentHex),
     pos:new THREE.Vector3(),vel:new THREE.Vector3(),heading:0,vy:0,y:0,
     boost:33,grounded:true,flipT:0,flipDir:1,flipAxis:'pitch',jumps:0,hitCd:0,steerVis:0,steerSmooth:0,
-    pitch:0,roll:0,airTime:0,coyote:0,doubleWindow:0,jumpBuffer:0,jumpHeld:false,
-    demoT:0,immune:0,supersonic:false,bodyIdx:0,_lastHitAir:false,
+    pitch:0,roll:0,pitchVel:0,rollVel:0,dodgeT:0,airTime:0,coyote:0,doubleWindow:0,jumpBuffer:0,jumpHeld:false,
+    demoT:0,immune:0,supersonic:false,bodyIdx:0,_lastHitAir:false,_grip:9,_aerialBannerCd:0,
+    _pitchTarget:null,_rollTarget:null,
     input:{throttle:0,steer:0,boost:false,drift:false},aiThink:Math.random()*0.2,aiTarget:new THREE.Vector3(),
+    aiIntent:'chase',aiSpeed:30,aiBoostWant:false,aiErrX:0,aiErrZ:0,aiFlipCd:0,aiFlipT:-1,aiJumpCd:0,
+    aiAerial:false,aiKickoff:false,aiDemoCd:0,
     role:'chase',name:isPlayer?'YOU':(team==='blue'?'ACE':'RIVAL')
   };
 }
@@ -751,7 +755,7 @@ function kickoffPositions(){
       else if(i===0){c.pos.set(-11,0,sign*20);}
       else{c.pos.set(11,0,sign*33);}
       c.heading=sign<0?0:Math.PI;
-      c.vel.set(0,0,0);c.vy=0;c.y=0;c.flipT=0;c.jumps=0;c.pitch=0;c.roll=0;c.demoT=0;c.immune=1;c.steerSmooth=0;
+      c.vel.set(0,0,0);c.vy=0;c.y=0;c.flipT=0;c.dodgeT=0;c.jumps=0;c.pitch=0;c.roll=0;c.pitchVel=0;c.rollVel=0;c.demoT=0;c.immune=1;c.steerSmooth=0;c.aiKickoff=true;c.aiKickoffT=0;c.aiAerial=false;c.aiFlipT=-1;c._pitchTarget=null;c._rollTarget=null;
       c.boost=Math.max(c.boost,33);
       syncCarMesh(c,0);
     });
@@ -818,114 +822,401 @@ function showGameUI(on){
   });
 }
 
-/* ---------- AI ---------- */
+/* ---------- AI ----------
+   The AI reads the ball's future, not its present: it simulates the
+   trajectory (gravity, bounces, walls), works out the earliest point it
+   can actually reach, then decides whether to shoot, clear, shadow,
+   rotate back, grab boost or hunt a demo. Difficulty changes reaction
+   time, prediction error, shot placement and aerial skill — not just
+   top speed. */
 var DIFF=[
- {speed:0.72,react:0.35,err:7,boostUse:0.25,jump:0},
- {speed:0.9,react:0.18,err:3.5,boostUse:0.6,jump:0.35},
- {speed:1.02,react:0.08,err:1.4,boostUse:0.9,jump:0.7}
+ {speed:0.74,react:0.38,err:5.5,aerial:0,   boostUse:0.35,demo:0,   challenge:0.4},
+ {speed:0.92,react:0.20,err:2.6,aerial:0.5, boostUse:0.7, demo:0.3, challenge:0.75},
+ {speed:1.03,react:0.10,err:1.1,aerial:0.95,boostUse:0.95,demo:0.85,challenge:0.95}
 ];
-function aiControl(c,dt){
-  var d=DIFF[settings.diff];
-  c._speedMul=d.speed*(c._stageMul||1);
-  if(c.demoT>0){c.input.throttle=0;c.input.boost=false;return;}
-  c.aiThink-=dt;
-  var attackGoalZ=c.team==='blue'?FL:-FL;
-  var defendGoalZ=-attackGoalZ;
-  if(c.aiThink<=0){
-    c.aiThink=d.react*(0.7+Math.random()*0.6);
-    var mates=cars.filter(function(o){return o.team===c.team&&o.demoT<=0;});
-    if(mates.length>1){
-      var myD=c.pos.distanceTo(ball.pos);
-      var others=mates.filter(function(o){return o!==c;});
-      var mateD=others.length?Math.min.apply(null,others.map(function(o){return o.pos.distanceTo(ball.pos);})):1e9;
-      c.role=myD<=mateD?'chase':'support';
-    }else c.role='chase';
-    /* predict where the ball will be, including bounce height */
-    var bp=ball.pos.clone();
-    var lead=clamp(c.pos.distanceTo(ball.pos)/26,0.15,0.85);
-    bp.x+=ball.vel.x*lead;bp.z+=ball.vel.z*lead;
-    bp.x=clamp(bp.x,-FW+2,FW-2);bp.z=clamp(bp.z,-FL+2,FL-2);
-    var target;
-    var ballThreatening=(c.team==='blue'?bp.z<-FL*0.45:bp.z>FL*0.45);
-    /* Legend hunts a demo when supersonic and player is ahead */
-    var huntDemo=settings.diff===2&&c.team==='orange'&&c.vel.length()>27&&player.demoT<=0&&c.pos.distanceTo(player.pos)<26;
-    if(huntDemo){
-      target=player.pos.clone().addScaledVector(player.vel,0.25);
-    }else if(c.role==='support'&&!ballThreatening){
-      target=new THREE.Vector3(clamp(bp.x*0.5,-16,16),0,defendGoalZ*0.55);
+function predictBallSamples(){
+  var samples=[],x=ball.pos.x,y=ball.pos.y,z=ball.pos.z;
+  var vx=ball.vel.x,vy=ball.vel.y,vz=ball.vel.z,dt=0.1;
+  for(var i=0;i<=28;i++){
+    samples.push({t:i*dt,x:x,y:y,z:z,vx:vx,vy:vy,vz:vz});
+    vy-=BALL_G*dt;
+    var dr=Math.exp(-0.06*dt);vx*=dr;vy*=dr;vz*=dr;
+    x+=vx*dt;y+=vy*dt;z+=vz*dt;
+    if(y<BALL_R){y=BALL_R;vy=Math.abs(vy)>1.7?-vy*0.74:0;vx*=0.96;vz*=0.96;}
+    if(y>CEIL-BALL_R){y=CEIL-BALL_R;vy*=-0.74;}
+    if(Math.abs(x)>FW-BALL_R){x=Math.sign(x)*(FW-BALL_R);vx*=-0.82;}
+    var mouth=Math.abs(x)<GOAL_W&&y<GOAL_H;
+    if(Math.abs(z)>FL-BALL_R&&!mouth){z=Math.sign(z)*(FL-BALL_R);vz*=-0.82;}
+    if(Math.abs(z)>FL+GOAL_D){z=Math.sign(z)*(FL+GOAL_D);vz*=-0.4;}
+  }
+  return samples;
+}
+function carTimeTo(c,x,z){
+  /* honest drive-time estimate: acceleration curve + turn penalty + boost */
+  var dx=x-c.pos.x,dz=z-c.pos.z;
+  var dist=Math.hypot(dx,dz);
+  var vmax=30*(c._speedMul||1)*(c.boost>25&&dist>26?1.3:1);
+  var fx=Math.sin(c.heading),fz=Math.cos(c.heading);
+  var v0=dist>0.1?clamp((c.vel.x*dx+c.vel.z*dz)/dist,0,vmax):0;
+  var t;
+  var ta=(vmax-v0)/18,da=(v0+vmax)/2*ta;
+  if(dist<=da){var avg=(v0+Math.sqrt(v0*v0+36*dist))/2;t=dist/Math.max(4,avg);}
+  else t=ta+(dist-da)/vmax;
+  var diff=Math.abs(angDiff(Math.atan2(dx,dz),c.heading));
+  t+=diff*0.34*(Math.hypot(c.vel.x,c.vel.z)>16?1.35:1);
+  if(!c.grounded)t+=0.35;
+  if(c.demoT>0)t+=c.demoT;
+  return t;
+}
+function aiDecide(c,d){
+  var attackZ=c.team==='blue'?FL:-FL,defendZ=-attackZ;
+  var samples=predictBallSamples();
+  var mates=cars.filter(function(o){return o.team===c.team&&o!==c;});
+  var opps=cars.filter(function(o){return o.team!==c.team;});
+  var myTime=carTimeTo(c,ball.pos.x,ball.pos.z);
+  var mateTime=999,oppTime=999,oppFirst=null;
+  mates.forEach(function(o){mateTime=Math.min(mateTime,carTimeTo(o,ball.pos.x,ball.pos.z));});
+  opps.forEach(function(o){
+    var t=carTimeTo(o,ball.pos.x,ball.pos.z);
+    if(t<oppTime){oppTime=t;oppFirst=o;}
+  });
+  var iAmFirst=myTime<=mateTime+0.15;
+  var teamFirst=Math.min(myTime,mateTime)<=oppTime+0.1;
+  /* threat reading: where is the ball going relative to my goal? */
+  var towardMine=defendZ<0?-ball.vel.z:ball.vel.z;
+  var ballDefHalf=defendZ<0?ball.pos.z<-4:ball.pos.z>4;
+  var ballDefThird=defendZ<0?ball.pos.z<-FL*0.34:ball.pos.z>FL*0.34;
+  var incomingShot=towardMine>9&&ballDefHalf&&Math.abs(ball.pos.x)<16;
+  var threatened=incomingShot||ballDefThird;
+  /* late-game game sense: trailing pushes up, leading protects */
+  var myScore=c.team==='blue'?score.blue:score.orange;
+  var theirScore=c.team==='blue'?score.orange:score.blue;
+  var push=(timeLeft<28&&!golden)?(myScore<theirScore?1:(myScore>theirScore?-1:0)):0;
+  /* persistent aim error — smoothed, so the car doesn't weave */
+  c.aiErrX=lerp(c.aiErrX,(Math.random()*2-1)*d.err,0.55);
+  c.aiErrZ=lerp(c.aiErrZ,(Math.random()*2-1)*d.err*0.5,0.55);
+  c.aiBoostWant=false;
+  function setTarget(intent,x,z,speed,boost){
+    c.aiIntent=intent;
+    c.aiTarget.set(clamp(x,-FW+2,FW-2),0,clamp(z,-FL+1.5,FL-1.5));
+    c.aiSpeed=speed;c.aiBoostWant=!!boost;
+  }
+  /* ---- kickoff: first man attacks the ball, second man cheats / boosts ---- */
+  if(c.aiKickoff){
+    if(iAmFirst){
+      /* aim at the ball first — a diagonal kickoff aimed at the goal
+         misses the ball completely — then drive through it */
+      var bdKick=Math.hypot(ball.pos.x-c.pos.x,ball.pos.z-c.pos.z);
+      var kickSpeed=d.speed>=1?44:(d.speed>0.8?40:27);
+      var kickBoost=d.speed>0.8;
+      if(bdKick>10)setTarget('kickoff',ball.pos.x+c.aiErrX*0.15,ball.pos.z,kickSpeed,kickBoost);
+      else setTarget('kickoff',(c.aiErrX>=0?6.5:-6.5),attackZ*0.45,kickSpeed,kickBoost);
+    }else if(c.boost<70){
+      var kp=null,kd=1e9;
+      pads.forEach(function(pd){if(!pd.big||pd.timer>0)return;
+        if(Math.sign(pd.z)!==Math.sign(defendZ))return; /* own-half pads only */
+        var dd=Math.hypot(pd.x-c.pos.x,pd.z-c.pos.z);
+        if(dd<kd){kd=dd;kp=pd;}});
+      if(kp)setTarget('boost',kp.x,kp.z,32,c.boost>15);
+      else setTarget('support',ball.pos.x*0.4,defendZ*0.45,28,false);
     }else{
-      var dir=new THREE.Vector3(0-bp.x,0,attackGoalZ-bp.z).normalize();
-      var behind=bp.clone().addScaledVector(dir,-3.6);
-      var toBehind=c.pos.distanceTo(behind);
-      var aligned=Math.abs(angDiff(Math.atan2(dir.x,dir.z),c.heading))<0.65;
-      if(ballThreatening&&Math.abs(bp.x)<GOAL_W+4)target=bp.clone();
-      else if(toBehind>4.5&&!aligned)target=behind;
-      else target=bp.clone().addScaledVector(dir,7);
-      target.x+=(Math.random()-0.5)*d.err;
-      target.z+=(Math.random()-0.5)*d.err*0.5;
+      setTarget('support',ball.pos.x*0.4,defendZ*0.4,30,false);
     }
-    if(c.boost<22&&!huntDemo){
-      var best=null,bd=24;
+    return;
+  }
+  /* ---- demo hunt: only when the ball is safe and it's worth it ---- */
+  if(d.demo>0&&c.aiDemoCd<=0&&!threatened&&!ballDefHalf&&towardMine<6&&oppFirst&&c.boost>28){
+    var od=Math.hypot(oppFirst.pos.x-c.pos.x,oppFirst.pos.z-c.pos.z);
+    var worthIt=oppTime<myTime||Math.hypot(c.vel.x,c.vel.z)>25;
+    if(worthIt&&od<40&&Math.random()<d.demo*0.55){
+      c.aiDemoCd=7;
+      setTarget('demo',oppFirst.pos.x+oppFirst.vel.x*0.4,
+        oppFirst.pos.z+oppFirst.vel.z*0.4,45,true);
+      return;
+    }
+    c.aiDemoCd=2.2; /* don't re-roll every tick */
+  }
+  /* ---- second man: rotate, cover the goal, stay available ---- */
+  if(!iAmFirst){
+    if(threatened&&mateTime>oppTime-0.2){
+      /* goalie: on the line between ball and goal, ready to clear */
+      setTarget('goalie',clamp(ball.pos.x*0.55,-GOAL_W,GOAL_W),defendZ*0.86,30,false);
+    }else if(c.boost<20&&!threatened){
+      var bp=null,bd=1e9;
       pads.forEach(function(pd){if(pd.timer>0)return;
-        var dist=Math.hypot(pd.x-c.pos.x,pd.z-c.pos.z);
-        if(dist<bd){bd=dist;best=pd;}});
-      if(best&&Math.random()<0.65)target=new THREE.Vector3(best.x,0,best.z);
+        var dd=Math.hypot(pd.x-c.pos.x,pd.z-c.pos.z)-(pd.big?14:0);
+        if(dd<bd){bd=dd;bp=pd;}});
+      if(bp)setTarget('boost',bp.x,bp.z,30,false);
+      else setTarget('support',0,defendZ*0.4,26,false);
+    }else{
+      /* support: opposite side from the ball, halfway home — a rebound
+         and pass option that never double-commits */
+      var sx=clamp(-ball.pos.x*0.35+c.aiErrX*0.4,-20,20);
+      var sz=clamp(ball.pos.z*0.45+defendZ*0.27+push*attackZ*0.14,-FL+9,FL-9);
+      if(Math.hypot(sx-ball.pos.x,sz-ball.pos.z)<15)sz=clamp(sz+defendZ*0.22,-FL+9,FL-9);
+      setTarget('support',sx,sz,28,false);
     }
-    c.aiTarget.copy(target);
-    c.aiTarget.x=clamp(c.aiTarget.x,-FW+2,FW-2);
-    c.aiTarget.z=clamp(c.aiTarget.z,-FL+2,FL-2);
+    c.role='support';
+    return;
   }
-  var to=c.aiTarget.clone().sub(c.pos);to.y=0;
-  var dist=to.length();
-  var want=Math.atan2(to.x,to.z);
-  var diff=angDiff(want,c.heading);
-  c.input.steer=clamp(diff*1.7,-1,1);
-  var speed=c.vel.length();
-  c.input.drift=c.grounded&&Math.abs(diff)>1.15&&speed>13;
-  if(Math.abs(diff)>2.3&&speed<6&&c.grounded){
-    c.input.throttle=-1;c.input.steer=-c.input.steer;c.input.drift=false;
+  c.role='chase';
+  /* ---- boost grab: only when nobody needs you on the ball ---- */
+  var ballSafe=!threatened&&(mates.length>0||(attackZ>0?ball.pos.z>6:ball.pos.z<-6));
+  if(c.boost<15&&ballSafe&&teamFirst){
+    var gp=null,gd=1e9;
+    pads.forEach(function(pd){if(pd.timer>0)return;
+      var dd=Math.hypot(pd.x-c.pos.x,pd.z-c.pos.z)-(pd.big?16:0);
+      if(dd<gd){gd=dd;gp=pd;}});
+    if(gp&&gd<36){setTarget('boost',gp.x,gp.z,32,false);return;}
+  }
+  /* ---- shadow: opponent clearly first — stay goal-side, don't dive in ---- */
+  if(oppTime<myTime-0.45&&!incomingShot&&Math.random()<d.challenge+0.25){
+    var gx=0-ball.pos.x,gz=defendZ-ball.pos.z;
+    var gl=Math.hypot(gx,gz)||1;
+    setTarget('shadow',ball.pos.x+gx/gl*11.5,ball.pos.z+gz/gl*11.5,29,myTime>1.6);
+    return;
+  }
+  /* ---- attack / clear: intercept the future ball, aim the touch ---- */
+  var maxY=d.aerial>0&&c.boost>16?8.5:3.1;
+  var pred=null,bestScore=1e9;
+  for(var i=0;i<samples.length;i++){
+    var sm=samples[i];
+    if(sm.t<0.15)continue;
+    if(sm.y>maxY&&sm.vy>0)continue;
+    var rt=carTimeTo(c,sm.x,sm.z);
+    var scoreI=rt-sm.t;
+    if(rt<=sm.t+0.18&&sm.y<=maxY){pred=sm;break;}
+    if(scoreI<bestScore){bestScore=scoreI;pred=sm;}
+  }
+  if(!pred)pred=samples[samples.length-1];
+  var predDefThird=defendZ<0?pred.z<-FL*0.3:pred.z>FL*0.3;
+  var clearing=predDefThird||incomingShot;
+  var aimX,aimZ;
+  if(clearing){
+    /* clear upfield toward the far corner, away from the middle */
+    aimX=(pred.x>=0?1:-1)*24+c.aiErrX*0.4;
+    aimZ=attackZ*0.72;
   }else{
-    c.input.throttle=Math.abs(diff)>1.6?0.3:1;
+    /* shoot at the corner the nearest defender isn't covering */
+    var defender=null,ddBest=1e9;
+    opps.forEach(function(o){
+      var dd=Math.hypot(o.pos.x-0,o.pos.z-attackZ);
+      if(dd<ddBest){ddBest=dd;defender=o;}
+    });
+    aimX=(defender&&defender.pos.x>0?-1:1)*GOAL_W*0.7+c.aiErrX*0.38;
+    aimX=clamp(aimX,-GOAL_W*0.92,GOAL_W*0.92);
+    aimZ=attackZ;
   }
-  if(dist<3&&c.role==='support')c.input.throttle=0;
-  var ballDist=c.pos.distanceTo(ball.pos);
-  c.input.boost=c.boost>4&&Math.abs(diff)<0.4&&dist>16&&Math.random()<d.boostUse+0.35;
-  /* aerial: jump for a high ball, nose up and boost into it */
-  if(c.grounded&&ball.pos.y>2.6&&ballDist<8&&Math.abs(diff)<0.7&&Math.random()<d.jump*dt*10){
-    doJump(c);
+  var sdx=aimX-pred.x,sdz=aimZ-pred.z;
+  var sl=Math.hypot(sdx,sdz)||1;sdx/=sl;sdz/=sl;
+  c.aiPredY=pred.y;
+  var behind=(c.pos.x-pred.x)*sdx+(c.pos.z-pred.z)*sdz; /* <0 = behind the ball */
+  var distBall=Math.hypot(ball.pos.x-c.pos.x,ball.pos.z-c.pos.z);
+  var urgent=incomingShot||(threatened&&oppTime<myTime+0.3);
+  if(behind>2){
+    /* wrong side at ANY distance: never drive through the ball toward my
+       own goal. Loop around it — or, if it's already heading for my net,
+       race goal-side (offset so the run doesn't clip the ball) to save. */
+    var side=(c.pos.x-pred.x)*(-sdz)+(c.pos.z-pred.z)*(sdx)>=0?1:-1;
+    if(Math.abs(pred.x)>FW-11)side=pred.x>0?-1:1;
+    if(urgent){
+      setTarget('save',
+        pred.x-sdx*7+(-sdz)*side*5,
+        pred.z-sdz*7+(sdx)*side*5,44,true);
+    }else{
+      setTarget('reposition',
+        pred.x+(-sdz)*side*11-sdx*6,
+        pred.z+(sdx)*side*11-sdz*6,31,c.boost>30);
+    }
+    return;
   }
-  if(!c.grounded){
-    var wantPitch=clamp(Math.atan2(ball.pos.y-(c.y+1),Math.max(3,ballDist))*0.9,-0.4,0.95);
-    c.pitch=lerp(c.pitch,wantPitch,1-Math.pow(0.01,dt));
-    if(ball.pos.y>2.4&&ballDist<20&&c.boost>3&&Math.random()<d.jump+0.25)c.input.boost=true;
-    if(c.jumps===1&&ballDist<4.5&&Math.random()<d.jump*dt*12)doJump(c);
+  var approachX=pred.x-sdx*4.6+c.aiErrX*0.25;
+  var approachZ=pred.z-sdz*4.6+c.aiErrZ*0.25;
+  var distApproach=Math.hypot(approachX-c.pos.x,approachZ-c.pos.z);
+  var headingErr=Math.abs(angDiff(Math.atan2(sdx,sdz),c.heading));
+  if(distApproach>5.5&&behind<-5&&headingErr>0.55&&!urgent){
+    setTarget(clearing?'clear':'attack',approachX,approachZ,33,c.boost>22);
+  }else{
+    /* drive through the ball toward the aim point */
+    setTarget(clearing?'clear':'shoot',pred.x+sdx*8,pred.z+sdz*8,
+      urgent?42:36,c.boost>10&&Math.random()<d.boostUse+0.3);
   }
 }
-
+function aiControl(c,dt){
+  var diffIdx=c.team==='blue'?Math.max(1,settings.diff):settings.diff;
+  var d=DIFF[diffIdx];
+  c._speedMul=d.speed*(c._stageMul||1);
+  c.aiFlipCd=Math.max(0,c.aiFlipCd-dt);
+  c.aiJumpCd=Math.max(0,c.aiJumpCd-dt);
+  c.aiDemoCd=Math.max(0,c.aiDemoCd-dt);
+  if(c.demoT>0){c.input.throttle=0;c.input.boost=false;c.input.steer=0;return;}
+  if(Math.hypot(ball.pos.x,ball.pos.z)>7||ball.vel.length()>5)c.aiKickoff=false;
+  if(c.aiKickoff){ /* never stay in kickoff mode if the ball never moves */
+    c.aiKickoffT=(c.aiKickoffT||0)+dt;
+    if(c.aiKickoffT>4.5)c.aiKickoff=false;
+  }
+  c.aiThink-=dt;
+  if(c.aiThink<=0){
+    c.aiThink=d.react*(0.75+Math.random()*0.5);
+    aiDecide(c,d);
+  }
+  var speed=Math.hypot(c.vel.x,c.vel.z);
+  var fx=Math.sin(c.heading),fz=Math.cos(c.heading);
+  var fwd=c.vel.x*fx+c.vel.z*fz;
+  var ballDist=Math.hypot(ball.pos.x-c.pos.x,ball.pos.z-c.pos.z);
+  var ballAng=angDiff(Math.atan2(ball.pos.x-c.pos.x,ball.pos.z-c.pos.z),c.heading);
+  /* scheduled dodge (speed flip / aerial flip) */
+  if(c.aiFlipT>0){
+    c.aiFlipT-=dt;
+    if(c.aiFlipT<=0){
+      c.aiFlipT=-1;
+      if(!c.grounded&&c.jumps===1){
+        c.input.throttle=1;c.input.steer=clamp(ballAng*1.5,-1,1);
+        doJump(c);
+      }
+    }
+  }
+  /* ---- airborne: aerial toward the ball, or recover wheels-down ---- */
+  if(!c.grounded){
+    c.input.drift=false;
+    var wantAerial=(c.aiAerial||(ball.pos.y>2.7&&d.aerial>0))&&
+      (c.aiIntent==='shoot'||c.aiIntent==='attack'||c.aiIntent==='clear'||c.aiIntent==='kickoff');
+    if(wantAerial&&ballDist<30){
+      c._pitchTarget=clamp(Math.atan2(ball.pos.y-(c.y+1),Math.max(3,ballDist))*0.95,-0.25,1.05);
+      c._rollTarget=0;
+      c.input.steer=clamp(ballAng*1.8,-1,1);
+      c.input.throttle=0;
+      c.input.boost=c.boost>3&&ballDist>4.5&&Math.abs(ballAng)<0.8;
+      /* flip into the ball when it's in range */
+      var closing=ballDist>0.1?((ball.pos.x-c.pos.x)*c.vel.x+(ball.pos.z-c.pos.z)*c.vel.z)/ballDist:0;
+      if(c.jumps===1&&ballDist<5.4&&closing>3&&c.aiFlipT<0&&Math.random()<d.aerial+0.3){
+        c.input.throttle=1;c.input.steer=clamp(ballAng*1.5,-1,1);
+        doJump(c);
+      }
+    }else{
+      /* recovery: level out so the landing keeps your speed */
+      c._pitchTarget=0;c._rollTarget=0;
+      var toT=angDiff(Math.atan2(c.aiTarget.x-c.pos.x,c.aiTarget.z-c.pos.z),c.heading);
+      c.input.steer=clamp(toT*1.6,-1,1);
+      c.input.throttle=0;c.input.boost=false;
+    }
+    return;
+  }
+  c._pitchTarget=null;c._rollTarget=null;
+  /* ---- grounded driving ---- */
+  var dx=c.aiTarget.x-c.pos.x,dz=c.aiTarget.z-c.pos.z;
+  var dist=Math.hypot(dx,dz);
+  var diff=angDiff(Math.atan2(dx,dz),c.heading);
+  /* demo avoidance: a supersonic opponent bearing down gets a swerve,
+     and at Legend a jump over the hit */
+  if(diffIdx>=1){
+    var danger=null;
+    cars.forEach(function(o){
+      if(o.team===c.team||o.demoT>0)return;
+      var os=Math.hypot(o.vel.x,o.vel.z);
+      if(os<bodyOf(o).demoAt)return;
+      var odx=c.pos.x-o.pos.x,odz=c.pos.z-o.pos.z;
+      var od=Math.hypot(odx,odz);
+      if(od>21||od<0.1)return;
+      var closing=(o.vel.x*odx+o.vel.z*odz)/od;
+      if(closing>17)danger={o:o,od:od};
+    });
+    if(danger){
+      var cross=Math.sin(danger.o.heading)*dz-Math.cos(danger.o.heading)*dx;
+      c.input.steer=cross>=0?1:-1;
+      c.input.throttle=1;c.input.drift=false;
+      c.input.boost=c.boost>10;
+      if(diffIdx===2&&danger.od<8.5&&c.aiJumpCd<=0){
+        doJump(c);c.aiJumpCd=1.4;
+      }
+      return;
+    }
+  }
+  /* stuck against a wall or another car: back out */
+  if(speed<2.2&&dist>6&&c.aiIntent!=='support'&&c.aiIntent!=='goalie'){
+    c._stuckT=(c._stuckT||0)+dt;
+    if(c._stuckT>0.75){c._reverseT=0.55;c._stuckT=0;}
+  }else c._stuckT=0;
+  if(c._reverseT>0){
+    c._reverseT-=dt;
+    c.input.throttle=-1;c.input.steer=-clamp(diff*1.6,-1,1);
+    c.input.boost=false;c.input.drift=false;
+    return;
+  }
+  /* target behind and close: reverse-turn instead of a huge loop */
+  if(Math.abs(diff)>2.35&&dist<11&&speed<13){
+    c.input.throttle=-1;
+    c.input.steer=-clamp(diff*1.8,-1,1);
+    c.input.boost=false;c.input.drift=false;
+    return;
+  }
+  var desired=c.aiSpeed||30;
+  if(Math.abs(diff)>1.25)desired=Math.min(desired,10);
+  else if(Math.abs(diff)>0.8)desired=Math.min(desired,16);
+  else if(Math.abs(diff)>0.45)desired=Math.min(desired,23);
+  if((c.aiIntent==='support'||c.aiIntent==='goalie'||c.aiIntent==='boost')&&dist<9){
+    desired=Math.min(desired,3.5+dist*1.7);   /* arrive, don't orbit */
+  }
+  c.input.steer=clamp(diff*2.1,-1,1);
+  if(dist<2.4&&(c.aiIntent==='support'||c.aiIntent==='goalie')){
+    c.input.throttle=speed>3.5?-1:0;
+    c.input.steer=clamp(ballAng*1.8,-1,1);    /* face the play while waiting */
+  }else if(fwd<desired-1){
+    c.input.throttle=1;
+  }else if(fwd>desired+4.5){
+    c.input.throttle=-1;                      /* brake for the turn */
+  }else{
+    c.input.throttle=0;
+  }
+  c.input.drift=Math.abs(diff)>0.95&&speed>14&&dist>7;
+  /* boost with intent: aligned, far, and not already supersonic.
+     Conserve a low tank unless the moment matters. */
+  var urgentIntent=c.aiIntent==='shoot'||c.aiIntent==='clear'||
+    c.aiIntent==='kickoff'||c.aiIntent==='demo';
+  c.input.boost=c.aiBoostWant&&Math.abs(diff)<0.3&&dist>14&&speed<39&&
+    c.boost>4&&fwd>7&&(c.boost>18||urgentIntent);
+  /* flip for speed on a long straight (kickoffs included) */
+  if(diffIdx>=1&&c.aiFlipCd<=0&&Math.abs(diff)<0.22&&dist>34&&speed>15&&speed<27.5&&
+     (c.boost<26||c.aiIntent==='kickoff')&&(ballDist>17||c.aiIntent==='kickoff')){
+    doJump(c);
+    c.aiFlipT=0.17;c.aiFlipCd=2.4;
+    return;
+  }
+  /* jump for a high ball: fast aerial at Legend (boost straight away),
+     a plain jump-and-flip at Pro, nothing fancy at Rookie */
+  if(c.aiJumpCd<=0&&ballDist<8.5&&ball.pos.y>2.5&&Math.abs(ballAng)<0.75&&
+     (d.aerial>0||ball.pos.y<4)&&
+     (c.aiIntent==='shoot'||c.aiIntent==='attack'||c.aiIntent==='clear')){
+    doJump(c);
+    c.aiAerial=d.aerial>0;
+    c.aiJumpCd=1.3;
+    if(diffIdx===2&&c.boost>12)c.input.boost=true;
+  }
+}
 /* ---------- physics ---------- */
 function doJump(c){
   if(state!=='play'||c.demoT>0)return;
   var fx=Math.sin(c.heading),fz=Math.cos(c.heading);
+  var rx=Math.cos(c.heading),rz=-Math.sin(c.heading);
   if(c.grounded||c.coyote>0){
-    c.vy=9.4*bodyOf(c).jump;c.grounded=false;c.coyote=0;c.jumps=1;
-    c.airTime=0;c.doubleWindow=1.3;
+    c.vy=9.8*bodyOf(c).jump;c.grounded=false;c.coyote=0;c.jumps=1;
+    c.airTime=0;c.doubleWindow=1.35;
     if(c.isPlayer)sfx.jump();
   }else if(c.jumps===1&&c.doubleWindow>0){
-    c.jumps=2;c.flipT=0.55;
+    /* dodge: direction comes from steer + throttle, diagonals included */
+    c.jumps=2;c.flipT=0.55;c.dodgeT=0.5;
     var st=c.input.steer,th=c.input.throttle;
-    if(Math.abs(st)>0.5&&th===0){
-      /* side flip */
-      c.flipAxis='roll';c.flipDir=st>0?1:-1;
-      var rx=Math.cos(c.heading),rz=-Math.sin(c.heading);
-      c.vel.x+=rx*9*c.flipDir;c.vel.z+=rz*9*c.flipDir;
-    }else if(th<0){
-      c.flipAxis='pitch';c.flipDir=-1;
-      c.vel.x-=fx*8.5;c.vel.z-=fz*8.5;
-    }else{
-      c.flipAxis='pitch';c.flipDir=1;
-      c.vel.x+=fx*10;c.vel.z+=fz*10;
-    }
-    c.vy=Math.max(c.vy,3);
+    var dx=fx*th+rx*st,dz=fz*th+rz*st;
+    var dl=Math.hypot(dx,dz);
+    if(dl<0.2){dx=fx;dz=fz;dl=1;th=1;}
+    dx/=dl;dz/=dl;
+    var impulse=th<0&&Math.abs(st)<0.5?9.5:11.2;
+    c.vel.x+=dx*impulse;c.vel.z+=dz*impulse;
+    if(Math.abs(st)>0.5&&th===0){c.flipAxis='roll';c.flipDir=st>0?1:-1;}
+    else{c.flipAxis='pitch';c.flipDir=th<0?-1:1;}
+    /* a dodge cancels a fall instead of adding to it — that's what makes
+       flip shots and recoveries feel snappy */
+    c.vy=Math.max(c.vy,th<0?3.6:2.4);
     if(c.isPlayer)sfx.flip();
   }else{
     c.jumpBuffer=0.16; /* buffered jump fires on landing */
@@ -954,7 +1245,8 @@ function stepCar(c,dt){
       var sign=c.team==='blue'?-1:1;
       c.pos.set((Math.random()<0.5?-14:14),0,sign*38);
       c.heading=sign<0?0:Math.PI;
-      c.vel.set(0,0,0);c.y=0;c.vy=0;c.pitch=0;c.roll=0;c.boost=Math.max(c.boost,33);
+      c.vel.set(0,0,0);c.y=0;c.vy=0;c.pitch=0;c.roll=0;c.pitchVel=0;c.rollVel=0;
+      c.boost=Math.max(c.boost,33);
       c.immune=1.2;c.grounded=true;c.jumps=0;
       burst(c.pos,24,7,0.7,[0x37a6ff,0xffffff],0.9);
       if(c.isPlayer)sfx.whoosh();
@@ -963,61 +1255,90 @@ function stepCar(c,dt){
   }
   c.immune=Math.max(0,c.immune-dt);
   c.jumpBuffer=Math.max(0,c.jumpBuffer-dt);
+  c.dodgeT=Math.max(0,c.dodgeT-dt);
+  c._aerialBannerCd=Math.max(0,c._aerialBannerCd-dt);
   var inp=c.input;
-  /* smooth steering ramp = analog feel, no instant full-lock twitch */
-  var rate=c.isPlayer?settings.sens:11;
-  var dSteer=clamp(inp.steer-c.steerSmooth,-rate*dt,rate*dt);
-  c.steerSmooth+=dSteer;
+  /* analog steering ramp; wheel returns to centre faster than it winds on */
+  var rate=(c.isPlayer?settings.sens:11)*(inp.steer===0?1.7:1);
+  c.steerSmooth+=clamp(inp.steer-c.steerSmooth,-rate*dt,rate*dt);
   c.steerVis=c.steerSmooth;
   var fx=Math.sin(c.heading),fz=Math.cos(c.heading);
   var fwd=c.vel.x*fx+c.vel.z*fz;
-  var speed=c.vel.length();
+  var speed=Math.hypot(c.vel.x,c.vel.z);
   var mul=c._speedMul||1;
   if(c.grounded){
-    c.coyote=0.12;c.airTime=0;
-    /* speed-sensitive steering: sharp slow, stable supersonic */
-    var authority=(2.55*body.handle)/(1+speed*0.02);
-    var rollFactor=clamp(Math.abs(fwd)/5.5,Math.abs(inp.throttle)>0?0.3:0,1);
-    if(inp.drift)authority*=1.6;
+    c.coyote=0.12;c.airTime=0;c.aiAerial=false;
+    c._pitchTarget=null;c._rollTarget=null;
+    /* yaw-rate curve: lively at parking speed, planted at supersonic,
+       handbrake (drift) unlocks a much tighter arc */
+    var authority=(1.12+1.85*Math.exp(-speed/17))*body.handle;
+    if(inp.drift)authority*=1.55;
+    var rollFactor=clamp(Math.abs(fwd)/6,Math.abs(inp.throttle)>0?0.28:0,1);
+    if(inp.drift&&inp.throttle!==0)rollFactor=Math.max(rollFactor,0.6);
     c.heading+=c.steerSmooth*authority*rollFactor*dt*(fwd<-0.5?-1:1);
-    c.pitch=lerp(c.pitch,0,1-Math.pow(0.000001,dt));
-    c.roll=lerp(c.roll,0,1-Math.pow(0.000001,dt));
+    /* suspension settles the body flat */
+    var settle=1-Math.exp(-14*dt);
+    c.pitch+=(0-c.pitch)*settle;c.roll+=(0-c.roll)*settle;
+    c.pitchVel=0;c.rollVel=0;
   }else{
     c.coyote=Math.max(0,c.coyote-dt);
     c.airTime+=dt;
     c.doubleWindow=Math.max(0,c.doubleWindow-dt);
-    if(inp.drift){
-      c.roll+=c.steerSmooth*3.4*dt;            /* air roll */
-      c.heading+=c.steerSmooth*0.35*dt;
-    }else{
-      c.heading+=c.steerSmooth*1.55*dt;        /* air yaw */
-      c.roll=lerp(c.roll,0,1-Math.pow(0.01,dt));
+    if(c._pitchTarget!==null&&c._pitchTarget!==undefined){
+      /* AI / recovery: PD torque toward a target attitude */
+      var pErr=angDiff(c._pitchTarget,c.pitch);
+      c.pitchVel+=clamp(pErr*11-c.pitchVel*3.4,-13,13)*dt;
+    }else if(c.isPlayer){
+      if(inp.throttle>0)c.pitchVel-=8.2*dt;       /* GAS = nose down */
+      if(inp.throttle<0)c.pitchVel+=8.2*dt;       /* BRAKE = nose up */
     }
-    if(c.isPlayer){
-      if(inp.throttle>0)c.pitch-=2.0*dt;       /* GAS = nose down */
-      if(inp.throttle<0)c.pitch+=2.0*dt;       /* BRAKE = nose up */
-      c.pitch=clamp(c.pitch,-1.25,1.25);
+    if(c._rollTarget!==null&&c._rollTarget!==undefined){
+      var rErr=angDiff(c._rollTarget,c.roll);
+      c.rollVel+=clamp(rErr*11-c.rollVel*3.4,-13,13)*dt;
+    }else if(inp.drift){
+      c.rollVel+=c.steerSmooth*10.5*dt;           /* air roll */
     }
-    if(c.jumpHeld&&c.vy>0&&c.airTime<0.24)c.vy+=17*dt; /* hold jump = higher */
+    if(!inp.drift)c.heading+=c.steerSmooth*1.7*dt; /* air yaw */
+    else c.heading+=c.steerSmooth*0.3*dt;
+    c.pitchVel*=Math.exp(-2.6*dt);
+    c.rollVel*=Math.exp(-2.6*dt);
+    c.pitchVel=clamp(c.pitchVel,-3.4,3.4);
+    c.rollVel=clamp(c.rollVel,-3.6,3.6);
+    c.pitch+=c.pitchVel*dt;
+    c.roll+=c.rollVel*dt;
+    /* full loops are allowed; keep angles wrapped for landing checks */
+    c.pitch=angDiff(c.pitch,0);c.roll=angDiff(c.roll,0);
+    if(c.jumpHeld&&c.vy>0&&c.airTime<0.22)c.vy+=14*dt; /* hold jump = higher */
   }
+  /* recompute axes AFTER any heading change this step */
   fx=Math.sin(c.heading);fz=Math.cos(c.heading);
-  var latX=c.vel.x-fx*fwd,latZ=c.vel.z-fz*fwd;
+  var rx=Math.cos(c.heading),rz=-Math.sin(c.heading);
+  fwd=c.vel.x*fx+c.vel.z*fz;
+  var boosting=inp.boost&&c.boost>0&&state==='play';
   if(c.grounded){
     var maxF=30*mul*body.speed;
     if(inp.throttle>0){
-      var accel=27*(1-clamp(fwd/maxF,0,1)*0.72);
+      /* strong launch that tapers as you approach top speed */
+      var accel=28*clamp(1-fwd/(maxF*1.1),0.06,1);
       c.vel.x+=fx*accel*dt;c.vel.z+=fz*accel*dt;
     }else if(inp.throttle<0){
-      if(fwd>1){c.vel.x-=fx*40*dt;c.vel.z-=fz*40*dt;}
-      else{c.vel.x+=fx*17*dt;c.vel.z+=fz*17*dt;}
+      if(fwd>0.8){c.vel.x-=fx*44*dt;c.vel.z-=fz*44*dt;}        /* brake */
+      else{                                                      /* reverse */
+        var rAccel=-19*clamp(1+fwd/15.5,0.08,1);
+        c.vel.x+=fx*rAccel*dt;c.vel.z+=fz*rAccel*dt;
+      }
+    }else if(!boosting&&Math.abs(fwd)>0.4){
+      var coast=2.4*Math.sign(fwd);                              /* rolling resistance */
+      c.vel.x-=fx*coast*dt;c.vel.z-=fz*coast*dt;
     }
   }
   /* boost thrust follows the nose — pitch up and you fly */
-  if(inp.boost&&c.boost>0&&state==='play'){
-    c.boost=Math.max(0,c.boost-32*dt);
+  if(boosting){
+    c.boost=Math.max(0,c.boost-33*dt);
     var cp=Math.cos(c.pitch);
-    c.vel.x+=fx*cp*36*dt;c.vel.z+=fz*cp*36*dt;
-    if(!c.grounded)c.vy+=Math.sin(c.pitch)*36*dt;
+    var thrust=c.grounded?34:37;
+    c.vel.x+=fx*cp*thrust*dt;c.vel.z+=fz*cp*thrust*dt;
+    if(!c.grounded)c.vy+=Math.sin(c.pitch)*thrust*dt;
     if(Math.random()<0.8){
       var trailHex=c.isPlayer?TRAILS[profile.trail].hex:0xff9500;
       spawnP(c.pos.x-fx*2.6,c.y+0.55-Math.sin(c.pitch)*2,c.pos.z-fz*2.6,
@@ -1025,56 +1346,84 @@ function stepCar(c,dt){
         0.42,trailHex);
     }
   }
-  var grip=c.grounded?(inp.drift?1.1:8.5):0.25;
-  var latKill=1-Math.exp(-grip*dt);
-  c.vel.x-=latX*latKill;c.vel.z-=latZ*latKill;
-  if(c.grounded&&inp.drift&&speed>9&&Math.random()<0.7){
+  /* tyre grip: kill sideways slide. Drift loosens it progressively so a
+     powerslide keeps its momentum instead of stopping dead. */
+  var lat=c.vel.x*rx+c.vel.z*rz;
+  var gripTarget=c.grounded?(inp.drift?1.35:9.5):0.22;
+  c._grip+=(gripTarget-c._grip)*(1-Math.exp(-9*dt));
+  var latKill=lat*(1-Math.exp(-c._grip*dt));
+  c.vel.x-=rx*latKill;c.vel.z-=rz*latKill;
+  if(c.grounded&&inp.drift&&speed>9&&Math.abs(lat)>4&&Math.random()<0.7){
     spawnP(c.pos.x,0.3,c.pos.z,(Math.random()-0.5)*3,1.4,(Math.random()-0.5)*3,0.55,0xdddddd);
   }
-  var drag=c.grounded?(inp.drift?0.55:0.32):0.06;
+  var drag=c.grounded?(inp.drift?0.3:0.1):0.045;
   c.vel.multiplyScalar(Math.exp(-drag*dt));
+  /* soft speed caps: momentum from flips/bumps bleeds off, never hard-clips */
+  speed=Math.hypot(c.vel.x,c.vel.z);
+  var cap=boosting?44*body.speed:Math.max(35*mul*body.speed,speed-6*dt);
+  if(speed>cap&&speed>0.01){
+    var excess=speed-cap;
+    var cut=Math.min(excess,excess*3.2*dt+2.5*dt);
+    c.vel.x-=c.vel.x/speed*cut;c.vel.z-=c.vel.z/speed*cut;
+  }
   fwd=c.vel.x*fx+c.vel.z*fz;
-  var cap=(inp.boost&&c.boost>0)?45*body.speed:35*mul*body.speed;
-  if(c.grounded&&fwd>cap){var over=fwd-cap;c.vel.x-=fx*over;c.vel.z-=fz*over;}
-  if(fwd<-13.5){var under=fwd+13.5;c.vel.x-=fx*under;c.vel.z-=fz*under;}
+  if(fwd<-14.5){var under=fwd+14.5;c.vel.x-=fx*under*0.7;c.vel.z-=fz*under*0.7;}
   c.pos.x+=c.vel.x*dt;c.pos.z+=c.vel.z*dt;
   if(!c.grounded||c.vy>0){
-    c.vy-=23*dt;c.y+=c.vy*dt;
+    c.vy=Math.max(-38,c.vy-CAR_G*dt);c.y+=c.vy*dt;
     if(c.y>=CEIL-1.6){c.y=CEIL-1.6;c.vy=Math.min(c.vy,0);}
-    if(c.y<=0){
-      var hard=c.vy<-13;
-      c.y=0;c.grounded=true;c.jumps=0;c.flipT=0;
-      var np=Math.atan2(Math.sin(c.pitch),Math.cos(c.pitch));
-      if(Math.abs(np)>2.3||Math.abs(c.roll)>2.3){
-        c.vy=4.2;c.grounded=false;c.pitch=0;c.roll=0; /* turtle recovery hop */
-        burst(c.pos,14,5,0.5,[0xffd60a,0xffffff],0.7);
-        if(c.isPlayer)sfx.bump();
-      }else{
-        c.vy=0;c.pitch=0;c.roll=0;
-        burst(c.pos,hard?16:7,hard?6:3,0.45,[0xcccccc,0x999999],0.3);
-        if(hard&&c.isPlayer){sfx.bump();shake=Math.min(0.5,shake+0.18);}
+    if(c.y<=0&&c.vy<=0){
+      var impact=-c.vy;
+      var upDot=Math.cos(c.pitch)*Math.cos(c.roll); /* 1 = wheels down, -1 = roof */
+      c.y=0;c.flipT=0;
+      if(upDot>0.5){
+        /* clean landing keeps your speed — land straight, keep momentum */
+        c.grounded=true;c.jumps=0;c.vy=0;c.pitch=0;c.roll=0;c.pitchVel=0;c.rollVel=0;
+        if(impact>16){c.vel.multiplyScalar(0.88);if(c.isPlayer)shake=Math.min(0.5,shake+0.18);}
+        burst(c.pos,impact>13?16:7,impact>13?6:3,0.45,[0xcccccc,0x999999],0.3);
+        if(impact>13&&c.isPlayer)sfx.bump();
         if(c.jumpBuffer>0){c.jumpBuffer=0;doJump(c);}
+      }else if(upDot>-0.25){
+        /* landed on a side: bounce, scrub speed, wobble upright */
+        c.vy=3.4;c.grounded=false;c.jumps=0;
+        c.vel.multiplyScalar(0.62);
+        c.pitch*=0.35;c.roll*=0.35;c.pitchVel*=0.3;c.rollVel*=0.3;
+        burst(c.pos,14,5,0.5,[0xffd60a,0xffffff],0.7);
+        if(c.isPlayer){sfx.bump();shake=Math.min(0.5,shake+0.2);}
+      }else{
+        /* on your roof: recovery hop back onto your wheels */
+        c.vy=4.6;c.grounded=false;c.jumps=0;
+        c.vel.multiplyScalar(0.45);
+        c.pitch=0;c.roll=0;c.pitchVel=0;c.rollVel=0;
+        burst(c.pos,16,5.5,0.55,[0xffd60a,0xffffff],0.8);
+        if(c.isPlayer){sfx.bump();shake=Math.min(0.5,shake+0.22);}
       }
     }
   }
   if(c.flipT>0)c.flipT=Math.max(0,c.flipT-dt);
-  /* bounds + chamfered corners */
-  c.pos.x=clamp(c.pos.x,-FW+1.4,FW-1.4);
+  /* arena bounds with a little bounce + tangential scrub */
+  if(c.pos.x>FW-1.4){c.pos.x=FW-1.4;if(c.vel.x>0){c.vel.x*=-0.38;c.vel.z*=0.9;}}
+  if(c.pos.x<-(FW-1.4)){c.pos.x=-(FW-1.4);if(c.vel.x<0){c.vel.x*=-0.38;c.vel.z*=0.9;}}
   var inMouth=Math.abs(c.pos.x)<GOAL_W-0.6&&c.y<GOAL_H-1;
   var zLim=inMouth?FL+GOAL_D-1.2:FL-1.4;
-  if(c.pos.z>zLim){c.pos.z=zLim;if(c.vel.z>0)c.vel.z*=-0.35;}
-  if(c.pos.z<-zLim){c.pos.z=-zLim;if(c.vel.z<0)c.vel.z*=-0.35;}
-  if(Math.abs(c.pos.x)>=FW-1.41&&Math.sign(c.vel.x)===Math.sign(c.pos.x))c.vel.x*=-0.35;
+  if(c.pos.z>zLim){c.pos.z=zLim;if(c.vel.z>0){c.vel.z*=-0.38;c.vel.x*=0.9;}}
+  if(c.pos.z<-zLim){c.pos.z=-zLim;if(c.vel.z<0){c.vel.z*=-0.38;c.vel.x*=0.9;}}
+  /* chamfered corners: reflect off the 45-degree wall properly */
   var corner=Math.abs(c.pos.x)+Math.abs(c.pos.z)-(FW+FL-9);
   if(corner>0&&Math.abs(c.pos.z)<FL-1){
     var sx=Math.sign(c.pos.x),sz=Math.sign(c.pos.z);
-    c.pos.x-=sx*corner/2;c.pos.z-=sz*corner/2;
-    var vn=(c.vel.x*sx+c.vel.z*sz)/2;
-    if(vn>0){c.vel.x-=sx*vn;c.vel.z-=sz*vn;}
+    var inv=1/Math.SQRT2,nx2=sx*inv,nz2=sz*inv;
+    c.pos.x-=nx2*corner*inv;c.pos.z-=nz2*corner*inv;
+    var vn2=c.vel.x*nx2+c.vel.z*nz2;
+    if(vn2>0){
+      c.vel.x-=nx2*vn2*1.38;c.vel.z-=nz2*vn2*1.38;
+      c.vel.x*=0.94;c.vel.z*=0.94;
+    }
   }
   pads.forEach(function(pd){
     if(pd.timer>0)return;
-    if(Math.abs(pd.x-c.pos.x)<2.1&&Math.abs(pd.z-c.pos.z)<2.1&&c.y<2){
+    var pr=pd.big?2.5:2.0;
+    if(Math.abs(pd.x-c.pos.x)<pr&&Math.abs(pd.z-c.pos.z)<pr&&c.y<2.2){
       pd.timer=pd.big?10:7;
       c.boost=clamp(c.boost+(pd.big?100:28),0,100);
       pd.orb.visible=false;pd.ring.material.opacity=0.25;
@@ -1103,57 +1452,100 @@ function postCollide(px,py,pz,axis){
     ball.pos.x=cx+nx*min;ball.pos.y=cy+ny*min;ball.pos.z=cz+nz*min;
     var vn=ball.vel.x*nx+ball.vel.y*ny+ball.vel.z*nz;
     if(vn<0){
-      ball.vel.x-=1.84*vn*nx;ball.vel.y-=1.84*vn*ny;ball.vel.z-=1.84*vn*nz;
+      ball.vel.x-=1.86*vn*nx;ball.vel.y-=1.86*vn*ny;ball.vel.z-=1.86*vn*nz;
+      /* posts kill a little tangential speed and add a wobble of spin */
+      ball.vel.multiplyScalar(0.96);
+      ball.spin.y+=clamp(vn*0.3,-4,4);
       if(Math.abs(vn)>4)sfx.post();
       burst(ball.pos,8,4,0.35,[0xffffff,0xffd60a],0.6);
     }
   }
 }
 function stepBall(dt){
-  /* Magnus curve from spin */
-  var mx=(ball.spin.y*ball.vel.z-ball.spin.z*ball.vel.y)*0.014;
-  var my=(ball.spin.z*ball.vel.x-ball.spin.x*ball.vel.z)*0.014;
-  var mz=(ball.spin.x*ball.vel.y-ball.spin.y*ball.vel.x)*0.014;
-  ball.vel.x+=clamp(mx,-6,6)*dt;ball.vel.y+=clamp(my,-4,4)*dt;ball.vel.z+=clamp(mz,-6,6)*dt;
-  ball.vel.y-=19.5*dt;
+  /* Magnus effect: spin bends the flight — topspin dips, sidespin curves */
+  var mx=(ball.spin.y*ball.vel.z-ball.spin.z*ball.vel.y)*0.02;
+  var my=(ball.spin.z*ball.vel.x-ball.spin.x*ball.vel.z)*0.02;
+  var mz=(ball.spin.x*ball.vel.y-ball.spin.y*ball.vel.x)*0.02;
+  var mLen=Math.hypot(mx,my,mz);
+  if(mLen>7){mx*=7/mLen;my*=7/mLen;mz*=7/mLen;}
+  ball.vel.x+=mx*dt;ball.vel.y+=my*dt;ball.vel.z+=mz*dt;
+  ball.vel.y-=BALL_G*dt;
+  /* quadratic-ish air drag: rockets slow down, gentle balls barely notice */
+  var sp0=ball.vel.length();
+  ball.vel.multiplyScalar(Math.exp(-(0.045+0.0016*sp0)*dt));
   ball.pos.addScaledVector(ball.vel,dt);
   if(ball.pos.y<BALL_R){
     ball.pos.y=BALL_R;
-    if(ball.vel.y<-2.4){ball.vel.y*=-0.74;sfx.hit(Math.abs(ball.vel.y)*0.45);}
-    else ball.vel.y=0;
-    var fr=Math.exp(-0.5*dt);
-    ball.vel.x*=fr;ball.vel.z*=fr;
-    ball.spin.set(ball.vel.z/BALL_R,ball.spin.y*0.6,-ball.vel.x/BALL_R);
+    var impact=-ball.vel.y;
+    if(impact>1.7){
+      /* livelier bounce off a soft drop, deader off a rocket */
+      var rest=impact>15?0.66:0.78;
+      ball.vel.y=impact*rest;
+      /* contact friction: backspin checks up, topspin kicks forward,
+         sidespin deflects sideways — the bounce reads the spin */
+      var slipX=ball.vel.x+ball.spin.z*BALL_R;
+      var slipZ=ball.vel.z-ball.spin.x*BALL_R;
+      ball.vel.x-=slipX*0.16+ball.spin.y*0.1;
+      ball.vel.z-=slipZ*0.16;
+      ball.spin.x=lerp(ball.spin.x,ball.vel.z/BALL_R,0.4);
+      ball.spin.z=lerp(ball.spin.z,-ball.vel.x/BALL_R,0.4);
+      ball.spin.y*=0.65;
+      if(impact>3)sfx.hit(impact*0.5);
+    }else{
+      ball.vel.y=0;
+      /* rolling: light resistance so the ball keeps travelling, spin
+         settles into a true roll */
+      var fr=Math.exp(-0.3*dt);
+      ball.vel.x*=fr;ball.vel.z*=fr;
+      var hSpeed=Math.hypot(ball.vel.x,ball.vel.z);
+      if(hSpeed<0.35){ball.vel.x*=Math.exp(-2.2*dt);ball.vel.z*=Math.exp(-2.2*dt);}
+      ball.spin.x=lerp(ball.spin.x,ball.vel.z/BALL_R,1-Math.exp(-6*dt));
+      ball.spin.z=lerp(ball.spin.z,-ball.vel.x/BALL_R,1-Math.exp(-6*dt));
+      ball.spin.y*=Math.exp(-1.4*dt);
+    }
   }
-  if(ball.pos.y>CEIL-BALL_R){ball.pos.y=CEIL-BALL_R;ball.vel.y*=-0.72;}
+  if(ball.pos.y>CEIL-BALL_R){
+    ball.pos.y=CEIL-BALL_R;
+    if(ball.vel.y>0)ball.vel.y*=-0.74;
+    ball.vel.x*=0.96;ball.vel.z*=0.96;
+  }
   if(Math.abs(ball.pos.x)>FW-BALL_R){
     ball.pos.x=Math.sign(ball.pos.x)*(FW-BALL_R);
     if(Math.abs(ball.vel.x)>6)sfx.hit(Math.abs(ball.vel.x)*0.35);
-    ball.vel.x*=-0.8;
+    ball.vel.x*=-0.82;
+    ball.vel.y*=0.95;ball.vel.z*=0.95;      /* wall friction */
+    ball.spin.y=clamp(ball.spin.y+ball.vel.z*0.06,-8,8);
   }
-  /* chamfered corners */
+  /* chamfered corners reflect off the diagonal, not an invisible box */
   var corner=Math.abs(ball.pos.x)+Math.abs(ball.pos.z)-(FW+FL-9);
   if(corner>0&&Math.abs(ball.pos.z)<FL-0.5){
     var sx=Math.sign(ball.pos.x),sz=Math.sign(ball.pos.z);
-    ball.pos.x-=sx*corner/2;ball.pos.z-=sz*corner/2;
-    var vn=(ball.vel.x*sx+ball.vel.z*sz)/2;
-    if(vn>0){ball.vel.x-=sx*vn*1.8;ball.vel.z-=sz*vn*1.8;}
+    var inv=1/Math.SQRT2,nx=sx*inv,nz=sz*inv;
+    ball.pos.x-=nx*corner*inv;ball.pos.z-=nz*corner*inv;
+    var vn=ball.vel.x*nx+ball.vel.z*nz;
+    if(vn>0){
+      ball.vel.x-=nx*vn*1.82;ball.vel.z-=nz*vn*1.82;
+      ball.vel.x*=0.96;ball.vel.z*=0.96;
+      if(vn>7)sfx.hit(vn*0.35);
+    }
   }
   var inMouth=Math.abs(ball.pos.x)<GOAL_W-BALL_R*0.4&&ball.pos.y<GOAL_H;
   if(Math.abs(ball.pos.z)>FL-BALL_R&&!inMouth){
     ball.pos.z=Math.sign(ball.pos.z)*(FL-BALL_R);
     if(Math.abs(ball.vel.z)>7)sfx.hit(Math.abs(ball.vel.z)*0.35);
-    ball.vel.z*=-0.8;
+    ball.vel.z*=-0.82;
+    ball.vel.x*=0.95;ball.vel.y*=0.95;
+    ball.spin.y=clamp(ball.spin.y-ball.vel.x*0.06,-8,8);
   }
   if(inMouth){
     if(Math.abs(ball.pos.x)>GOAL_W-BALL_R*0.7){
-      ball.pos.x=Math.sign(ball.pos.x)*(GOAL_W-BALL_R*0.7);ball.vel.x*=-0.62;
+      ball.pos.x=Math.sign(ball.pos.x)*(GOAL_W-BALL_R*0.7);ball.vel.x*=-0.6;
     }
     if(ball.pos.y>GOAL_H-BALL_R&&Math.abs(ball.pos.z)>FL){
-      ball.pos.y=GOAL_H-BALL_R;ball.vel.y*=-0.62;
+      ball.pos.y=GOAL_H-BALL_R;ball.vel.y*=-0.6;
     }
     if(Math.abs(ball.pos.z)>FL+GOAL_D-BALL_R){
-      ball.pos.z=Math.sign(ball.pos.z)*(FL+GOAL_D-BALL_R);ball.vel.z*=-0.42;
+      ball.pos.z=Math.sign(ball.pos.z)*(FL+GOAL_D-BALL_R);ball.vel.z*=-0.4;
     }
   }
   [-1,1].forEach(function(sg){
@@ -1161,10 +1553,9 @@ function stepBall(dt){
     postCollide(GOAL_W,0,sg*FL,'y');
     postCollide(0,GOAL_H,sg*FL,'x');
   });
-  ball.vel.multiplyScalar(Math.exp(-0.1*dt));
-  ball.spin.multiplyScalar(Math.exp(-0.25*dt));
+  ball.spin.multiplyScalar(Math.exp(-0.22*dt));
   var sp=ball.vel.length();
-  if(sp>54)ball.vel.multiplyScalar(54/sp);
+  if(sp>56)ball.vel.multiplyScalar(56/sp);
   if(sp>26&&Math.random()<0.8){
     spawnP(ball.pos.x,ball.pos.y,ball.pos.z,0,0,0,0.3,sp>38?0xffd60a:0xbfe2ff);
   }
@@ -1180,68 +1571,121 @@ function stepBall(dt){
 }
 function carBallCollisions(){
   cars.forEach(function(c){
-    if(c.hitCd>0||c.demoT>0)return;
+    if(c.demoT>0)return;
     var body=bodyOf(c);
     var dx=ball.pos.x-c.pos.x,dz=ball.pos.z-c.pos.z;
     var sinH=Math.sin(c.heading),cosH=Math.cos(c.heading);
-    /* ball in car-local space: localX across, localZ along nose */
+    /* ball in car-local space: localX across, localZ along the nose */
     var lx=dx*cosH-dz*sinH;
     var lz=dx*sinH+dz*cosH;
     var hx=1.28*body.scale[0],hz=2.35*body.scale[2];
-    var noseLift=lz*Math.sin(c.pitch);
+    var noseLift=lz*Math.sin(c.pitch)*0.75;
     var cy=c.y+0.85*body.scale[1]+noseLift;
     var dy=ball.pos.y-cy;
-    var qx=clamp(lx,-hx,hx),qz=clamp(lz,-hz,hz),qy=clamp(dy,-0.75,0.75);
+    var qx=clamp(lx,-hx,hx),qz=clamp(lz,-hz,hz),qy=clamp(dy,-0.78,0.78);
     var ex=lx-qx,ey=dy-qy,ez=lz-qz;
     var dist=Math.hypot(ex,ey,ez);
     if(dist>BALL_R)return;
     var nlx,nly,nlz;
     if(dist>0.001){nlx=ex/dist;nly=ey/dist;nlz=ez/dist;}
     else{nlx=0;nly=0.35;nlz=1;var nl=Math.hypot(nlx,nly,nlz);nlx/=nl;nly/=nl;nlz/=nl;}
-    /* normal back to world */
     var nx=nlx*cosH+nlz*sinH;
     var nz=-nlx*sinH+nlz*cosH;
     var ny=nly;
-    /* push ball out of the hitbox */
+    /* always de-penetrate, even during the hit cooldown, so the ball can
+       never sink into the car and pop out the other side */
     var push=BALL_R-dist+0.02;
     ball.pos.x+=nx*push;ball.pos.y+=ny*push;ball.pos.z+=nz*push;
     if(ball.pos.y<BALL_R)ball.pos.y=BALL_R;
+    if(c.hitCd>0)return;
     var carFwd=c.vel.x*sinH+c.vel.z*cosH;
+    var carSpeed=Math.hypot(c.vel.x,c.vel.z);
     var carVelY=c.grounded?0:c.vy;
-    var relN=(ball.vel.x-c.vel.x)*nx+(ball.vel.y-carVelY)*ny+(ball.vel.z-c.vel.z)*nz;
-    var flipping=c.flipT>0;
-    var power=(8+Math.max(0,carFwd)*0.6+(flipping?10:0)+(!c.grounded?3.5:0)+(c.supersonic?4:0))*body.power;
-    /* soft dribble: gentle touch keeps ball glued instead of launching */
-    var gentle=Math.abs(carFwd)<7&&!flipping&&c.grounded&&ball.pos.y<BALL_R+1.4;
-    if(gentle)power=Math.min(power,7.5);
-    if(relN<power){
-      var imp=power-relN;
-      ball.vel.x+=nx*imp+c.vel.x*0.3;
-      ball.vel.z+=nz*imp+c.vel.z*0.3;
-      var lift=clamp(carFwd*0.15,0,5.5)+(flipping?3.6:0)+(!c.grounded?2.4:0);
-      if(lz>hz*0.45)lift*=1.35;              /* nose contact pops it up */
-      if(gentle)lift*=0.25;
-      if(ball.pos.y<BALL_R+0.45)ball.vel.y=Math.max(ball.vel.y,lift*0.78+ny*imp*0.4);
-      else ball.vel.y+=lift*0.35+ny*imp*0.55;
-      /* spin from tangential contact -> curve + dip */
-      ball.spin.set(
-        clamp((ball.vel.z-c.vel.z)*0.35,-9,9)+(flipping?-4:0),
-        clamp((lx)*2.2,-7,7),
-        clamp(-(ball.vel.x-c.vel.x)*0.35,-9,9));
-      c.hitCd=0.13;
-      var wasTouch=lastTouch;lastTouch=c;
-      c._lastHitAir=c.y>1.1;
-      sfx.hit(power);
-      burst(ball.pos,flipping?16:10,5.5,0.45,[0xffffff,0xffd60a,0x37a6ff],0.7);
-      if(c.isPlayer){
-        shake=Math.min(0.5,shake+power*0.011);
-        if(ball.vel.z>7&&ball.pos.z>8)matchStats.shots++;
-        if(c._lastHitAir){matchStats.aerials++;banner('✈ AERIAL TOUCH!','','#7df9ff',700);}
+    var flipping=c.dodgeT>0;
+    /* ---- dribble carry: a slow ball settling on the roof is cushioned
+       and carried, not launched. Flip to flick it. ---- */
+    var relHx=ball.vel.x-c.vel.x,relHz=ball.vel.z-c.vel.z;
+    var relH=Math.hypot(relHx,relHz);
+    if(c.grounded&&!flipping&&ball.pos.y>1.45&&ball.pos.y<3.5&&
+       Math.abs(lx)<1.15&&Math.abs(lz)<1.7&&relH<9.5&&Math.abs(ball.vel.y)<7.5){
+      var carryX=c.pos.x+sinH*0.45,carryZ=c.pos.z+cosH*0.45;
+      ball.vel.x=c.vel.x+(carryX-ball.pos.x)*4.2;
+      ball.vel.z=c.vel.z+(carryZ-ball.pos.z)*4.2;
+      ball.vel.y=clamp((c.y+2.4-ball.pos.y)*5.5,-4,5);
+      ball.spin.set(ball.vel.z/BALL_R*0.5,0,-ball.vel.x/BALL_R*0.5);
+      c.hitCd=0.03;
+      lastTouch=c;c._lastHitAir=false;
+      return;
+    }
+    /* ---- strike model: pick the ball's outgoing speed along the contact
+       normal from how the car met it, then blend the rest of its motion
+       toward the car's. Nose = power + aim, side = deflection, roof = pop. */
+    var vn=ball.vel.x*nx+ball.vel.y*ny+ball.vel.z*nz;
+    var carVn=c.vel.x*nx+carVelY*ny+c.vel.z*nz;
+    var incoming=Math.max(0,-(vn-carVn));       /* how hard the ball arrived */
+    var gentle=carSpeed<8&&!flipping&&c.grounded&&ball.pos.y<BALL_R+1.4;
+    var desired;
+    if(gentle){
+      desired=Math.max(4.2,carVn+3.6);          /* soft first touch, keep it close */
+    }else{
+      desired=(9+Math.max(0,carFwd)*0.74+(flipping?11.5:0)+(!c.grounded?4.5:0)+
+               (c.supersonic?4:0))*body.power;
+      /* blocking a rocket still clears it — saves shouldn't dribble out */
+      desired=Math.max(desired,incoming*0.55+7);
+      if(nlz>0.55)desired*=1.08;               /* clean nose contact */
+      if(Math.abs(nlx)>0.65)desired*=0.82;      /* glancing side contact */
+      desired=Math.min(desired,47);
+    }
+    if(vn>=desired&&incoming<2)return;          /* already leaving faster */
+    var imp=desired-vn;
+    ball.vel.x+=nx*imp;ball.vel.y+=ny*imp;ball.vel.z+=nz*imp;
+    /* tangential blend: the ball picks up the car's sideways motion, which
+       is what lets you steer a shot with your heading */
+    var blend=gentle?0.45:(nlz>0.55?0.34:(nly>0.55?0.5:0.2));
+    var tx=ball.vel.x-(ball.vel.x*nx+ball.vel.y*ny+ball.vel.z*nz)*nx;
+    var tz=ball.vel.z-(ball.vel.x*nx+ball.vel.y*ny+ball.vel.z*nz)*nz;
+    var ctx=c.vel.x-carVn*nx,ctz=c.vel.z-carVn*nz;
+    ball.vel.x+=(ctx-tx)*blend;
+    ball.vel.z+=(ctz-tz)*blend;
+    /* nose strikes aim where the car points (a nudge, not auto-aim) */
+    if(!gentle&&nlz>0.5&&carFwd>6){
+      var hSp=Math.hypot(ball.vel.x,ball.vel.z);
+      if(hSp>1){
+        var aimX=lerp(ball.vel.x/hSp,sinH,0.26),aimZ=lerp(ball.vel.z/hSp,cosH,0.26);
+        var aLen=Math.hypot(aimX,aimZ)||1;
+        ball.vel.x=aimX/aLen*hSp;ball.vel.z=aimZ/aLen*hSp;
       }
-      if(c.team==='blue'&&ball.pos.z<-FL+14&&wasTouch&&wasTouch.team==='orange'){
-        matchStats.saves++;
-        if(c.isPlayer)banner('SAVE!','WHAT A STOP','#37a6ff',900);
+    }
+    /* lift: nose + speed pops it up, a flip launches it, gentle stays down */
+    if(ball.pos.y<BALL_R+0.9){
+      var lift=gentle?0.8:clamp(1.6+Math.max(0,carFwd)*0.17+(flipping?4.2:0)+
+               Math.max(0,Math.sin(c.pitch))*5,0,12);
+      if(nlz<=0.3)lift*=0.45;                   /* side/rear contact stays flatter */
+      ball.vel.y=Math.max(ball.vel.y,lift);
+    }
+    /* spin from the strike: fast nose hits get topspin (dip), off-centre
+       hits get sidespin (curve) */
+    ball.spin.set(
+      clamp(ball.vel.z*0.3,-10,10)+(flipping?-2:0),
+      clamp(-lx*2.6,-7,7),
+      clamp(-ball.vel.x*0.3,-10,10));
+    c.hitCd=0.09;
+    var wasTouch=lastTouch;lastTouch=c;
+    c._lastHitAir=c.y>1.1;
+    sfx.hit(clamp(imp*0.55,3,26));
+    burst(ball.pos,flipping?16:10,5.5,0.45,[0xffffff,0xffd60a,0x37a6ff],0.7);
+    if(c.isPlayer){
+      shake=Math.min(0.5,shake+imp*0.008);
+      if(ball.vel.z>9&&ball.pos.z>6)matchStats.shots++;
+      if(c._lastHitAir&&c._aerialBannerCd<=0){
+        matchStats.aerials++;c._aerialBannerCd=2.5;
+        banner('✈ AERIAL TOUCH!','','#7df9ff',700);
       }
+    }
+    /* a save = blue touch near the blue goal while the ball was coming in */
+    if(c.team==='blue'&&ball.pos.z<-FL+15&&(wasTouch&&wasTouch.team==='orange')){
+      matchStats.saves++;
+      if(c.isPlayer)banner('SAVE!','WHAT A STOP','#37a6ff',900);
     }
   });
 }
@@ -1249,35 +1693,62 @@ function carCarCollisions(){
   for(var i=0;i<cars.length;i++)for(var j=i+1;j<cars.length;j++){
     var a=cars[i],b=cars[j];
     if(a.demoT>0||b.demoT>0)continue;
-    if(Math.abs(a.y-b.y)>1.7)continue;
-    var dx=b.pos.x-a.pos.x,dz=b.pos.z-a.pos.z;
-    var d=Math.hypot(dx,dz),min=3.15;
-    if(d>=min||d<=0.01)continue;
-    var nx=dx/d,nz=dz/d;
-    /* demolition check before the bump resolves it */
-    if(a.team!==b.team){
-      var aSpeed=Math.hypot(a.vel.x,a.vel.z),bSpeed=Math.hypot(b.vel.x,b.vel.z);
-      var aClosing=a.vel.x*nx+a.vel.z*nz;
-      var bClosing=-(b.vel.x*nx+b.vel.z*nz);
-      if(aSpeed>bodyOf(a).demoAt&&aClosing>17&&b.immune<=0){demolish(b,a);continue;}
-      if(bSpeed>bodyOf(b).demoAt&&bClosing>17&&a.immune<=0){demolish(a,b);continue;}
+    /* landing on another car bounces you off its roof */
+    if(Math.abs(a.y-b.y)>1.7){
+      var top=a.y>b.y?a:b,bot=a.y>b.y?b:a;
+      if(Math.hypot(a.pos.x-b.pos.x,a.pos.z-b.pos.z)<2.6&&top.vy<0&&top.y-bot.y<2.6){
+        top.vy=4.2;top.grounded=false;top.jumps=0;
+        if(top.isPlayer)sfx.bump();
+      }
+      continue;
     }
-    var push=(min-d)/2;
-    a.pos.x-=nx*push;a.pos.z-=nz*push;
-    b.pos.x+=nx*push;b.pos.z+=nz*push;
+    /* capsule-vs-capsule: two circles per car, so nose-to-side bumps and
+       side-by-side rubs resolve like car shapes, not beach balls */
+    var best=null;
+    [-1.15,1.15].forEach(function(offA){
+      var ax=a.pos.x+Math.sin(a.heading)*offA,az=a.pos.z+Math.cos(a.heading)*offA;
+      [-1.15,1.15].forEach(function(offB){
+        var bx=b.pos.x+Math.sin(b.heading)*offB,bz=b.pos.z+Math.cos(b.heading)*offB;
+        var dx=bx-ax,dz=bz-az,d=Math.hypot(dx,dz);
+        if(!best||d<best.d)best={d:d,dx:dx,dz:dz,ax:ax,az:az,bx:bx,bz:bz};
+      });
+    });
+    var min=2.5;
+    if(!best||best.d>=min||best.d<=0.01)continue;
+    var nx=best.dx/best.d,nz=best.dz/best.d;
+    var aSpeed=Math.hypot(a.vel.x,a.vel.z),bSpeed=Math.hypot(b.vel.x,b.vel.z);
+    var aClosing=a.vel.x*nx+a.vel.z*nz;
+    var bClosing=-(b.vel.x*nx+b.vel.z*nz);
+    /* demolition: supersonic, closing fast, and hitting with the front of
+       the car. Head-on at matched speed is just a huge bump. */
+    if(a.team!==b.team){
+      var aFront=Math.sin(a.heading)*nx+Math.cos(a.heading)*nz;
+      var bFront=-(Math.sin(b.heading)*nx+Math.cos(b.heading)*nz);
+      if(aSpeed>bodyOf(a).demoAt&&aClosing>16&&aFront>0.3&&b.immune<=0&&
+         !(bSpeed>bodyOf(b).demoAt&&bClosing>aClosing-4)){demolish(b,a);continue;}
+      if(bSpeed>bodyOf(b).demoAt&&bClosing>16&&bFront>0.3&&a.immune<=0&&
+         !(aSpeed>bodyOf(a).demoAt&&aClosing>bClosing-4)){demolish(a,b);continue;}
+    }
+    var massA=bodyOf(a).scale[0]*bodyOf(a).scale[1];
+    var massB=bodyOf(b).scale[0]*bodyOf(b).scale[1];
+    var totalInv=1/massA+1/massB;
+    var push=min-best.d;
+    a.pos.x-=nx*push*(1/massA)/totalInv;a.pos.z-=nz*push*(1/massA)/totalInv;
+    b.pos.x+=nx*push*(1/massB)/totalInv;b.pos.z+=nz*push*(1/massB)/totalInv;
     var rel=(b.vel.x-a.vel.x)*nx+(b.vel.z-a.vel.z)*nz;
     if(rel<0){
-      var imp=-rel*0.78;
-      a.vel.x-=nx*imp;a.vel.z-=nz*imp;
-      b.vel.x+=nx*imp;b.vel.z+=nz*imp;
-      /* bump also shoves sideways a touch, like a real check */
-      var tx=-nz,tz=nx;
-      a.vel.x+=tx*imp*0.12;a.vel.z+=tz*imp*0.12;
-      b.vel.x-=tx*imp*0.12;b.vel.z-=tz*imp*0.12;
-      if(Math.abs(rel)>6){
+      var imp=-rel*1.38/totalInv;              /* restitution ~0.38 */
+      a.vel.x-=nx*imp/massA;a.vel.z-=nz*imp/massA;
+      b.vel.x+=nx*imp/massB;b.vel.z+=nz*imp/massB;
+      /* off-centre contact twists both cars a little */
+      var aArm=(best.ax-a.pos.x)*nz-(best.az-a.pos.z)*nx;
+      var bArm=(best.bx-b.pos.x)*nz-(best.bz-b.pos.z)*nx;
+      a.heading+=clamp(aArm*imp*0.004,-0.14,0.14);
+      b.heading-=clamp(bArm*imp*0.004,-0.14,0.14);
+      if(Math.abs(rel)>5){
         sfx.bump();
         burst(new THREE.Vector3((a.pos.x+b.pos.x)/2,1,(a.pos.z+b.pos.z)/2),10,4.5,0.4,[0xffd60a,0xffffff],0.6);
-        if(a.isPlayer||b.isPlayer)shake=Math.min(0.6,shake+0.22);
+        if(a.isPlayer||b.isPlayer)shake=Math.min(0.6,shake+0.2);
       }
     }
   }
@@ -1880,9 +2351,9 @@ function frame(now){
       ballMesh.position.copy(ball.pos);
     }else if(state==='play'||state==='goal'){
       acc+=dt;
-      var step=1/120,guard=0;
+      var step=1/180,guard=0;
       playerInput();
-      while(acc>=step&&guard<14){
+      while(acc>=step&&guard<22){
         acc-=step;guard++;
         if(state==='play'){
           cars.forEach(function(c){if(!c.isPlayer)aiControl(c,step);});
