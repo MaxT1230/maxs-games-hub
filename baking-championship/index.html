@@ -1,0 +1,1121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- max-app-mode v1 -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#07070c">
+<style id="max-app-mode-css">
+html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+canvas,button,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input,textarea,select{font-size:max(16px,1em)!important}
+button,[role="button"],input[type="button"],input[type="submit"]{min-height:48px!important;min-width:48px!important;box-sizing:border-box}
+</style>
+<script id="max-app-mode-js">
+(function(){if(window.__maxAppMode)return;window.__maxAppMode=1;
+var lastTap=0,fsTried=false;
+['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
+document.addEventListener('dblclick',function(e){if(!e.target.closest('input,textarea,select'))e.preventDefault();},{passive:false});
+document.addEventListener('touchend',function(e){var now=Date.now();var t=e.target;
+var interactive=t.closest&&t.closest('input,textarea,select,button,a,[role="button"],canvas');
+if(!interactive&&now-lastTap<350&&e.cancelable)e.preventDefault();lastTap=now;},{passive:false});
+document.addEventListener('click',function(e){if(fsTried)return;var b=e.target.closest&&e.target.closest('button,a,[role="button"]');
+if(!b)return;var txt=(b.textContent||'').trim();if(!/start|play|tap/i.test(txt))return;fsTried=true;
+try{var el=document.documentElement;var p=el.requestFullscreen?el.requestFullscreen():null;if(p&&p.catch)p.catch(function(){});}catch(err){}},{capture:true,passive:true});
+})();
+</script>
+<!-- /max-app-mode v1 -->
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:,">
+<title>Baking Championship 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#123b3c}
+  body{font-family:Nunito,system-ui,sans-serif;color:#fff;touch-action:manipulation}
+  button{font-family:inherit;cursor:pointer;border:0;color:inherit}
+  button:active{transform:scale(.97)}
+  #app{position:fixed;inset:0;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#1d6a68 0%,#123b3c 55%,#0a2426 100%)}
+  #c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #fallback{position:absolute;inset:0;display:none;place-items:center;font-size:120px;pointer-events:none}
+
+  /* ---------- HUD ---------- */
+  #hud{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:6px;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 10px 8px;z-index:20;pointer-events:none}
+  .pill{pointer-events:auto;display:inline-flex;align-items:center;gap:5px;background:rgba(8,30,32,.72);
+    border:2px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 10px;font-weight:900;font-size:14px;
+    backdrop-filter:blur(8px);min-height:40px;white-space:nowrap;flex:none}
+  .pill .ic{font-size:16px}
+  #hud .spacer{flex:1;min-width:2px}
+  .iconBtn{pointer-events:auto;width:44px;height:44px;flex:none;border-radius:50%;background:rgba(8,30,32,.72);
+    border:2px solid rgba(255,255,255,.18);font-size:20px;display:grid;place-items:center;backdrop-filter:blur(8px)}
+
+  /* ---------- Challenge card ---------- */
+  #challenge{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));left:12px;z-index:15;
+    background:linear-gradient(160deg,rgba(255,248,235,.97),rgba(255,233,199,.97));color:#4a2c14;
+    border-radius:18px;padding:10px 14px 11px;max-width:min(320px,72vw);
+    box-shadow:0 10px 28px rgba(0,0,0,.35);border:3px solid #ffb703}
+  #challenge .round{font-size:11px;font-weight:900;letter-spacing:.14em;color:#c2410c;text-transform:uppercase}
+  #challenge h1{font-family:"Baloo 2",cursive;font-size:23px;line-height:1.05;margin:2px 0 3px}
+  #challenge p{margin:0;font-size:13.5px;font-weight:800;color:#7c4a21;line-height:1.35}
+  #rivals{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));right:12px;z-index:15;width:132px;
+    background:rgba(8,30,32,.66);border:2px solid rgba(255,255,255,.14);border-radius:16px;padding:9px 11px;backdrop-filter:blur(8px)}
+  #rivals h3{margin:0 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#ffd166}
+  .rival{margin-bottom:7px}
+  .rival:last-child{margin-bottom:0}
+  .rival .nm{display:flex;justify-content:space-between;font-size:12px;font-weight:900;margin-bottom:3px}
+  .rival .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+  .rival .fill{height:100%;width:0%;border-radius:99px;transition:width .6s ease}
+  @media (max-width:560px){ #rivals{display:none} #challenge{max-width:76vw}
+    .pill{padding:5px 8px;font-size:13px} .iconBtn{width:42px;height:42px;font-size:18px} #hud{gap:5px;padding-left:8px;padding-right:8px} }
+  #app.menu #challenge,#app.menu #rivals,#app.menu #panel,#app.menu .dragHint{display:none}
+
+  /* ---------- Toast ---------- */
+  #toast{position:absolute;top:calc(70px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-16px);
+    z-index:40;background:#fff;color:#123b3c;font-family:"Baloo 2",cursive;font-size:20px;font-weight:800;
+    padding:10px 22px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;
+    transition:all .25s ease;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #toast.bad{background:#ffe1e1;color:#9d0208}
+  #toast.good{background:#d9f99d;color:#365314}
+
+  /* ---------- Bottom panel ---------- */
+  #panel{position:absolute;left:50%;transform:translateX(-50%);z-index:25;
+    bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:min(780px,calc(100% - 16px));max-height:63dvh;overflow-y:auto;touch-action:pan-y;
+    background:linear-gradient(180deg,rgba(43,16,48,.92),rgba(26,10,34,.95));
+    border:2px solid rgba(255,209,102,.35);border-radius:26px;padding:14px 16px 16px;
+    box-shadow:0 18px 50px rgba(0,0,0,.55);backdrop-filter:blur(12px)}
+  #steps{display:flex;gap:6px;margin-bottom:10px}
+  .step{flex:1;text-align:center;font-size:11px;font-weight:900;letter-spacing:.04em;color:rgba(255,255,255,.45);
+    padding-top:7px;border-top:5px solid rgba(255,255,255,.16);border-radius:4px;text-transform:uppercase}
+  .step.done{color:#a7f3d0;border-top-color:#34d399}
+  .step.now{color:#ffd166;border-top-color:#ffb703}
+  #phaseTitle{font-family:"Baloo 2",cursive;font-size:25px;line-height:1.05;margin:0}
+  #phaseDesc{margin:3px 0 9px;font-size:15px;font-weight:700;color:rgba(255,255,255,.82);line-height:1.4}
+  #phaseDesc b{color:#ffd166}
+
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+  @media (max-width:520px){.grid{grid-template-columns:repeat(4,1fr);gap:7px}}
+  .ing{min-height:72px;border-radius:16px;background:rgba(255,255,255,.1);border:3px solid rgba(255,255,255,.14);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-weight:900;font-size:13.5px;padding:6px 2px;transition:all .15s}
+  .ing .em{font-size:27px;line-height:1}
+  .ing.picked{background:#14532d;border-color:#4ade80;color:#bbf7d0}
+  .ing.wrong{animation:shake .35s;background:#7f1d1d;border-color:#f87171}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+  .row{display:flex;flex-wrap:wrap;gap:9px}
+  .choice{min-height:50px;flex:1 1 29%;min-width:0;border-radius:16px;background:rgba(255,255,255,.1);
+    border:3px solid rgba(255,255,255,.16);font-weight:900;font-size:13.5px;padding:6px 4px;
+    display:flex;align-items:center;justify-content:center;gap:8px}
+  .choice.sel{background:#fff;color:#3b103f;border-color:#ffb703}
+  .swatch{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.7);flex:none}
+
+  .bigBtn{width:100%;min-height:66px;border-radius:20px;margin-top:12px;
+    background:linear-gradient(135deg,#ff5d8f,#ff8c42);color:#fff;
+    font-family:"Baloo 2",cursive;font-size:26px;font-weight:800;letter-spacing:.02em;
+    box-shadow:0 10px 0 #b83a5e,0 18px 34px rgba(0,0,0,.45);transition:transform .08s,box-shadow .08s}
+  .bigBtn:active{transform:translateY(6px) scale(1);box-shadow:0 4px 0 #b83a5e}
+  .bigBtn:disabled{filter:grayscale(.7);opacity:.55;box-shadow:0 6px 0 #555}
+  .bigBtn.green{background:linear-gradient(135deg,#22c55e,#84cc16);box-shadow:0 10px 0 #15803d,0 18px 34px rgba(0,0,0,.45)}
+  .bigBtn.green:active{box-shadow:0 4px 0 #15803d}
+  .subBtn{width:100%;min-height:54px;border-radius:16px;margin-top:9px;background:rgba(255,255,255,.12);
+    border:2px solid rgba(255,255,255,.2);font-weight:900;font-size:16px}
+
+  .meterWrap{margin:6px 0 2px}
+  .meterLabels{display:flex;justify-content:space-between;font-size:12px;font-weight:900;color:rgba(255,255,255,.65);margin-bottom:5px}
+  .meter{position:relative;height:34px;border-radius:999px;background:rgba(255,255,255,.14);
+    border:3px solid rgba(255,255,255,.2);overflow:hidden}
+  .meter .zone{position:absolute;top:0;bottom:0;background:rgba(74,222,128,.55);border-left:3px solid #4ade80;border-right:3px solid #4ade80}
+  .meter .gold{position:absolute;top:0;bottom:0;background:rgba(255,183,3,.75)}
+  .meter .fillBar{position:absolute;left:0;top:0;bottom:0;width:0%;background:linear-gradient(90deg,#ffd166,#ff8c42)}
+  .meter .needle{position:absolute;top:-2px;bottom:-2px;width:8px;margin-left:-4px;background:#fff;border-radius:6px;box-shadow:0 0 0 3px #123b3c}
+  .meterNote{text-align:center;font-family:"Baloo 2",cursive;font-size:19px;margin-top:8px;min-height:26px;color:#ffd166}
+
+  .pipeCount{text-align:center;font-family:"Baloo 2",cursive;font-size:18px;margin-top:6px;color:#ffd166}
+
+  /* ---------- Overlays ---------- */
+  .overlay{position:absolute;inset:0;z-index:50;display:grid;place-items:center;padding:16px;
+    background:linear-gradient(180deg,rgba(10,36,38,.35),rgba(10,20,30,.72))}
+  .overlay.hidden{display:none}
+  #startOverlay{place-items:end center;background:linear-gradient(180deg,rgba(10,36,38,0) 30%,rgba(10,20,30,.55));
+    padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #startOverlay .card{padding:18px 22px 16px}
+  #startOverlay .card h1{font-size:clamp(32px,8vw,46px)}
+  #startOverlay .card p{font-size:15px;margin-bottom:10px}
+  .card{width:min(560px,100%);max-height:92dvh;overflow-y:auto;background:linear-gradient(180deg,#fff8eb,#ffe9c7);
+    color:#4a2c14;border-radius:30px;border:4px solid #ffb703;padding:26px 24px 24px;text-align:center;
+    box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .card .kicker{font-size:12px;font-weight:900;letter-spacing:.22em;color:#c2410c;text-transform:uppercase}
+  .card h1{font-family:"Baloo 2",cursive;font-size:clamp(38px,9vw,56px);line-height:.98;margin:6px 0 8px;color:#7c2d12}
+  .card h1 .pink{color:#e11d63}
+  .card p{font-size:16px;font-weight:800;color:#7c4a21;line-height:1.5;margin:0 0 14px}
+  .card .bigBtn{box-shadow:0 10px 0 #b83a5e,0 16px 30px rgba(0,0,0,.3)}
+  .card .subBtn{background:#fff;color:#7c2d12;border-color:#f2c879}
+  .howList{text-align:left;font-weight:800;font-size:15.5px;line-height:1.55;color:#5b3a1a;margin:0 0 6px;padding-left:22px}
+  .starsRow{font-size:52px;letter-spacing:8px;line-height:1.1}
+  .judgeRow{display:flex;gap:10px;margin:14px 0}
+  .judge{flex:1;background:#fff;border:3px solid #f2c879;border-radius:18px;padding:10px 6px}
+  .judge .face{font-size:34px}
+  .judge .jn{font-family:"Baloo 2",cursive;font-size:16px;color:#7c2d12}
+  .judge .js{font-family:"Baloo 2",cursive;font-size:30px;color:#e11d63;line-height:1}
+  .judge .jc{font-size:12px;font-weight:800;color:#7c4a21;line-height:1.3;margin-top:4px;min-height:32px}
+  .scoreLine{font-family:"Baloo 2",cursive;font-size:24px;color:#7c2d12}
+  textarea{width:100%;min-height:84px;border-radius:14px;border:3px solid #f2c879;padding:10px;
+    font-family:ui-monospace,monospace;font-size:13px;color:#4a2c14;background:#fff;resize:vertical}
+  .dragHint{position:absolute;left:50%;transform:translateX(-50%);z-index:10;pointer-events:none;
+    top:calc(58px + env(safe-area-inset-top,0px));font-size:12px;font-weight:900;color:rgba(255,255,255,.75);
+    background:rgba(8,30,32,.5);padding:5px 12px;border-radius:999px}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="app" class="menu">
+  <canvas id="c" aria-label="3D baking tent. Drag to look around."></canvas>
+  <div id="fallback" aria-hidden="true">🎂</div>
+  <div class="dragHint">👆 Drag to look around the tent</div>
+
+  <div id="hud">
+    <span class="pill"><span class="ic">🏆</span><span id="hudLevel">Round 1</span></span>
+    <span class="pill"><span class="ic">⭐</span><span id="hudStars">0</span></span>
+    <span class="pill"><span class="ic">🪙</span><span id="hudCoins">0</span></span>
+    <span class="spacer"></span>
+    <button class="iconBtn" id="soundBtn" aria-label="Toggle sound">🔊</button>
+    <button class="iconBtn" id="saveBtn" aria-label="Save code">💾</button>
+    <button class="iconBtn" id="fsBtn" aria-label="Fullscreen">⛶</button>
+  </div>
+
+  <div id="challenge">
+    <div class="round" id="chRound">Signature Bake</div>
+    <h1 id="chName">Vanilla Cupcakes</h1>
+    <p id="chDesc"></p>
+  </div>
+
+  <div id="rivals"><h3>Other Bakers</h3><div id="rivalList"></div></div>
+  <div id="toast" role="status"></div>
+
+  <section id="panel" aria-live="polite">
+    <div id="steps"></div>
+    <h2 id="phaseTitle">Ready?</h2>
+    <p id="phaseDesc"></p>
+    <div id="phaseBody"></div>
+  </section>
+
+  <!-- Start -->
+  <div class="overlay" id="startOverlay">
+    <div class="card">
+      <div class="kicker">🧁 The tent is open 🧁</div>
+      <h1>BAKING<br><span class="pink">CHAMPIONSHIP</span> 3D</h1>
+      <p>Pick your ingredients, whisk the batter, nail the bake, pipe it pretty — then face the judges. Beat the other bakers and take the trophy!</p>
+      <button class="bigBtn" id="playBtn">▶ &nbsp;START BAKING</button>
+      <button class="subBtn" id="freeBtn">🎨 Free Bake — decorate anything</button>
+      <button class="subBtn" id="howBtn">❓ How to play</button>
+      <p style="margin:14px 0 0;font-size:13.5px" id="saveInfo"></p>
+    </div>
+  </div>
+
+  <!-- How -->
+  <div class="overlay hidden" id="howOverlay">
+    <div class="card">
+      <div class="kicker">How to play</div>
+      <h1 style="font-size:38px">Win the tent 🏆</h1>
+      <ul class="howList">
+        <li>🥚 <b>Ingredients:</b> tap the 4 ingredients on the recipe card. Wrong picks cost points!</li>
+        <li>🥣 <b>Mix:</b> press and HOLD the whisk button, let go inside the green zone. Too far = overmixed!</li>
+        <li>🔥 <b>Bake:</b> choose the right temperature, then pull it out when the needle hits the gold.</li>
+        <li>🎂 <b>Decorate:</b> match the frosting &amp; topping the judges asked for, and pipe at least 8 dollops.</li>
+        <li>⭐ <b>Judging:</b> three judges score taste, bake and looks. Earn stars and coins, unlock harder rounds!</li>
+        <li>👆 Drag the tent to look around. Progress autosaves on this device.</li>
+      </ul>
+      <button class="bigBtn" id="howClose">GOT IT!</button>
+    </div>
+  </div>
+
+  <!-- Judging -->
+  <div class="overlay hidden" id="judgeOverlay">
+    <div class="card">
+      <div class="kicker" id="judgeKicker">The judges have tasted…</div>
+      <div class="starsRow" id="judgeStars">☆☆☆</div>
+      <div class="judgeRow" id="judgeRow"></div>
+      <div class="scoreLine" id="judgeScore"></div>
+      <p id="judgeVerdict" style="margin-top:6px"></p>
+      <button class="bigBtn green" id="nextBtn">NEXT ROUND ➜</button>
+      <button class="subBtn" id="menuBtn">🏠 Back to menu</button>
+    </div>
+  </div>
+
+  <!-- Save code -->
+  <div class="overlay hidden" id="saveOverlay">
+    <div class="card">
+      <div class="kicker">Save code</div>
+      <h1 style="font-size:36px">Your progress 💾</h1>
+      <p>Copy this code to keep your stars and coins safe, or paste a code to load it.</p>
+      <textarea id="saveText" aria-label="Save code"></textarea>
+      <button class="bigBtn" id="copySaveBtn">📋 COPY CODE</button>
+      <button class="subBtn" id="loadSaveBtn">⬇️ Load pasted code</button>
+      <button class="subBtn" id="saveClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+
+/* ================= DATA ================= */
+var INGREDIENTS=[
+ {id:"flour",n:"Flour",e:"🌾"},{id:"sugar",n:"Sugar",e:"🍚"},{id:"egg",n:"Eggs",e:"🥚"},
+ {id:"butter",n:"Butter",e:"🧈"},{id:"milk",n:"Milk",e:"🥛"},{id:"cocoa",n:"Cocoa",e:"🍫"},
+ {id:"berry",n:"Berries",e:"🫐"},{id:"lemon",n:"Lemon",e:"🍋"},{id:"honey",n:"Honey",e:"🍯"},
+ {id:"nuts",n:"Nuts",e:"🥜"},{id:"apple",n:"Apple",e:"🍎"},{id:"cheese",n:"Cheese",e:"🧀"}
+];
+var FROSTINGS=[
+ {id:"pink",n:"Strawberry",c:0xff7fab,css:"#ff7fab"},{id:"white",n:"Vanilla",c:0xfff6e5,css:"#fff6e5"},
+ {id:"choc",n:"Chocolate",c:0x6b3a1e,css:"#6b3a1e"},{id:"mint",n:"Mint",c:0x7fe3b1,css:"#7fe3b1"},
+ {id:"blue",n:"Blueberry",c:0x6ea8ff,css:"#6ea8ff"},{id:"lemon",n:"Lemon",c:0xffe066,css:"#ffe066"}
+];
+var TOPPINGS=[
+ {id:"sprinkles",n:"Sprinkles",e:"🌈"},{id:"berries",n:"Berries",e:"🫐"},
+ {id:"cherries",n:"Cherries",e:"🍒"},{id:"chips",n:"Choc Chips",e:"🍫"},{id:"stars",n:"Gold Stars",e:"⭐"}
+];
+var CHALLENGES=[
+ {name:"Vanilla Cupcakes",round:"Signature Bake",need:["flour","sugar","egg","butter"],temp:180,frost:"pink",top:"sprinkles",layers:1,batter:0xffe9b8,desc:"Fluffy vanilla cupcakes, strawberry frosting, rainbow sprinkles. Bake at 180°."},
+ {name:"Chocolate Fudge Cake",round:"Signature Bake",need:["flour","cocoa","egg","sugar"],temp:180,frost:"choc",top:"chips",layers:2,batter:0x8a5a33,desc:"A rich two-layer fudge cake with chocolate frosting and choc chips. Bake at 180°."},
+ {name:"Berry Celebration Cake",round:"Technical Challenge",need:["flour","berry","egg","milk"],temp:170,frost:"white",top:"berries",layers:2,batter:0xffe9b8,desc:"Light sponge, vanilla frosting, piled with fresh berries. Bake at 170°."},
+ {name:"Lemon Drizzle Loaf",round:"Technical Challenge",need:["flour","lemon","butter","sugar"],temp:170,frost:"lemon",top:"stars",layers:1,batter:0xfff3a6,desc:"Zingy lemon loaf with lemon frosting and gold stars. Bake at 170°."},
+ {name:"Honey Nut Cake",round:"Showstopper",need:["flour","honey","nuts","egg"],temp:160,frost:"white",top:"cherries",layers:2,batter:0xf2c879,desc:"Golden honey sponge, vanilla frosting, cherries on top. Bake low at 160°."},
+ {name:"Mint Choc Tower",round:"Showstopper",need:["cocoa","flour","milk","butter"],temp:180,frost:"mint",top:"chips",layers:3,batter:0x8a5a33,desc:"Three chocolate layers, mint frosting, choc chips. Bake at 180°."},
+ {name:"Apple Spice Cake",round:"Signature Bake",need:["apple","flour","sugar","butter"],temp:180,frost:"white",top:"stars",layers:2,batter:0xf2c879,desc:"Warm apple sponge, vanilla frosting, gold stars. Bake at 180°."},
+ {name:"Blueberry Dream",round:"Technical Challenge",need:["berry","flour","milk","sugar"],temp:170,frost:"blue",top:"berries",layers:2,batter:0xdbeafe,desc:"Blueberry sponge with blueberry frosting and more berries. Bake at 170°."},
+ {name:"Cheesecake Supreme",round:"Technical Challenge",need:["cheese","egg","sugar","butter"],temp:150,frost:"white",top:"cherries",layers:1,batter:0xfff6e5,desc:"Silky baked cheesecake, vanilla top, cherries. Bake gently at 150°."},
+ {name:"Strawberry Showstopper",round:"Showstopper",need:["berry","flour","egg","cream"==="cream"?"milk":"milk"],temp:180,frost:"pink",top:"cherries",layers:3,batter:0xffd6e0,desc:"Three pink layers, strawberry frosting, cherries everywhere. Bake at 180°."},
+ {name:"Golden Honey Tower",round:"Showstopper",need:["honey","flour","egg","milk"],temp:160,frost:"lemon",top:"stars",layers:3,batter:0xffe9b8,desc:"A tall golden tower with lemon frosting and gold stars. Bake at 160°."},
+ {name:"CHAMPION'S CAKE",round:"🏆 The Final",need:["cocoa","berry","flour","egg"],temp:175,frost:"pink",top:"sprinkles",layers:3,batter:0x8a5a33,desc:"The final! Chocolate-berry layers, strawberry frosting, sprinkles. Bake at 175°."}
+];
+var RIVALS=[{n:"Priya",c:"#ff7fab"},{n:"Marco",c:"#ffd166"},{n:"Sofia",c:"#6ea8ff"}];
+var JUDGES=[
+ {n:"Judge Rosa",face:"👩‍🍳",key:"taste",label:"Taste"},
+ {n:"Judge Bruno",face:"👨‍🍳",key:"bake",label:"The Bake"},
+ {n:"Judge Pearl",face:"👵",key:"look",label:"The Look"}
+];
+var PHASES=["Ingredients","Mix","Bake","Decorate","Judging"];
+
+/* ================= SAVE ================= */
+var save={level:0,stars:0,coins:0,best:0,sound:true,clears:0};
+try{var raw=localStorage.getItem("baking-championship-v1");if(raw){var p=JSON.parse(raw);for(var k in save)if(p[k]!==undefined)save[k]=p[k];}}catch(e){}
+function persist(){try{localStorage.setItem("baking-championship-v1",JSON.stringify(save));}catch(e){} updateHud();}
+
+/* ================= SOUND ================= */
+var AC=null;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function tone(f,d,type,vol,slide){
+  if(!save.sound)return;var ac=audio();if(!ac)return;
+  var o=ac.createOscillator(),g=ac.createGain();o.type=type||"sine";o.frequency.value=f;
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,ac.currentTime+d);
+  g.gain.setValueAtTime(vol||.16,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
+  o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d+.02);
+}
+function noiseBurst(d,vol,fc){
+  if(!save.sound)return;var ac=audio();if(!ac)return;
+  var len=ac.sampleRate*d,buf=ac.createBuffer(1,len,ac.sampleRate),ch=buf.getChannelData(0);
+  for(var i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);
+  var src=ac.createBufferSource();src.buffer=buf;
+  var f=ac.createBiquadFilter();f.type="bandpass";f.frequency.value=fc||1200;
+  var g=ac.createGain();g.gain.value=vol||.2;
+  src.connect(f);f.connect(g);g.connect(ac.destination);src.start();
+}
+var sfx={
+  tap:function(){tone(660,.07,"triangle",.12)},
+  good:function(){tone(784,.12,"triangle",.16);setTimeout(function(){tone(1046,.16,"triangle",.16)},80)},
+  bad:function(){tone(196,.22,"sawtooth",.1,130)},
+  pop:function(){tone(520,.09,"sine",.2,980)},
+  ding:function(){tone(1568,.7,"sine",.18);tone(2093,.5,"sine",.08)},
+  whisk:function(){noiseBurst(.18,.1,700+Math.random()*500)},
+  applause:function(){for(var i=0;i<14;i++)(function(i){setTimeout(function(){noiseBurst(.14,.13,1500+Math.random()*900)},i*110+Math.random()*60)})(i)},
+  fanfare:function(){var n=[523,659,784,1046];n.forEach(function(f,i){setTimeout(function(){tone(f,.32,"triangle",.18)},i*140)})}
+};
+
+/* ================= STATE ================= */
+var G=null;
+function newGame(free){
+  var ch=CHALLENGES[save.level%CHALLENGES.length];
+  var lap=Math.floor(save.level/CHALLENGES.length);
+  G={free:!!free,ch:ch,lap:lap,phase:free?3:0,picked:[],wrong:0,
+     mixScore:0,bakeScore:0,temp:null,frost:null,top:null,pipes:0,layers:free?2:ch.layers,
+     rivals:RIVALS.map(function(r){return{n:r.n,c:r.c,p:0,skill:.55+Math.random()*.35}}),
+     started:Date.now(),finished:false};
+  $("chRound").textContent=free?"Free Bake":ch.round+(lap?" · Season "+(lap+1):"");
+  $("chName").textContent=free?"Your Creation 🎨":ch.name;
+  $("chDesc").textContent=free?"No judges, no rules. Build the cake of your dreams!":ch.desc;
+  buildRivals();setCakeStage(free?"baked":"empty");setOvenGlow(false);setSteam(false);
+  renderPhase();
+}
+function difficulty(){return Math.min(6,Math.floor(save.level/2)+(G?G.lap*2:0));}
+
+/* ================= HUD / TOAST ================= */
+function updateHud(){
+  $("hudLevel").textContent="Round "+(save.level+1);
+  $("hudStars").textContent=save.stars;
+  $("hudCoins").textContent=save.coins;
+  $("soundBtn").textContent=save.sound?"🔊":"🔇";
+  $("saveInfo").textContent=save.clears>0?("⭐ "+save.stars+" stars · 🪙 "+save.coins+" coins · Best score "+save.best):"Your progress autosaves on this device.";
+}
+var toastTimer=null;
+function toast(msg,kind){
+  var t=$("toast");t.textContent=msg;t.className="show "+(kind||"");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.className=""},1900);
+}
+function buildRivals(){
+  $("rivalList").innerHTML=G.rivals.map(function(r,i){
+    return '<div class="rival"><div class="nm"><span>'+r.n+'</span><span id="rp'+i+'">0%</span></div>'+
+      '<div class="bar"><div class="fill" id="rf'+i+'" style="background:'+r.c+'"></div></div></div>';
+  }).join("");
+}
+setInterval(function(){
+  if(!G||G.finished||$("startOverlay").offsetParent!==null)return;
+  G.rivals.forEach(function(r,i){
+    r.p=Math.min(97,r.p+Math.random()*r.skill*2.4);
+    var f=$("rf"+i),p=$("rp"+i);if(f)f.style.width=r.p+"%";if(p)p.textContent=Math.round(r.p)+"%";
+  });
+},900);
+
+/* ================= PHASES ================= */
+function renderSteps(){
+  $("steps").innerHTML=PHASES.map(function(s,i){
+    var cls=G.free?(i===3?"now":""):(i<G.phase?"done":i===G.phase?"now":"");
+    return '<div class="step '+cls+'">'+s+'</div>';
+  }).join("");
+}
+function renderPhase(){
+  renderSteps();
+  var body=$("phaseBody");body.innerHTML="";
+  if(G.phase===0)phaseIngredients(body);
+  else if(G.phase===1)phaseMix(body);
+  else if(G.phase===2)phaseBake(body);
+  else if(G.phase===3)phaseDecorate(body);
+  $("panel").scrollTop=0;
+}
+function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstChild;}
+
+function phaseIngredients(body){
+  $("phaseTitle").textContent="🥚 Pick your ingredients";
+  var names=G.ch.need.map(function(id){return INGREDIENTS.filter(function(x){return x.id===id})[0].n});
+  $("phaseDesc").innerHTML="Recipe needs: <b>"+names.join(" · ")+"</b>. Tap all 4!";
+  var pool=G.ch.need.slice();
+  var others=INGREDIENTS.filter(function(x){return pool.indexOf(x.id)<0});
+  shuffle(others);pool=pool.concat(others.slice(0,4).map(function(x){return x.id}));shuffle(pool);
+  var grid=el('<div class="grid"></div>');
+  pool.forEach(function(id){
+    var ing=INGREDIENTS.filter(function(x){return x.id===id})[0];
+    var b=el('<button class="ing"><span class="em">'+ing.e+'</span>'+ing.n+'</button>');
+    b.onclick=function(){
+      audio();
+      if(G.picked.indexOf(id)>=0)return;
+      if(G.ch.need.indexOf(id)>=0){
+        G.picked.push(id);b.classList.add("picked");b.innerHTML='<span class="em">✅</span>'+ing.n;
+        sfx.pop();bounceJar(id);addToBowl(G.picked.length/G.ch.need.length);
+        toast(ing.n+" in the bowl! ("+G.picked.length+"/4)","good");
+        if(G.picked.length===4){
+          setTimeout(function(){toast("All ingredients ready! 🥣","good");G.phase=1;renderPhase();},650);
+        }
+      }else{
+        G.wrong++;b.classList.add("wrong");sfx.bad();
+        toast("Not in this recipe! 🙈","bad");
+        setTimeout(function(){b.classList.remove("wrong")},400);
+      }
+    };
+    grid.appendChild(b);
+  });
+  body.appendChild(grid);
+}
+
+function phaseMix(body){
+  $("phaseTitle").textContent="🥣 Whisk the batter";
+  $("phaseDesc").innerHTML="Press and <b>HOLD</b> the whisk, then let go inside the <b>green zone</b>. Don't overmix!";
+  var diff=difficulty();
+  var zLo=66+diff*1.5,zHi=90-diff*1.5;
+  body.appendChild(el(
+    '<div class="meterWrap"><div class="meterLabels"><span>Lumpy</span><span>Perfect ✨</span><span>Overmixed!</span></div>'+
+    '<div class="meter"><div class="zone" style="left:'+zLo+'%;width:'+(zHi-zLo)+'%"></div>'+
+    '<div class="fillBar" id="mixFill"></div></div>'+
+    '<div class="meterNote" id="mixNote">Hold the button…</div></div>'));
+  var btn=el('<button class="bigBtn">🥄 HOLD TO WHISK!</button>');
+  body.appendChild(btn);
+  var val=0,holding=false,done=false,lastWhisk=0;
+  function tick(){
+    if(done)return;
+    if(holding){
+      val=Math.min(100,val+0.85+diff*0.09);
+      var now=Date.now();if(now-lastWhisk>160){sfx.whisk();lastWhisk=now;}
+      whiskSpeed=14;setBatterSmooth(val/100);
+      if(val>=100){finish();}
+    }else whiskSpeed=Math.max(0,whiskSpeed-0.6);
+    var f=$("mixFill");if(f)f.style.width=val+"%";
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  function finish(){
+    if(done)return;done=true;whiskSpeed=0;
+    var center=(zLo+zHi)/2,dist=Math.abs(val-center),half=(zHi-zLo)/2;
+    G.mixScore=val>=zLo&&val<=zHi?Math.round(100-dist/half*18):Math.max(25,Math.round(82-dist*1.5));
+    var note=$("mixNote");
+    if(G.mixScore>=92){note.textContent="Silky smooth! Perfect batter ✨";toast("Perfect batter! ✨","good");sfx.good();burst(0xffd166);}
+    else if(G.mixScore>=70){note.textContent="Nice and smooth 👍";sfx.good();}
+    else if(val>zHi){note.textContent="Overmixed — a bit tough 😬";sfx.bad();}
+    else{note.textContent="Still lumpy… 😬";sfx.bad();}
+    btn.disabled=true;btn.textContent="Batter ready!";
+    setCakeStage("batter");
+    setTimeout(function(){G.phase=2;renderPhase();},1400);
+  }
+  btn.addEventListener("pointerdown",function(e){e.preventDefault();audio();holding=true;});
+  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+    btn.addEventListener(ev,function(){if(holding){holding=false;if(val>4)finish();}});
+  });
+}
+
+function phaseBake(body){
+  $("phaseTitle").textContent="🔥 Into the oven!";
+  $("phaseDesc").innerHTML="Recipe says bake at <b>"+G.ch.temp+"°</b>. Pick the temperature, then pull it out in the <b>gold zone</b>!";
+  var temps=[150,160,170,175,180,200].filter(function(t,i,a){return a.indexOf(t)===i});
+  if(temps.indexOf(G.ch.temp)<0)temps.push(G.ch.temp);
+  temps.sort(function(a,b){return a-b});
+  var row=el('<div class="row"></div>');
+  temps.forEach(function(t){
+    var b=el('<button class="choice">'+t+'°</button>');
+    b.onclick=function(){
+      audio();sfx.tap();G.temp=t;
+      row.querySelectorAll(".choice").forEach(function(x){x.classList.remove("sel")});
+      b.classList.add("sel");startBtn.disabled=false;
+      startBtn.textContent="🔥 BAKE AT "+t+"°";
+    };
+    row.appendChild(b);
+  });
+  body.appendChild(row);
+  var meterHolder=el('<div></div>');body.appendChild(meterHolder);
+  var startBtn=el('<button class="bigBtn" disabled>Pick a temperature first</button>');
+  body.appendChild(startBtn);
+  startBtn.onclick=function(){
+    audio();setOvenGlow(true);tone(220,.4,"sawtooth",.06,440);noiseBurst(.5,.08,500);
+    row.style.display="none";startBtn.style.display="none";
+    $("phaseDesc").innerHTML="It's baking… watch the needle and <b>PULL IT OUT</b> in the gold!";
+    var diff=difficulty(),goldC=72,goldW=Math.max(9,20-diff*1.8);
+    meterHolder.innerHTML=
+      '<div class="meterWrap"><div class="meterLabels"><span>Raw</span><span>Golden ✨</span><span>Burnt!</span></div>'+
+      '<div class="meter"><div class="gold" style="left:'+(goldC-goldW/2)+'%;width:'+goldW+'%"></div>'+
+      '<div class="fillBar" id="bakeFill"></div><div class="needle" id="bakeNeedle" style="left:0%"></div></div>'+
+      '<div class="meterNote" id="bakeNote">Baking… 🔥</div></div>';
+    var pull=el('<button class="bigBtn green">🧤 PULL IT OUT!</button>');
+    body.appendChild(pull);
+    var pos=0,done=false,speed=0.42+diff*0.055;
+    (function tick(){
+      if(done)return;
+      pos=Math.min(100,pos+speed);
+      var f=$("bakeFill"),n=$("bakeNeedle");
+      if(f)f.style.width=pos+"%";if(n)n.style.left=pos+"%";
+      if(pos>goldC-goldW/2&&pos<goldC+goldW/2){var bn=$("bakeNote");if(bn)bn.textContent="NOW! Golden! ✨";}
+      if(pos>=100){finish(true);return;}
+      requestAnimationFrame(tick);
+    })();
+    function finish(burnt){
+      if(done)return;done=true;setOvenGlow(false);setSteam(true);sfx.ding();
+      var dist=Math.abs(pos-goldC);
+      var timing=burnt?15:Math.max(20,Math.round(100-dist*2.6));
+      var tempScore=G.temp===G.ch.temp?100:Math.max(30,100-Math.abs(G.temp-G.ch.temp)*2.2);
+      G.bakeScore=Math.round(timing*.65+tempScore*.35);
+      setCakeStage("baked",burnt||pos>92);
+      var bn=$("bakeNote");
+      if(burnt||pos>92){bn.textContent="Oh no — burnt edges! 😱";toast("Burnt! 😱","bad");sfx.bad();}
+      else if(timing>=92){bn.textContent="Perfectly golden! ✨";toast("Golden bake! ✨","good");burst(0xffb703);}
+      else if(pos<goldC){bn.textContent="A little underbaked…";toast("Slightly soggy 😬","bad");}
+      else{bn.textContent="Nice bake! 👍";sfx.good();}
+      if(G.temp!==G.ch.temp)setTimeout(function(){toast("Wrong temp — recipe said "+G.ch.temp+"°","bad")},900);
+      pull.disabled=true;pull.textContent="Out of the oven! 🧤";
+      setTimeout(function(){setSteam(false);G.phase=3;renderPhase();},1700);
+    }
+    pull.onclick=function(){audio();finish(false);};
+  };
+}
+
+function phaseDecorate(body){
+  $("phaseTitle").textContent=G.free?"🎨 Decorate your cake":"🎂 Decorate it pretty";
+  if(G.free)$("phaseDesc").innerHTML="Layers, frosting, toppings — then pipe <b>8+ dollops</b>. Your cake, your rules!";
+  else{
+    var f=FROSTINGS.filter(function(x){return x.id===G.ch.frost})[0];
+    var t=TOPPINGS.filter(function(x){return x.id===G.ch.top})[0];
+    $("phaseDesc").innerHTML="Judges asked for <b>"+f.n+" frosting</b> + <b>"+t.n+"</b>. Pipe <b>8+ dollops</b>!";
+  }
+  if(G.free){
+    var lrow=el('<div class="row" style="margin-bottom:9px"></div>');
+    [1,2,3].forEach(function(n){
+      var b=el('<button class="choice'+(G.layers===n?" sel":"")+'">'+n+(n===1?" layer":" layers")+'</button>');
+      b.onclick=function(){audio();sfx.tap();G.layers=n;setCakeStage("baked");
+        lrow.querySelectorAll(".choice").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");};
+      lrow.appendChild(b);
+    });
+    body.appendChild(lrow);
+  }
+  var frow=el('<div class="row"></div>');
+  FROSTINGS.forEach(function(fr){
+    var b=el('<button class="choice"><span class="swatch" style="background:'+fr.css+'"></span>'+fr.n+'</button>');
+    b.onclick=function(){
+      audio();sfx.pop();G.frost=fr.id;
+      frow.querySelectorAll(".choice").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");
+      applyFrosting(fr);checkDone();
+    };
+    frow.appendChild(b);
+  });
+  body.appendChild(frow);
+  var trow=el('<div class="row" style="margin-top:9px"></div>');
+  TOPPINGS.forEach(function(tp){
+    var b=el('<button class="choice">'+tp.e+" "+tp.n+'</button>');
+    b.onclick=function(){
+      audio();sfx.pop();G.top=tp.id;
+      trow.querySelectorAll(".choice").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");
+      applyToppings(tp.id);checkDone();
+    };
+    trow.appendChild(b);
+  });
+  body.appendChild(trow);
+  var pipeBtn=el('<button class="bigBtn">🧁 TAP TO PIPE A DOLLOP</button>');
+  body.appendChild(pipeBtn);
+  var count=el('<div class="pipeCount">Dollops piped: 0 / 8</div>');
+  body.appendChild(count);
+  var doneBtn=el('<button class="subBtn" disabled>'+(G.free?"✨ Finish my cake":"👩‍🍳 Present to the judges")+'</button>');
+  doneBtn.style.minHeight="62px";doneBtn.style.fontSize="19px";
+  body.appendChild(doneBtn);
+  function checkDone(){
+    var ok=G.frost&&G.top&&G.pipes>=8;
+    doneBtn.disabled=!ok;
+    doneBtn.style.background=ok?"linear-gradient(135deg,#22c55e,#84cc16)":"";
+    doneBtn.style.color=ok?"#fff":"";
+    doneBtn.style.borderColor=ok?"#15803d":"";
+    if(!ok)doneBtn.textContent=!G.frost?"Pick a frosting first":!G.top?"Pick a topping":("Pipe "+(8-G.pipes)+" more dollop"+(8-G.pipes===1?"":"s"));
+    else doneBtn.textContent=G.free?"✨ Finish my cake":"👩‍🍳 Present to the judges!";
+  }
+  pipeBtn.onclick=function(){
+    audio();
+    if(!G.frost){toast("Pick a frosting first! 🎨","bad");sfx.bad();return;}
+    if(G.pipes>=16){toast("That's plenty of piping! 😄","good");return;}
+    G.pipes++;sfx.pop();addDollop(G.pipes);
+    count.textContent="Dollops piped: "+G.pipes+" / 8"+(G.pipes>=8?" ✅":"");
+    if(G.pipes===8)toast("Beautiful piping! 🧁","good");
+    checkDone();
+  };
+  doneBtn.onclick=function(){audio();if(G.free)finishFree();else judging();};
+  checkDone();
+}
+
+/* ================= JUDGING ================= */
+function judging(){
+  G.phase=4;G.finished=true;renderSteps();
+  $("phaseTitle").textContent="👩‍🍳 The judges are tasting…";
+  $("phaseDesc").textContent="Rosa checks the taste, Bruno the bake, Pearl the look. Fingers crossed! 🤞";
+  $("phaseBody").innerHTML="";
+  judgeBounceUntil=Date.now()+2600;sfx.applause();
+  setTimeout(function(){
+    var taste=Math.round(Math.max(20,100-G.wrong*14)*.55+G.mixScore*.45);
+    var bake=G.bakeScore;
+    var look=55+(G.frost===G.ch.frost?22:0)+(G.top===G.ch.top?15:0)+Math.min(8,G.pipes-8);
+    look=Math.min(100,look);
+    var scores={taste:taste,bake:bake,look:look};
+    var total=Math.round((taste+bake+look)/3);
+    var stars=total>=88?3:total>=68?2:total>=45?1:0;
+    var coins=total+stars*25;
+    /* rivals finish */
+    var rivalScores=G.rivals.map(function(r){return Math.round(52+r.skill*38+Math.random()*8)});
+    var place=1+rivalScores.filter(function(s){return s>total}).length;
+    save.coins+=coins;save.stars+=stars;save.clears++;
+    if(total>save.best)save.best=total;
+    save.level++;persist();
+    $("judgeKicker").textContent=G.ch.name+" — the verdict";
+    $("judgeStars").textContent="★★★".slice(0,stars)+"☆☆☆".slice(0,3-stars);
+    $("judgeStars").style.color="#ffb703";
+    var comments={
+      taste:taste>=88?"\"Incredible flavour!\"":taste>=68?"\"Lovely taste.\"":"\"Hmm, needs work.\"",
+      bake:bake>=88?"\"Baked to perfection!\"":bake>=68?"\"A good bake.\"":"\"The bake let it down.\"",
+      look:look>=88?"\"Absolutely stunning!\"":look>=68?"\"Very pretty.\"":"\"A bit messy, dear.\""
+    };
+    $("judgeRow").innerHTML=JUDGES.map(function(j){
+      return '<div class="judge"><div class="face">'+j.face+'</div><div class="jn">'+j.n+'</div>'+
+        '<div class="js" data-score="'+scores[j.key]+'">0</div><div class="jc">'+j.label+'<br>'+comments[j.key]+'</div></div>';
+    }).join("");
+    var placeTxt=["🥇 1st place — STAR BAKER!","🥈 2nd place!","🥉 3rd place","4th place — keep practising!"][place-1];
+    $("judgeScore").textContent=placeTxt+" · "+total+"/100";
+    $("judgeVerdict").textContent="+"+coins+" 🪙 coins"+(stars?" · +"+stars+" ⭐":"")+
+      (place===1?" The tent goes wild! 🎉":place<=2?" So close to Star Baker!":" The judges believe in you — next round!");
+    $("nextBtn").textContent="NEXT: "+CHALLENGES[save.level%CHALLENGES.length].name.toUpperCase()+" ➜";
+    $("judgeOverlay").classList.remove("hidden");
+    document.querySelectorAll(".js").forEach(function(n){
+      var target=+n.getAttribute("data-score"),v=0;
+      var iv=setInterval(function(){v+=3;if(v>=target){v=target;clearInterval(iv);}n.textContent=v;},36);
+    });
+    if(stars>=2||place===1){sfx.fanfare();burst(0xff5d8f);setTimeout(function(){burst(0xffd166)},350);setTimeout(function(){burst(0x6ea8ff)},700);}
+    else sfx.good();
+  },1400);
+}
+function finishFree(){
+  G.finished=true;sfx.fanfare();burst(0xff5d8f);setTimeout(function(){burst(0xffd166)},300);
+  toast("What a cake! 🎂✨","good");
+  $("phaseTitle").textContent="🎂 Your masterpiece!";
+  $("phaseDesc").textContent="Drag to admire it from every angle. Screenshot it for your fans!";
+  var body=$("phaseBody");body.innerHTML="";
+  var again=el('<button class="bigBtn">🎨 BAKE ANOTHER</button>');
+  again.onclick=function(){audio();sfx.tap();newGame(true);};
+  var champ=el('<button class="subBtn">🏆 Enter the Championship</button>');
+  champ.onclick=function(){audio();sfx.tap();newGame(false);};
+  var menu=el('<button class="subBtn">🏠 Menu</button>');
+  menu.onclick=showMenu;
+  body.appendChild(again);body.appendChild(champ);body.appendChild(menu);
+}
+function showMenu(){
+  $("app").classList.add("menu");
+  $("judgeOverlay").classList.add("hidden");
+  $("startOverlay").classList.remove("hidden");
+  updateHud();
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* ================= 3D SCENE ================= */
+var renderer,scene,camera,cakeGroup,bowlGroup,whiskGroup,ovenDoor,jars={},judgeGroups=[];
+var dollopGroup=null,toppingGroup=null,batterDisc=null,steamPts=null,confetti=null;
+var whiskSpeed=0,judgeBounceUntil=0,azimuth=0,azimuthTarget=0,polar=.32,polarTarget=.32;
+var cakeSpin=0,currentFrost=null,currentTop=null,burntCake=false,cakeStage="empty";
+var jarBounce={};
+
+function mat(c,rough){return new THREE.MeshStandardMaterial({color:c,roughness:rough===undefined?.65:rough,metalness:.05});}
+function box(w,h,d,c,x,y,z,parent){
+  var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);
+  m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m;
+}
+function cyl(rt,rb,h,c,x,y,z,parent,seg){
+  var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||28),mat(c));m.position.set(x,y,z);
+  m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m;
+}
+function sph(r,c,x,y,z,parent){
+  var m=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),mat(c,.5));m.position.set(x,y,z);
+  m.castShadow=true;(parent||scene).add(m);return m;
+}
+
+function drawFallback(){
+  var cv=$("c"),ctx=cv.getContext("2d");if(!ctx)return;
+  var w=cv.width=window.innerWidth*2,h=cv.height=window.innerHeight*2;ctx.scale(2,2);
+  w=window.innerWidth;h=window.innerHeight;
+  var g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#1d6a68");g.addColorStop(1,"#0a2426");
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  var cols=["#ff5d8f","#ffd166","#6ea8ff","#7fe3b1","#ff8c42"];
+  for(var i=0;i<14;i++){ctx.fillStyle=cols[i%5];var bx=w/14*i+8,by=64+Math.sin(i/13*Math.PI)*26;
+    ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+22,by);ctx.lineTo(bx+11,by+30);ctx.closePath();ctx.fill();}
+  /* judges */
+  [-1,0,1].forEach(function(o,i){var x=w/2+o*Math.min(150,w*.3),y=h*.21;
+    ctx.fillStyle=["#e11d63","#2563eb","#9333ea"][i];ctx.fillRect(x-34,y+18,68,58);
+    ctx.fillStyle="#f2c49b";ctx.beginPath();ctx.arc(x,y,30,0,7);ctx.fill();
+    ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(x,y-34,28,0,7);ctx.fill();ctx.fillRect(x-28,y-34,56,16);
+    ctx.fillStyle="#222";ctx.beginPath();ctx.arc(x-10,y-2,3.4,0,7);ctx.arc(x+10,y-2,3.4,0,7);ctx.fill();});
+  /* counter */
+  ctx.fillStyle="#a06a35";ctx.fillRect(0,h*.40,w,16);
+  ctx.fillStyle="#2f7d7a";ctx.fillRect(0,h*.40+16,w,h*.22);
+  /* cake */
+  var cx=w/2,cy=h*.40;
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.ellipse(cx,cy-6,118,18,0,0,7);ctx.fill();
+  ctx.fillStyle="#e8a34c";ctx.fillRect(cx-92,cy-74,184,64);
+  ctx.fillStyle="#ffe9b8";ctx.fillRect(cx-74,cy-126,148,54);
+  ctx.fillStyle="#ff7fab";ctx.fillRect(cx-78,cy-140,156,20);
+  for(var d=0;d<9;d++){ctx.beginPath();ctx.arc(cx-68+d*17,cy-142,11,0,7);ctx.fill();}
+  for(var sp=0;sp<42;sp++){ctx.fillStyle=cols[sp%5];ctx.fillRect(cx-66+Math.random()*132,cy-138+Math.random()*12,7,3);}
+  ctx.font="52px serif";ctx.textAlign="center";ctx.fillText("🧁",cx-150,cy-16);ctx.fillText("🍒",cx+150,cy-16);
+}
+function initThree(){
+  if(typeof THREE==="undefined"){drawFallback();window.addEventListener("resize",drawFallback);return;}
+  var canvas=$("c");
+  renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  scene=new THREE.Scene();
+  scene.fog=new THREE.Fog(0x123b3c,14,26);
+  camera=new THREE.PerspectiveCamera(46,1,.1,60);
+
+  scene.add(new THREE.HemisphereLight(0xfff3d6,0x1d4a4a,.95));
+  var sun=new THREE.DirectionalLight(0xffe8b8,1.05);
+  sun.position.set(4,7,5);sun.castShadow=true;
+  sun.shadow.mapSize.set(1024,1024);
+  sun.shadow.camera.left=-6;sun.shadow.camera.right=6;sun.shadow.camera.top=6;sun.shadow.camera.bottom=-6;
+  scene.add(sun);
+  var warm=new THREE.PointLight(0xffb703,.55,12);warm.position.set(0,3.4,2.5);scene.add(warm);
+
+  /* tent */
+  var floor=new THREE.Mesh(new THREE.CircleGeometry(11,40),mat(0x8a5a33,.9));
+  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+  for(var i=-5;i<=5;i++)box(11,.02,.06,0x74481f,0,.012,i*1.05);
+  var back=new THREE.Mesh(new THREE.CylinderGeometry(10.5,10.5,7,32,1,true,Math.PI*.72,Math.PI*.56),
+    new THREE.MeshStandardMaterial({color:0x1d6a68,roughness:.9,side:THREE.BackSide}));
+  back.position.y=3.5;scene.add(back);
+  for(var s=-3;s<=3;s++){
+    var ang=s*.42;
+    var pole=cyl(.09,.09,5.6,s%2?0xfff6e5:0xff5d8f,Math.sin(ang)*7.6,2.8,-Math.cos(ang)*7.6);
+    pole.castShadow=false;
+  }
+  /* bunting + string lights */
+  var buntCols=[0xff5d8f,0xffd166,0x6ea8ff,0x7fe3b1,0xff8c42];
+  for(var b=0;b<17;b++){
+    var bx=-4.8+b*.6,by=4.55-Math.sin(b/16*Math.PI)*.55;
+    var tri=new THREE.Mesh(new THREE.ConeGeometry(.21,.42,3),mat(buntCols[b%5],.8));
+    tri.position.set(bx,by,-4.6);tri.rotation.x=Math.PI;tri.scale.z=.25;scene.add(tri);
+    var bulb=sph(.055,0xffe9a8,bx+.3,by+.18,-4.55);
+    bulb.material=new THREE.MeshBasicMaterial({color:0xffe9a8});bulb.castShadow=false;
+  }
+
+  /* judges bench */
+  box(5.6,.16,1,0x6b3a1e,0,1.02,-3.4);
+  box(5.6,.95,.14,0x7c4a21,0,.5,-3.02);
+  var skins=[0xf2c49b,0xc68642,0xffe0bd],shirts=[0xe11d63,0x2563eb,0x9333ea];
+  for(var j=0;j<3;j++){
+    var jg=new THREE.Group();jg.position.set(-1.9+j*1.9,0,-3.85);scene.add(jg);judgeGroups.push(jg);
+    cyl(.34,.44,1.05,shirts[j],0,1.05,0,jg);
+    sph(.31,skins[j],0,1.92,0,jg);
+    cyl(.3,.32,.16,0xffffff,0,2.24,0,jg);           /* chef hat band */
+    sph(.34,0xffffff,0,2.44,0,jg).scale.y=.72;      /* chef hat top */
+    sph(.045,0x222222,-.11,1.97,.28,jg);sph(.045,0x222222,.11,1.97,.28,jg);
+    var smile=new THREE.Mesh(new THREE.TorusGeometry(.11,.022,8,16,Math.PI),mat(0x9d4a2f,.6));
+    smile.position.set(0,1.84,.29);smile.rotation.z=Math.PI;jg.add(smile);
+    sph(.09,0xffa8c5,-.2,1.82,.24,jg).scale.z=.4;sph(.09,0xffa8c5,.2,1.82,.24,jg).scale.z=.4;
+  }
+
+  /* counter */
+  box(7.4,.18,2.6,0xa06a35,0,.92,.35);
+  box(7.4,.85,2.3,0x2f7d7a,0,.45,.35);
+  for(var dI=-3;dI<=3;dI++)box(.86,.6,.05,0x256663,dI*1.02,.45,1.52);
+  box(7.4,.1,2.6,0xffd166,0,.06,.35);
+
+  /* ingredient jars */
+  var jarCols={flour:0xfff6e5,sugar:0xffffff,egg:0xffd166,butter:0xffe066,milk:0xe0f2fe,cocoa:0x6b3a1e,
+    berry:0x7c3aed,lemon:0xfde047,honey:0xf59e0b,nuts:0xb45309,apple:0xef4444,cheese:0xfbbf24};
+  INGREDIENTS.forEach(function(ing,i){
+    var x=-3.3+i*.6;
+    var g=new THREE.Group();g.position.set(x,1.01,-.62);scene.add(g);jars[ing.id]=g;
+    var glass=new THREE.Mesh(new THREE.CylinderGeometry(.21,.21,.5,18),
+      new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.32,roughness:.15}));
+    glass.position.y=.25;g.add(glass);
+    cyl(.185,.185,.38,jarCols[ing.id],0,.2,0,g,18);
+    cyl(.23,.23,.09,0xe11d63,0,.55,0,g,18);
+  });
+
+  /* mixing bowl + whisk */
+  bowlGroup=new THREE.Group();bowlGroup.position.set(-2.05,1.01,.75);scene.add(bowlGroup);
+  var bowl=new THREE.Mesh(new THREE.CylinderGeometry(.62,.34,.5,26,1,true),
+    new THREE.MeshStandardMaterial({color:0xff5d8f,roughness:.35,side:THREE.DoubleSide}));
+  bowl.position.y=.28;bowl.castShadow=true;bowlGroup.add(bowl);
+  cyl(.36,.4,.08,0xd63d6e,0,.04,0,bowlGroup);
+  batterDisc=cyl(.55,.55,.06,0xffe9b8,0,.47,0,bowlGroup);
+  batterDisc.scale.set(.01,1,.01);
+  whiskGroup=new THREE.Group();whiskGroup.position.set(-2.05,1.95,.75);whiskGroup.rotation.z=.5;scene.add(whiskGroup);
+  cyl(.045,.045,.85,0x9ca3af,0,.35,0,whiskGroup,10);
+  for(var w=0;w<4;w++){
+    var wire=new THREE.Mesh(new THREE.TorusGeometry(.2,.018,8,20),mat(0xd1d5db,.3));
+    wire.position.y=-.18;wire.rotation.y=w*Math.PI/4;wire.scale.y=1.5;whiskGroup.add(wire);
+  }
+
+  /* oven */
+  var oven=new THREE.Group();oven.position.set(2.35,1.01,.7);scene.add(oven);
+  box(1.5,1.35,1.15,0x374151,0,.68,0,oven);
+  box(1.5,.14,1.15,0x1f2937,0,1.42,0,oven);
+  ovenDoor=box(1.16,.82,.06,0x111827,0,.62,.6,oven);
+  ovenDoor.material=new THREE.MeshStandardMaterial({color:0x111827,roughness:.25,emissive:0x000000});
+  cyl(.05,.05,1.1,0xd1d5db,0,1.14,.66,oven,10).rotation.z=Math.PI/2;
+  [-.45,0,.45].forEach(function(x){cyl(.09,.09,.07,0xe11d63,x,1.24,.6,oven,14).rotation.x=Math.PI/2;});
+  [-.4,.4].forEach(function(x){cyl(.3,.3,.04,0x111827,x,1.51,0,oven,20);});
+
+  /* cake stand */
+  cyl(.72,.85,.1,0xffffff,0,1.06,.7);
+  cyl(.16,.24,.42,0xffd166,0,1.3,.7);
+  cyl(1.06,1.06,.09,0xffffff,0,1.55,.7);
+  cakeGroup=new THREE.Group();cakeGroup.position.set(0,1.6,.7);scene.add(cakeGroup);
+
+  /* steam */
+  var sGeo=new THREE.BufferGeometry(),sPos=new Float32Array(60*3);
+  for(var si=0;si<60;si++){sPos[si*3]=(Math.random()-.5)*1.1;sPos[si*3+1]=Math.random()*1.4;sPos[si*3+2]=.7+(Math.random()-.5)*1.1;}
+  sGeo.setAttribute("position",new THREE.BufferAttribute(sPos,3));
+  steamPts=new THREE.Points(sGeo,new THREE.PointsMaterial({color:0xffffff,size:.13,transparent:true,opacity:0}));
+  steamPts.position.y=2.3;scene.add(steamPts);
+
+  resize();window.addEventListener("resize",resize);
+  requestAnimationFrame(loop);
+
+  /* drag to orbit */
+  var dragging=false,lx=0,ly=0;
+  canvas.addEventListener("pointerdown",function(e){dragging=true;lx=e.clientX;ly=e.clientY;});
+  window.addEventListener("pointermove",function(e){
+    if(!dragging)return;
+    azimuthTarget=Math.max(-.85,Math.min(.85,azimuthTarget-(e.clientX-lx)*.005));
+    polarTarget=Math.max(.12,Math.min(.62,polarTarget+(e.clientY-ly)*.003));
+    lx=e.clientX;ly=e.clientY;
+  });
+  window.addEventListener("pointerup",function(){dragging=false;});
+}
+function resize(){
+  if(!renderer)return;
+  var w=window.innerWidth,h=window.innerHeight;
+  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+var clockStart=Date.now();
+function loop(){
+  requestAnimationFrame(loop);
+  if(!renderer)return;
+  var t=(Date.now()-clockStart)/1000;
+  azimuth+=(azimuthTarget-azimuth)*.07;
+  polar+=(polarTarget-polar)*.07;
+  var menu=document.getElementById("app").classList.contains("menu");
+  var dist=(window.innerWidth<560?9.2:8.2)+(menu?1.6:0);
+  camera.position.set(Math.sin(azimuth)*dist,2.1+polar*4.6,Math.cos(azimuth)*dist);
+  camera.lookAt(0,menu?0.95:1.75,0);
+  if(cakeGroup){
+    var spin=(G&&(G.phase===3||G.phase===4))?.35:.1;
+    cakeGroup.rotation.y+=spin*.016;
+  }
+  if(whiskGroup){
+    whiskGroup.rotation.y+=whiskSpeed*.016;
+    whiskGroup.position.y=1.95+Math.sin(t*9)*.03*(whiskSpeed>1?1:.25);
+    if(whiskSpeed<.1)whiskSpeed=0;
+  }
+  judgeGroups.forEach(function(jg,i){
+    var bounce=Date.now()<judgeBounceUntil?Math.abs(Math.sin(t*7+i))*0.22:Math.sin(t*1.6+i*2)*.025;
+    jg.position.y=bounce;
+  });
+  Object.keys(jarBounce).forEach(function(id){
+    var g=jars[id];if(!g)return;
+    var age=(Date.now()-jarBounce[id])/550;
+    if(age>=1){g.position.y=1.01;g.scale.set(1,1,1);delete jarBounce[id];}
+    else{g.position.y=1.01+Math.sin(age*Math.PI)*.42;var s=1+Math.sin(age*Math.PI)*.22;g.scale.set(s,s,s);}
+  });
+  if(ovenDoor&&ovenDoor.material.emissiveIntensity>0)
+    ovenDoor.material.emissiveIntensity=.85+Math.sin(t*11)*.2;
+  if(steamPts&&steamPts.material.opacity>0){
+    var pos=steamPts.geometry.attributes.position;
+    for(var i=0;i<pos.count;i++){
+      var y=pos.getY(i)+.012;if(y>1.5)y=0;
+      pos.setY(i,y);pos.setX(i,pos.getX(i)+Math.sin(t*3+i)*.0016);
+    }
+    pos.needsUpdate=true;
+  }
+  if(confetti){
+    var cp=confetti.pts.geometry.attributes.position;
+    for(var ci=0;ci<cp.count;ci++){
+      confetti.vel[ci*3+1]-=.0035;
+      cp.setX(ci,cp.getX(ci)+confetti.vel[ci*3]);
+      cp.setY(ci,cp.getY(ci)+confetti.vel[ci*3+1]);
+      cp.setZ(ci,cp.getZ(ci)+confetti.vel[ci*3+2]);
+      if(cp.getY(ci)<.1)cp.setY(ci,.1);
+    }
+    cp.needsUpdate=true;
+    confetti.life-=.008;
+    confetti.pts.material.opacity=Math.max(0,confetti.life);
+    if(confetti.life<=0){scene.remove(confetti.pts);confetti=null;}
+  }
+  renderer.render(scene,camera);
+}
+
+/* ---- cake building ---- */
+function clearGroup(g){while(g.children.length)g.remove(g.children[0]);}
+function setCakeStage(stage,burnt){
+  cakeStage=stage;burntCake=!!burnt;
+  if(!cakeGroup)return;
+  clearGroup(cakeGroup);dollopGroup=null;toppingGroup=null;
+  if(stage==="empty"){currentFrost=null;currentTop=null;return;}
+  var layers=G?G.layers:1;
+  if(stage==="batter"){
+    cyl(.92,.92,.34,0x9ca3af,0,.17,0,cakeGroup);
+    cyl(.84,.84,.3,G?G.ch.batter:0xffe9b8,0,.2,0,cakeGroup);
+    return;
+  }
+  var sponge=burnt?0x4a2c14:(G?G.ch.batter:0xffe9b8);
+  var golden=burnt?0x3a2110:0xe8a34c;
+  var y=0;
+  for(var i=0;i<layers;i++){
+    var r=.92-i*.17;
+    cyl(r,r,.36,i%2?sponge:golden,0,y+.18,0,cakeGroup,34);
+    if(i<layers-1)cyl(r-.02,r-.02,.09,0xfff6e5,0,y+.4,0,cakeGroup,34);
+    y+=.45;
+  }
+  cakeGroup.userData.topY=y-.09;
+  cakeGroup.userData.topR=.92-(layers-1)*.17;
+  if(currentFrost)applyFrosting(currentFrost,true);
+  if(G&&G.pipes)for(var p=1;p<=G.pipes;p++)addDollop(p,true);
+  if(currentTop)applyToppings(currentTop,true);
+}
+function applyFrosting(fr,keep){
+  currentFrost=fr;if(!cakeGroup||cakeStage!=="baked")return;
+  var old=cakeGroup.getObjectByName("frosting");if(old)cakeGroup.remove(old);
+  var fg=new THREE.Group();fg.name="frosting";cakeGroup.add(fg);
+  var topY=cakeGroup.userData.topY,topR=cakeGroup.userData.topR;
+  var top=cyl(topR+.04,topR+.04,.13,fr.c,0,topY+.05,0,fg,34);
+  top.material.roughness=.35;
+  for(var i=0;i<18;i++){
+    var a=i/18*Math.PI*2;
+    var drip=sph(.085,fr.c,Math.cos(a)*(topR+.01),topY-.04-Math.random()*.1,Math.sin(a)*(topR+.01),fg);
+    drip.scale.y=1.5;
+  }
+  /* side coat on top layer */
+  var coat=new THREE.Mesh(new THREE.CylinderGeometry(topR+.03,topR+.03,.3,34,1,true),
+    new THREE.MeshStandardMaterial({color:fr.c,roughness:.4,side:THREE.DoubleSide}));
+  coat.position.y=topY-.12;fg.add(coat);
+  if(dollopGroup){var dg=dollopGroup;cakeGroup.remove(dg);cakeGroup.add(dg);}
+  if(toppingGroup){var tg=toppingGroup;cakeGroup.remove(tg);cakeGroup.add(tg);}
+}
+function addDollop(n,silent){
+  if(!cakeGroup||cakeStage!=="baked")return;
+  if(!dollopGroup){dollopGroup=new THREE.Group();cakeGroup.add(dollopGroup);}
+  var topY=cakeGroup.userData.topY,topR=cakeGroup.userData.topR;
+  var col=currentFrost?currentFrost.c:0xff7fab;
+  var a=(n-1)/12*Math.PI*2;
+  var ring=n<=12?topR-.17:topR-.48;
+  var x=Math.cos(a)*ring,z=Math.sin(a)*ring;
+  var d=sph(.15,col,x,topY+.16,z,dollopGroup);d.scale.y=.78;
+  var tip=new THREE.Mesh(new THREE.ConeGeometry(.085,.17,14),mat(col,.4));
+  tip.position.set(x,topY+.3,z);tip.castShadow=true;dollopGroup.add(tip);
+  if(!silent)burstAt(x,topY+1.85,z+.7,col);
+}
+function applyToppings(id,keep){
+  currentTop=id;if(!cakeGroup||cakeStage!=="baked")return;
+  if(toppingGroup)cakeGroup.remove(toppingGroup);
+  toppingGroup=new THREE.Group();cakeGroup.add(toppingGroup);
+  var topY=cakeGroup.userData.topY+.13,topR=cakeGroup.userData.topR;
+  var i,a,r,x,z;
+  if(id==="sprinkles"){
+    var cols=[0xff5d8f,0xffd166,0x6ea8ff,0x7fe3b1,0xff8c42,0xc084fc];
+    for(i=0;i<70;i++){a=Math.random()*Math.PI*2;r=Math.sqrt(Math.random())*(topR-.12);
+      var s=box(.11,.035,.035,cols[i%6],Math.cos(a)*r,topY+.02,Math.sin(a)*r,toppingGroup);
+      s.rotation.y=Math.random()*Math.PI;s.castShadow=false;}
+  }else if(id==="berries"){
+    for(i=0;i<16;i++){a=i/16*Math.PI*2;r=topR-.3;
+      sph(.11,i%2?0x3b5bdb:0xe11d63,Math.cos(a)*r,topY+.08,Math.sin(a)*r,toppingGroup);}
+    sph(.13,0xe11d63,0,topY+.1,0,toppingGroup);
+  }else if(id==="cherries"){
+    for(i=0;i<10;i++){a=i/10*Math.PI*2;r=topR-.28;x=Math.cos(a)*r;z=Math.sin(a)*r;
+      sph(.13,0xd90429,x,topY+.1,z,toppingGroup);
+      var stem=cyl(.016,.016,.22,0x2d6a2d,x+.05,topY+.28,z,toppingGroup,6);stem.rotation.z=-.4;}
+    sph(.15,0xd90429,0,topY+.12,0,toppingGroup);
+  }else if(id==="chips"){
+    for(i=0;i<34;i++){a=Math.random()*Math.PI*2;r=Math.sqrt(Math.random())*(topR-.14);
+      var chip=new THREE.Mesh(new THREE.ConeGeometry(.065,.13,10),mat(0x3a2110,.5));
+      chip.position.set(Math.cos(a)*r,topY+.05,Math.sin(a)*r);chip.castShadow=true;toppingGroup.add(chip);}
+  }else if(id==="stars"){
+    for(i=0;i<15;i++){a=i/15*Math.PI*2;r=topR-.3;
+      var star=new THREE.Mesh(new THREE.OctahedronGeometry(.11),new THREE.MeshStandardMaterial(
+        {color:0xffb703,roughness:.25,metalness:.6,emissive:0x664400}));
+      star.position.set(Math.cos(a)*r,topY+.09,Math.sin(a)*r);star.scale.y=.45;toppingGroup.add(star);}
+    var big=new THREE.Mesh(new THREE.OctahedronGeometry(.19),new THREE.MeshStandardMaterial(
+      {color:0xffb703,roughness:.25,metalness:.6,emissive:0x664400}));
+    big.position.set(0,topY+.16,0);big.scale.y=.5;toppingGroup.add(big);
+  }
+}
+function addToBowl(frac){
+  if(!batterDisc)return;
+  var s=.25+frac*.75;batterDisc.scale.set(s,1,s);
+  if(G)batterDisc.material.color.setHex(G.ch.batter);
+}
+function setBatterSmooth(frac){
+  if(!batterDisc)return;
+  batterDisc.position.y=.47-frac*.04;
+  batterDisc.rotation.y+=.3;
+}
+function bounceJar(id){jarBounce[id]=Date.now();}
+function setOvenGlow(on){
+  if(!ovenDoor)return;
+  ovenDoor.material.emissive.setHex(on?0xff6a00:0x000000);
+  ovenDoor.material.emissiveIntensity=on?1:0;
+}
+function setSteam(on){if(steamPts)steamPts.material.opacity=on?.75:0;}
+function burst(color){burstAt(0,3.1,.7,color,130);}
+function burstAt(x,y,z,color,count){
+  if(!scene)return;
+  if(confetti)scene.remove(confetti.pts);
+  count=count||36;
+  var pos=new Float32Array(count*3),vel=new Float32Array(count*3),cols=new Float32Array(count*3);
+  var base=new THREE.Color(color),palette=[0xff5d8f,0xffd166,0x6ea8ff,0x7fe3b1,0xff8c42];
+  for(var i=0;i<count;i++){
+    pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;
+    vel[i*3]=(Math.random()-.5)*.11;vel[i*3+1]=Math.random()*.1+.03;vel[i*3+2]=(Math.random()-.5)*.11;
+    var c=new THREE.Color(count>60?palette[i%5]:color);
+    cols[i*3]=c.r;cols[i*3+1]=c.g;cols[i*3+2]=c.b;
+  }
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+  geo.setAttribute("color",new THREE.BufferAttribute(cols,3));
+  var pts=new THREE.Points(geo,new THREE.PointsMaterial({size:.11,vertexColors:true,transparent:true,opacity:1}));
+  scene.add(pts);
+  confetti={pts:pts,vel:vel,life:1};
+}
+
+/* ================= WIRING ================= */
+$("playBtn").onclick=function(){audio();sfx.fanfare();$("startOverlay").classList.add("hidden");$("app").classList.remove("menu");newGame(false);toast("Good luck, baker! 🧁","good");};
+$("freeBtn").onclick=function(){audio();sfx.tap();$("startOverlay").classList.add("hidden");$("app").classList.remove("menu");newGame(true);};
+$("howBtn").onclick=function(){audio();sfx.tap();$("howOverlay").classList.remove("hidden");};
+$("howClose").onclick=function(){sfx.tap();$("howOverlay").classList.add("hidden");};
+$("nextBtn").onclick=function(){audio();sfx.tap();$("judgeOverlay").classList.add("hidden");newGame(false);};
+$("menuBtn").onclick=function(){sfx.tap();showMenu();};
+$("soundBtn").onclick=function(){save.sound=!save.sound;persist();if(save.sound)sfx.good();toast(save.sound?"Sound on 🔊":"Sound off 🔇");};
+$("fsBtn").onclick=function(){
+  audio();sfx.tap();
+  try{
+    if(document.fullscreenElement)document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }catch(e){toast("Fullscreen not available here");}
+};
+$("saveBtn").onclick=function(){
+  audio();sfx.tap();
+  $("saveText").value="BAKE-"+btoa(JSON.stringify(save));
+  $("saveOverlay").classList.remove("hidden");
+};
+$("saveClose").onclick=function(){sfx.tap();$("saveOverlay").classList.add("hidden");};
+$("copySaveBtn").onclick=function(){
+  var ta=$("saveText");ta.select();
+  function done(){toast("Save code copied! 📋","good");sfx.good();}
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(ta.value).then(done,function(){try{document.execCommand("copy");done();}catch(e){toast("Select the code and copy it");}});
+  else{try{document.execCommand("copy");done();}catch(e){toast("Select the code and copy it");}}
+};
+$("loadSaveBtn").onclick=function(){
+  try{
+    var v=$("saveText").value.trim().replace(/^BAKE-/,"");
+    var p=JSON.parse(atob(v));
+    ["level","stars","coins","best","clears"].forEach(function(k){if(typeof p[k]==="number")save[k]=p[k];});
+    if(typeof p.sound==="boolean")save.sound=p.sound;
+    persist();sfx.fanfare();toast("Progress loaded! ⭐","good");
+    $("saveOverlay").classList.add("hidden");
+    if($("startOverlay").offsetParent===null)newGame(false);
+  }catch(e){toast("That code didn't work 🙈","bad");sfx.bad();}
+};
+document.addEventListener("contextmenu",function(e){e.preventDefault();});
+document.addEventListener("dblclick",function(e){e.preventDefault();});
+
+/* ================= BOOT ================= */
+initThree();
+updateHud();
+/* preview cake behind the menu */
+G={free:true,ch:CHALLENGES[0],lap:0,phase:3,picked:[],wrong:0,mixScore:0,bakeScore:0,
+   temp:null,frost:"pink",top:"sprinkles",pipes:10,layers:2,
+   rivals:RIVALS.map(function(r){return{n:r.n,c:r.c,p:0,skill:.7}}),finished:true};
+$("chRound").textContent=CHALLENGES[0].round;
+$("chName").textContent=CHALLENGES[0].name;
+$("chDesc").textContent=CHALLENGES[0].desc;
+buildRivals();
+setCakeStage("baked");
+applyFrosting(FROSTINGS[0]);applyToppings("sprinkles");
+for(var pi=1;pi<=10;pi++)addDollop(pi,true);
+G.pipes=0; /* real game resets this in newGame */
+renderSteps();
+$("phaseTitle").textContent="🧁 Welcome to the tent!";
+$("phaseDesc").innerHTML="Tap <b>START BAKING</b> to enter Round "+(save.level+1)+". Drag to look around!";
+})();
+</script>
+</body>
+</html>
